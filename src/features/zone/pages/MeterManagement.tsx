@@ -1,9 +1,4 @@
 import {
-  useMemo,
-  useState,
-} from "react";
-
-import {
   Plus,
   Eye,
   Pencil,
@@ -38,51 +33,32 @@ import {
   useToast,
 } from "../../../shared/toast/useToast";
 
-interface Meter {
-  id: string;
-  owner: string;
-  status: "Active" | "Deactivated";
-  lastReading: number;
-}
+import {
+  useCallback,
+  useState,
+} from "react";
 
-const sampleMeters: Meter[] = [
-  {
-    id: "MTR-001",
-    owner: "Rahul Sharma",
-    status: "Active",
-    lastReading: 245,
-  },
-  {
-    id: "MTR-002",
-    owner: "Kiran Kumar",
-    status: "Deactivated",
-    lastReading: 185,
-  },
-  {
-    id: "MTR-003",
-    owner: "Priya Singh",
-    status: "Active",
-    lastReading: 320,
-  },
-  {
-    id: "MTR-004",
-    owner: "Amit Verma",
-    status: "Active",
-    lastReading: 125,
-  },
-  {
-    id: "MTR-005",
-    owner: "Neha Gupta",
-    status: "Active",
-    lastReading: 410,
-  },
-  {
-    id: "MTR-006",
-    owner: "Arjun Rao",
-    status: "Deactivated",
-    lastReading: 270,
-  },
-];
+import type {
+  Meter,
+  EntityStatus,
+} from "../../../shared/types/models";
+
+import {
+  getZoneMeters,
+} from "../services/zoneService";
+
+import {
+  useApi,
+} from "../../../shared/hooks/useApi";
+
+// interface Meter {
+//   id: string;
+//   owner: string;
+//   status: "Active" | "Deactivated";
+//   lastReading: number;
+// }
+
+
 
 const columns: Column<Meter>[] = [
   {
@@ -92,9 +68,9 @@ const columns: Column<Meter>[] = [
     sortable: true,
   },
   {
-    id: "owner",
+    id: "ownerName",
     header: "Owner",
-    accessor: "owner",
+    accessor: "ownerName",
     sortable: true,
   },
   {
@@ -112,25 +88,25 @@ const columns: Column<Meter>[] = [
     accessor: "lastReading",
     sortable: true,
     render: (meter) =>
-      `${meter.lastReading} kWh`,
+      `${meter.lastReading.toFixed(2)} kWh`,
   },
 ];
 
-function isMeterKey(
-  key: string
-): key is keyof Meter {
-  return (
-    key === "id" ||
-    key === "owner" ||
-    key === "status" ||
-    key === "lastReading"
-  );
-}
 
 function MeterManagement() {
   const navigate = useNavigate();
 
   const { showToast } = useToast();
+
+  const zoneId = "ZONE-001";
+
+  const [statusFilter, setStatusFilter] =
+    useState<EntityStatus | "">("");
+
+  const [searchField, setSearchField] =
+    useState<"id" | "ownerName">(
+      "ownerName"
+    );
 
   const [search, setSearch] =
     useState("");
@@ -165,61 +141,96 @@ function MeterManagement() {
   const [selectedMeter, setSelectedMeter] =
     useState<Meter | null>(null);
 
-  const filteredMeters = useMemo(() => {
-    const query =
-      debouncedSearch.toLowerCase().trim();
+  // const filteredMeters = useMemo(() => {
+  //   const query =
+  //     debouncedSearch.toLowerCase().trim();
 
-    const result = sampleMeters.filter(
-      (meter) =>
-        meter.id.toLowerCase().includes(query) ||
-        meter.owner.toLowerCase().includes(query)
-    );
+  //   const result = sampleMeters.filter(
+  //     (meter) =>
+  //       meter.id.toLowerCase().includes(query) ||
+  //       meter.owner.toLowerCase().includes(query)
+  //   );
 
-    const key = sort.key;
+  //   const key = sort.key;
 
-    if (!isMeterKey(key)) {
-      return result;
-    }
+  //   if (!isMeterKey(key)) {
+  //     return result;
+  //   }
 
-    result.sort((a, b) => {
-      const first = a[key];
-      const second = b[key];
+  //   result.sort((a, b) => {
+  //     const first = a[key];
+  //     const second = b[key];
 
-      const comparison =
-        typeof first === "number" &&
-        typeof second === "number"
-          ? first - second
-          : String(first).localeCompare(
-              String(second)
-            );
+  //     const comparison =
+  //       typeof first === "number" &&
+  //       typeof second === "number"
+  //         ? first - second
+  //         : String(first).localeCompare(
+  //             String(second)
+  //           );
 
-      return sort.direction === "asc"
-        ? comparison
-        : -comparison;
-    });
+  //     return sort.direction === "asc"
+  //       ? comparison
+  //       : -comparison;
+  //   });
 
-    return result;
-  }, [debouncedSearch, sort]);
+  //   return result;
+  // }, [debouncedSearch, sort]);
 
-  const totalPages = Math.max(
-    1,
-    Math.ceil(
-      filteredMeters.length / pageSize
-    )
-  );
+  // const totalPages = Math.max(
+  //   1,
+  //   Math.ceil(
+  //     filteredMeters.length / pageSize
+  //   )
+  // );
 
-  const currentPage = Math.min(
+  // const currentPage = Math.min(
+  //   page,
+  //   totalPages
+  // );
+
+  // const startIndex =
+  //   (currentPage - 1) * pageSize;
+
+  // const pageData = filteredMeters.slice(
+  //   startIndex,
+  //   startIndex + pageSize
+  // );
+
+  const request = useCallback(
+  (signal: AbortSignal) =>
+    getZoneMeters(
+      zoneId,
+      {
+        page,
+        pageSize,
+        search: debouncedSearch,
+        searchField,
+        sort,
+        filters: {
+          status:
+            statusFilter || undefined,
+        },
+      },
+      signal
+    ),
+  [
+    zoneId,
     page,
-    totalPages
-  );
+    pageSize,
+    debouncedSearch,
+    searchField,
+    sort,
+    statusFilter,
+  ]
+);
 
-  const startIndex =
-    (currentPage - 1) * pageSize;
-
-  const pageData = filteredMeters.slice(
-    startIndex,
-    startIndex + pageSize
-  );
+const {
+  data: meterResponse,
+  loading,
+  error,
+  refetch,
+} = useApi(request);
 
   const actions: RowAction<Meter>[] = [
     {
@@ -305,42 +316,113 @@ function MeterManagement() {
         }
       />
 
+      <div
+  style={{
+    display: "flex",
+    gap: 12,
+    flexWrap: "wrap",
+    marginBottom: 16,
+  }}
+>
+  <select
+    aria-label="Search field"
+    value={searchField}
+    onChange={(event) => {
+      setSearchField(
+        event.target.value as
+          | "id"
+          | "ownerName"
+      );
+
+      setPage(1);
+    }}
+  >
+    <option value="ownerName">
+      Search by owner
+    </option>
+
+    <option value="id">
+      Search by meter ID
+    </option>
+  </select>
+
+  <select
+    aria-label="Meter status"
+    value={statusFilter}
+    onChange={(event) => {
+      setStatusFilter(
+        event.target.value as
+          | EntityStatus
+          | ""
+      );
+
+      setPage(1);
+    }}
+  >
+    <option value="">
+      All statuses
+    </option>
+
+    <option value="Active">
+      Active
+    </option>
+
+    <option value="Deactivated">
+      Deactivated
+    </option>
+  </select>
+
+  {error && (
+    <Button onClick={refetch}>
+      Retry
+    </Button>
+  )}
+</div>
+
       <DataTable<Meter>
-        data={pageData}
-        columns={columns}
-        getRowId={(meter) => meter.id}
+  data={meterResponse?.data ?? []}
+  columns={columns}
+  getRowId={(meter) => meter.id}
 
-        search={search}
-        searchPlaceholder="Search meter or owner"
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
+  loading={loading}
+  error={error ?? undefined}
 
-        sort={sort}
-        onSortChange={(value) => {
-          setSort(value);
-          setPage(1);
-        }}
+  search={search}
+  searchPlaceholder={
+    searchField === "id"
+      ? "Search meter ID..."
+      : "Search owner..."
+  }
 
-        page={currentPage}
-        pageSize={pageSize}
-        totalItems={filteredMeters.length}
+  onSearchChange={(value) => {
+    setSearch(value);
+    setPage(1);
+  }}
 
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
+  sort={sort}
+  onSortChange={(value) => {
+    setSort(value);
+    setPage(1);
+  }}
 
-        actions={actions}
+  page={page}
+  pageSize={pageSize}
+  totalItems={meterResponse?.items ?? 0}
 
-        selectable
-        selectedIds={selectedIds}
-        onSelectionChange={setSelectedIds}
+  onPageChange={setPage}
+  onPageSizeChange={(size) => {
+    setPageSize(size);
+    setPage(1);
+  }}
 
-        emptyTitle="No meters found"
-      />
+  actions={actions}
+
+  selectable
+  selectedIds={selectedIds}
+  onSelectionChange={setSelectedIds}
+
+  emptyTitle="No meters found"
+/>
 
       <Modal
         open={modalOpen}
