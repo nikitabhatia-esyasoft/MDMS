@@ -43,3 +43,5 @@ export { default as ConfirmDialog } from "./ConfirmDialog";
 export type {
   TimeRange,
 } from "./TimeRangeToggle";
+
+export { default as UtilityPage } from "./UtilityPage";

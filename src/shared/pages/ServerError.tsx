@@ -1,27 +1,82 @@
-import React from "react";
-import { isRouteErrorResponse, Link, useRouteError } from "react-router-dom";
+import {
+  useRouteError,
+  isRouteErrorResponse,
+  useNavigate,
+} from "react-router-dom";
 
-const ServerError = () => {
+import {
+  ServerCrash,
+  RefreshCw,
+  Home,
+} from "lucide-react";
+
+import {
+  Button,
+  UtilityPage,
+} from "../components";
+
+import { useAuth } from
+  "../../features/auth/context/useAuth";
+
+import { getDashboardPath } from
+  "../utils/navigation";
+
+export default function ServerError() {
   const error = useRouteError();
 
-  if (isRouteErrorResponse(error)) {
-    return (
-      <div>
-        <h1>{error.status}</h1>
-        <p>{error.statusText}</p>
-        <Link to="/login">Back to Login</Link>
-      </div>
-    );
-  }
+  const navigate = useNavigate();
+
+  const { session } = useAuth();
+
+  const status = isRouteErrorResponse(error)
+    ? error.status
+    : 500;
+
+  const title = status === 404
+    ? "Resource not found"
+    : status === 403
+      ? "Access denied"
+      : "Something went wrong";
+
+  const description = status === 404
+    ? "The requested resource could not be found."
+    : status === 403
+      ? "You do not have permission to access this resource."
+      : "An unexpected error occurred. Please try again.";
+
   return (
-    <div>
-      <h1>Server Error</h1>
-      <h2>Something went wrong</h2>
+    <UtilityPage
+      code={String(status)}
+      title={title}
+      description={description}
+      icon={<ServerCrash size={44} />}
+      actions={
+        <>
+          <Button
+            variant="secondary"
+            icon={<RefreshCw size={18} />}
+            onClick={() =>
+              window.location.reload()
+            }
+          >
+            Try again
+          </Button>
 
-      <p>Please try again later.</p>
-      <Link to="/login">Back to login</Link>
-    </div>
+          <Button
+            icon={<Home size={18} />}
+            onClick={() =>
+              navigate(
+                getDashboardPath(session?.role),
+                { replace: true }
+              )
+            }
+          >
+            {session
+              ? "Go to dashboard"
+              : "Go to login"}
+          </Button>
+        </>
+      }
+    />
   );
-};
-
-export default ServerError;
+}
