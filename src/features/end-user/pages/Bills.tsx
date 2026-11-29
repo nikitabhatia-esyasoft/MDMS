@@ -12,7 +12,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useAuth } from "../../auth/context/useAuth";
+import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -35,9 +35,7 @@ type StatusFilter = "" | BillStatus | "unpaid";
 export default function Bills() {
   const navigate = useNavigate();
 
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("user");
 
   const [params, setParams] = useSearchParams();
 
@@ -74,36 +72,36 @@ export default function Bills() {
   const columns = [
     {
       id: "month",
-      key: "month" as const,
+      accessor: "month" as const,
       header: "Billing month",
       render: (bill: Bill) => formatMonth(bill.month),
     },
     {
       id: "meterId",
-      key: "meterId" as const,
+      accessor: "meterId" as const,
       header: "Meter",
     },
     {
       id: "amount",
-      key: "amount" as const,
+      accessor: "amount" as const,
       header: "Amount",
       render: (bill: Bill) => formatCurrency(bill.amount),
     },
     {
       id: "dueDate",
-      key: "dueDate" as const,
+      accessor: "dueDate" as const,
       header: "Due date",
       render: (bill: Bill) => formatDate(bill.dueDate),
     },
     {
       id: "status",
-      key: "status" as const,
+      accessor: "status" as const,
       header: "Status",
       render: (bill: Bill) => <StatusBadge status={bill.status} />,
     },
     {
       id: "actions",
-      key: "id" as const,
+      accessor: "id" as const,
       header: "Actions",
       render: (bill: Bill) => (
         <div className="table-actions">
@@ -112,17 +110,8 @@ export default function Bills() {
             variant="secondary"
             onClick={() => navigate(`/user/bills/${bill.id}`)}
           >
-            View
+            {bill.status === "Paid" ? "View" : "Pay"}
           </Button>
-
-          {bill.status !== "Paid" && (
-            <Button
-              size="sm"
-              onClick={() => navigate(`/user/bills/${bill.id}`)}
-            >
-              Pay
-            </Button>
-          )}
         </div>
       ),
     },

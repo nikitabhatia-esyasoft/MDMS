@@ -1,8 +1,7 @@
-import { DataTable, StatusBadge, Button } from "../../../shared/components";
-
+import { DataTable, StatusBadge } from "../../../shared/components";
+import type { Meter } from "../../../shared/types/models";
+import type { Column, RowAction } from "../../../shared/types/table";
 import { formatUnits } from "../../../shared/utils/format";
-
-import type { Meter } from "../types/zone";
 
 interface MeterTableProps {
   data: Meter[];
@@ -15,95 +14,31 @@ interface MeterTableProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   onView: (meter: Meter) => void;
-  onEdit: (meter: Meter) => void;
-  onStatusChange: (meter: Meter) => void;
+  onEdit?: (meter: Meter) => void;
+  onStatusChange?: (meter: Meter) => void;
 }
 
 export default function MeterTable({
-  data,
-  loading,
-  error,
-  page,
-  pageSize,
-  totalItems,
-  showZone = false,
-  onPageChange,
-  onPageSizeChange,
-  onView,
-  onEdit,
-  onStatusChange,
+  data, loading, error, page, pageSize, totalItems, showZone,
+  onPageChange, onPageSizeChange, onView, onEdit, onStatusChange,
 }: MeterTableProps) {
-  const columns = [
-    {
-      id: "id",
-      accessor: "id" as const,
-      header: "Meter ID",
-    },
-    {
-      id: "ownerName",
-      accessor: "ownerName" as const,
-      header: "Owner",
-    },
-
-    ...(showZone
-      ? [
-          {
-            id: "zoneId",
-            accessor: "zoneId" as const,
-            header: "Zone",
-          },
-        ]
-      : []),
-
-    {
-      id: "status",
-      accessor: "status" as const,
-      header: "Status",
-      render: (meter: Meter) => <StatusBadge status={meter.status} />,
-    },
-    {
-      id: "lastReading",
-      accessor: "lastReading" as const,
-      header: "Last reading",
-      render: (meter: Meter) => formatUnits(meter.lastReading),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      render: (meter: Meter) => (
-        <div className="table-actions">
-          <Button size="sm" variant="secondary" onClick={() => onView(meter)}>
-            View
-          </Button>
-
-          <Button size="sm" variant="ghost" onClick={() => onEdit(meter)}>
-            Edit
-          </Button>
-
-          <Button
-            size="sm"
-            variant={meter.status === "Active" ? "danger" : "secondary"}
-            onClick={() => onStatusChange(meter)}
-          >
-            {meter.status === "Active" ? "Deactivate" : "Activate"}
-          </Button>
-        </div>
-      ),
-    },
+  const columns: Column<Meter>[] = [
+    { id: "id", header: "Meter ID", accessor: "id" },
+    { id: "ownerName", header: "Owner", accessor: "ownerName" },
+    { id: "status", header: "Status", render: meter => <StatusBadge status={meter.status} /> },
+    { id: "lastReading", header: "Last reading", align: "right", render: meter => formatUnits(meter.lastReading) },
   ];
+  if (showZone) columns.splice(2, 0, { id: "zone", header: "Zone", accessor: "zoneName" });
 
-  return (
-    <DataTable<Meter>
-      data={data}
-      columns={columns}
-      getRowId={(meter) => meter.id}
-      loading={loading}
-      error={error}
-      page={page}
-      pageSize={pageSize}
-      totalItems={totalItems}
-      onPageChange={onPageChange}
-      onPageSizeChange={onPageSizeChange}
-    />
+  const actions: RowAction<Meter>[] = [{ label: "View details", onClick: onView }];
+  if (onEdit) actions.push({ label: "Edit", onClick: onEdit });
+  if (onStatusChange) actions.push(
+    { label: "Deactivate", danger: true, hidden: meter => meter.status !== "Active", onClick: onStatusChange },
+    { label: "Activate", hidden: meter => meter.status === "Active", onClick: onStatusChange },
   );
+
+  return <DataTable<Meter> data={data} columns={columns} actions={actions}
+    getRowId={meter => meter.id} loading={loading} error={error} page={page}
+    pageSize={pageSize} totalItems={totalItems}
+    onPageChange={onPageChange} onPageSizeChange={onPageSizeChange} />;
 }

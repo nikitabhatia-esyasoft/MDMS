@@ -1,6 +1,6 @@
 import { useCallback, useEffect } from "react";
 
-import { useForm } from "react-hook-form";
+import { Controller, useForm } from "react-hook-form";
 
 import { Modal, Input, Select, Button } from "../../../shared/components";
 
@@ -8,13 +8,14 @@ import { useFetch } from "../../../shared/hooks/useFetch";
 
 import { getZoneCustomerOptions } from "../services/zoneService";
 
-import type { MeterFormData } from "../types/zone";
+import type { Meter, MeterFormData } from "../types/zone";
 
 interface Props {
   open: boolean;
   zoneId: string;
   onClose: () => void;
   onValidated: () => void;
+  meter?: Meter;
 }
 
 const TODAY = new Date().toISOString().slice(0, 10);
@@ -24,11 +25,14 @@ export default function AddMeterModal({
   zoneId,
   onClose,
   onValidated,
+  meter,
 }: Props) {
   const {
     register,
+    control,
     handleSubmit,
     reset,
+    setError,
     formState: { errors },
   } = useForm<MeterFormData>({
     defaultValues: {
@@ -49,26 +53,33 @@ export default function AddMeterModal({
 
   useEffect(() => {
     if (open) {
-      reset();
+      reset(meter ? {
+        meterNumber: meter.id, ownerId: meter.ownerId, address: meter.address,
+        tariffCategory: meter.tariffCategory, installedDate: meter.installedDate,
+      } : undefined);
     }
-  }, [open, reset]);
+  }, [open, meter, reset]);
 
   function onSubmit(data: MeterFormData) {
     const validOwner = customers.data?.some(
       (customer) => customer.id === data.ownerId,
     );
 
-    if (!validOwner) return;
+    if (!validOwner) {
+      setError("ownerId", { message: "Select a customer from this zone." });
+      return;
+    }
 
     onValidated();
     onClose();
   }
 
   return (
-    <Modal open={open} title="Add new meter" onClose={onClose}>
+    <Modal open={open} title={meter ? "Edit meter" : "Add meter"} onClose={onClose}>
       <form className="zone-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Input
-          label="Meter number"
+          label="Meter ID"
+          readOnly={Boolean(meter)}
           placeholder="MTR-001"
           {...register("meterNumber", {
             required: "Meter number is required",
@@ -80,18 +91,23 @@ export default function AddMeterModal({
           error={errors.meterNumber?.message}
         />
 
-        <Select
-          label="Customer"
-          placeholder="Select customer"
-          disabled={customers.loading}
-          options={(customers.data ?? []).map((customer) => ({
-            label: customer.name,
-            value: customer.id,
-          }))}
-          {...register("ownerId", {
-            required: "Select a customer",
-          })}
-          error={errors.ownerId?.message}
+        <Controller
+          control={control}
+          name="ownerId"
+          rules={{ required: "Select a customer" }}
+          render={({ field }) => (
+            <Select
+              {...field}
+              label="Customer"
+              placeholder="Select customer"
+              disabled={customers.loading}
+              options={(customers.data ?? []).map((customer) => ({
+                label: customer.name,
+                value: customer.id,
+              }))}
+              error={errors.ownerId?.message}
+            />
+          )}
         />
 
         <Input
@@ -119,10 +135,6 @@ export default function AddMeterModal({
               label: "Commercial",
               value: "Commercial",
             },
-            {
-              label: "Industrial",
-              value: "Industrial",
-            },
           ]}
           {...register("tariffCategory", {
             required: "Select a tariff category",
@@ -131,6 +143,8 @@ export default function AddMeterModal({
         />
 
         <Input
+          label="Installation date"
+          type="date"
           max={TODAY}
           {...register("installedDate", {
             required: "Installation date is required",
@@ -157,7 +171,7 @@ export default function AddMeterModal({
         </div>
 
         <p className="zone-muted">
-          Phase 1: Form validation only. No meter will be saved.
+          Demo forms validate entries before you close them.
         </p>
       </form>
     </Modal>

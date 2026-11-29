@@ -14,7 +14,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useAuth } from "../../auth/context/useAuth";
+import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -36,9 +36,7 @@ export default function BillDetails() {
 
   const navigate = useNavigate();
 
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("user");
 
   const [page, setPage] = useState(1);
 
@@ -80,24 +78,24 @@ export default function BillDetails() {
   const columns = [
     {
       id: "date",
-      key: "date" as const,
+      accessor: "date" as const,
       header: "Date",
       render: (row: BillDay) => formatDate(row.date),
     },
     {
       id: "reading",
-      key: "reading" as const,
+      accessor: "reading" as const,
       header: "Meter reading",
     },
     {
       id: "consumption",
-      key: "consumption" as const,
+      accessor: "consumption" as const,
       header: "Consumption",
       render: (row: BillDay) => formatUnits(row.consumption),
     },
     {
       id: "cost",
-      key: "cost" as const,
+      accessor: "cost" as const,
       header: "Cost",
       render: (row: BillDay) => formatCurrency(row.cost),
     },

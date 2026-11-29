@@ -1,3 +1,6 @@
+import { getReadingComparison } from "../../../shared/utils/dateRange";
+import type { ReadingRange } from "../../../shared/utils/dateRange";
+
 import API from "../../../services/http";
 import type { DailyData, MonthlyData, WeeklyData } from "../types/consumption";
 
@@ -56,4 +59,30 @@ export function getMeterReadings(
     },
     signal,
   );
+}
+
+export async function getLatestReadingDate(meterId: string, signal?: AbortSignal) {
+  const page = await getList<BillDay>("/billDays", {
+    filters: { meterId }, pageSize: 1, sort: { key: "date", direction: "desc" },
+  }, signal);
+  return page.data[0]?.date;
+}
+
+export async function getReadingComparisonSeries(
+  meterId: string,
+  range: ReadingRange,
+  date: string,
+  signal?: AbortSignal,
+) {
+  const periods = getReadingComparison(range, date);
+  const load = ({ from, to }: { from: string; to: string }) =>
+    getCollection<BillDay>("/billDays", { meterId, "date:gte": from, "date:lte": to, _sort: "date" }, signal);
+  const [current, previous] = await Promise.all([load(periods.current), load(periods.previous)]);
+  const dayOffset = (value: string, start: string) => (Date.parse(value) - Date.parse(start)) / 86400000;
+  const prior = new Map(previous.map(row => [dayOffset(row.date, periods.previous.from), row.consumption]));
+  return current.map(row => ({
+    label: row.date.slice(5),
+    units: row.consumption,
+    previousUnits: prior.get(dayOffset(row.date, periods.current.from)),
+  }));
 }

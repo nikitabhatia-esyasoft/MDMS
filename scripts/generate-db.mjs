@@ -139,7 +139,7 @@ for (let z = 0; z < zoneNames.length; z++) {
       ),
       role: "user",
       zoneId,
-      status: "Active",
+      status: c === 11 ? "Deactivated" : "Active",
       meterCount,
     });
 
@@ -300,6 +300,7 @@ function sumConsumption(rows) {
 function addSeries(scope, scopeId, rows) {
   const latestMonth = "2026-10";
   const latestDate = "2026-10-31";
+  const previousMonthRows = rows.filter(row => row.date.startsWith("2026-09"));
 
   const monthlyRows = rows.filter(
     (row) => row.date.startsWith(latestMonth)
@@ -366,6 +367,10 @@ function addSeries(scope, scopeId, rows) {
 
     monthPoints.push({
       label: `Week ${week + 1}`,
+      previousUnits: sumConsumption(previousMonthRows.filter(row => {
+        const day = Number(row.date.slice(-2));
+        return day >= start && day <= end;
+      })),
       units: sumConsumption(
         monthlyRows.filter((row) => {
           const day = Number(
@@ -702,6 +707,17 @@ const db = {
   dailyData,
   weeklyData,
   monthlyData,
+  userStatusHistory: [{
+    id: String(referenceDate.getUTCFullYear()),
+    year: referenceDate.getUTCFullYear(),
+    active: users.filter(user => user.status === "Active").length,
+    deactivated: users.filter(user => user.status === "Deactivated").length,
+  }, {
+    id: String(referenceDate.getUTCFullYear() - 1),
+    year: referenceDate.getUTCFullYear() - 1,
+    active: users.length,
+    deactivated: 0,
+  }],
 };
 
 const userIds = new Set(

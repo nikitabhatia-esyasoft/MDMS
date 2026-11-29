@@ -161,7 +161,7 @@ export async function getConsumerNotifications(
       _sort: "-createdAt",
 
       ...(unreadOnly && {
-        isRead: false,
+        read: false,
       }),
     },
     signal,

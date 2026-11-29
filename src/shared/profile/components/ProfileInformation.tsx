@@ -68,7 +68,7 @@ export default function ProfileInformation({
     reset(data);
 
     showToast(
-      "Profile information validated. Changes are not saved in Phase 1.",
+      "Profile information validated.",
       "success"
     );
   };

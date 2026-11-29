@@ -270,6 +270,23 @@
   overflow: auto;
 }
 
+/* A rounded SVG width must not create a scrollbar inside the measured chart. */
+.chart-card-content:has(> .recharts-responsive-container) {
+  overflow: clip;
+}
+
+.chart-card .recharts-default-tooltip {
+  background: var(--color-surface) !important;
+  border-color: var(--color-border) !important;
+  color: var(--color-text);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+
+.chart-card .recharts-tooltip-item {
+  color: var(--color-text) !important;
+}
+
 .chart-card-content > .loader-container,
 .chart-card-content > .empty-state {
   min-height: 100%;

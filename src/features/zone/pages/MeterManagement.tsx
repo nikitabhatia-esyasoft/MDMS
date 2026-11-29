@@ -15,7 +15,6 @@ import {
   Button,
   Input,
   Select,
-  Modal,
   ConfirmDialog,
   EmptyState,
   Skeleton,
@@ -220,48 +219,18 @@ export default function MeterManagement() {
         onClose={() => setAddOpen(false)}
         onValidated={() =>
           setMessage(
-            "Meter form validated. Saving is disabled in Phase 1."
+            "New meter details validated for this demo."
           )
         }
       />
 
-      <Modal
+      <AddMeterModal
         open={Boolean(editMeter)}
-        title="Edit meter"
+        zoneId={zoneId}
+        meter={editMeter ?? undefined}
         onClose={() => setEditMeter(null)}
-      >
-        {editMeter && (
-          <div className="zone-form">
-
-            <Input
-              label="Meter ID"
-              defaultValue={editMeter.id}
-              readOnly
-            />
-
-            <Input
-              label="Address"
-              defaultValue={editMeter.address}
-              readOnly
-            />
-
-            <Input
-              label="Tariff category"
-              defaultValue={editMeter.tariffCategory}
-              readOnly
-            />
-
-            <Button disabled>
-              Save changes
-            </Button>
-
-            <p className="zone-muted">
-              Editing is unavailable in Phase 1.
-            </p>
-
-          </div>
-        )}
-      </Modal>
+        onValidated={() => setMessage("Meter changes validated for this demo.")}
+      />
 
       <ConfirmDialog
         open={Boolean(statusMeter)}
@@ -270,13 +239,13 @@ export default function MeterManagement() {
             ? "Deactivate meter"
             : "Activate meter"
         }
-        message="This is a demonstration action. No database records will be modified."
+        message="Preview the change to the selected meter's status."
         onCancel={() => setStatusMeter(null)}
         onConfirm={() => {
           setStatusMeter(null);
 
           setMessage(
-            "Action demonstrated. Meter status remains unchanged."
+            "Meter status change previewed."
           );
         }}
       />

@@ -34,7 +34,7 @@ export default function ConsumerWelcome({
           label="Select meter"
           value={selectedMeter?.id ?? ""}
           options={meters.map((meter) => ({
-            label: meter.meterNumber ?? meter.id,
+            label: meter.id,
             value: meter.id,
           }))}
           onChange={(event) => onMeterChange(event.target.value)}
@@ -54,12 +54,12 @@ export default function ConsumerWelcome({
 
         <span>
           <Gauge size={16} />
-          {selectedMeter?.meterNumber ?? selectedMeter?.id ?? "No meter"}
+          {selectedMeter?.id ?? "No meter"}
         </span>
 
         <span>
           <RefreshCw size={16} />
-          Last synced: {formatDate(selectedMeter?.lastSyncedAt)}
+          Last synced: {formatDate(selectedMeter?.lastSynced)}
         </span>
       </div>
     </section>

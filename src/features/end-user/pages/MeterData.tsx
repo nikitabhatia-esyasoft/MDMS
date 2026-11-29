@@ -20,7 +20,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useAuth } from "../../auth/context/useAuth";
+import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -35,22 +35,20 @@ import {
   getMeterReadings,
 } from "../services/consumerService";
 
-import { getConsumptionSeries } from "../services/consumptionService";
+import { getLatestReadingDate, getReadingComparisonSeries } from "../services/consumptionService";
 
 import type { BillDay } from "../types/consumer";
 
 import "../consumer.css";
 
 export default function MeterData() {
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("user");
 
   const [meterId, setMeterId] = useState("");
 
   const [range, setRange] = useState<ReadingRange>("week");
 
-  const [referenceDate, setReferenceDate] = useState("2026-11-29");
+  const [date, setDate] = useState("");
 
   const [page, setPage] = useState(1);
 
@@ -69,14 +67,17 @@ export default function MeterData() {
 
   const selectedId = selectedMeter?.id ?? "";
 
-  const { from, to } = getReadingDateRange(range, referenceDate);
+  const latestFetcher = useCallback((signal: AbortSignal) => getLatestReadingDate(selectedId, signal), [selectedId]);
+  const latest = useFetch(latestFetcher, Boolean(selectedId));
+  const referenceDate = date || latest.data || "";
+  const { from, to } = referenceDate ? getReadingDateRange(range, referenceDate) : { from: "", to: "" };
 
   const chartFetcher = useCallback(
-    (signal: AbortSignal) => getConsumptionSeries(selectedId, range, signal),
-    [selectedId, range],
+    (signal: AbortSignal) => getReadingComparisonSeries(selectedId, range, referenceDate, signal),
+    [selectedId, range, referenceDate],
   );
 
-  const chartQuery = useFetch(chartFetcher, Boolean(selectedId));
+  const chartQuery = useFetch(chartFetcher, Boolean(selectedId && referenceDate));
 
   const readingsFetcher = useCallback(
     (signal: AbortSignal) =>
@@ -91,25 +92,25 @@ export default function MeterData() {
 
   const columns = [
     {
-      id: "data",
-      key: "date" as const,
+      id: "date",
+      accessor: "date" as const,
       header: "Date",
       render: (row: BillDay) => formatDate(row.date),
     },
     {
       id: "reading",
-      key: "reading" as const,
+      accessor: "reading" as const,
       header: "Meter reading",
     },
     {
       id: "consumption",
-      key: "consumption" as const,
+      accessor: "consumption" as const,
       header: "Difference",
       render: (row: BillDay) => formatUnits(row.consumption),
     },
     {
       id: "notes",
-      key: "notes" as const,
+      accessor: "notes" as const,
       header: "Notes",
       render: (row: BillDay) => row.notes ?? "—",
     },
@@ -128,11 +129,12 @@ export default function MeterData() {
             label="Meter"
             value={selectedId}
             options={(meterQuery.data ?? []).map((meter) => ({
-              label: meter.meterNumber ?? meter.id,
+              label: meter.id,
               value: meter.id,
             }))}
             onChange={(event) => {
               setMeterId(event.target.value);
+              setDate("");
               setPage(1);
             }}
           />
@@ -156,11 +158,10 @@ export default function MeterData() {
             label="Readings ending on"
             type="date"
             value={referenceDate}
+            disabled={!selectedId}
             onChange={(event) => {
-              if (event.target.value) {
-                setReferenceDate(event.target.value);
-                setPage(1);
-              }
+              setDate(event.target.value);
+              setPage(1);
             }}
           />
         </div>
@@ -177,22 +178,23 @@ export default function MeterData() {
         <>
           <ChartCard
             title="Consumption comparison"
-            subtitle="Available current and previous period chart series"
-            loading={chartQuery.loading}
-            error={chartQuery.error}
+            subtitle="Compare daily usage for the selected dates against the previous period."
+            height={320}
+            loading={latest.loading || chartQuery.loading}
+            error={latest.error || chartQuery.error}
             empty={!chartQuery.data?.length}
           >
             <ResponsiveContainer width="100%" height={320}>
-              <LineChart data={chartQuery.data ?? []}>
+              <LineChart data={chartQuery.data ?? []} margin={{ top: 12, right: 12 }}>
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--color-chart-grid)"
                   vertical={false}
                 />
 
-                <XAxis dataKey="label" stroke="var(--color-text-muted)" />
+                <XAxis tick={{ fontSize: 12 }} dataKey="label" stroke="var(--color-text-muted)" />
 
-                <YAxis unit=" kWh" stroke="var(--color-text-muted)" />
+                <YAxis width="auto" tick={{ fontSize: 12 }} unit=" kWh" stroke="var(--color-text-muted)" />
 
                 <Tooltip />
 
@@ -222,15 +224,15 @@ export default function MeterData() {
             <h2>Meter readings</h2>
 
             <p className="consumer-muted">
-              {formatDate(from)} – {formatDate(to)}
+              {from && to ? `${formatDate(from)} – ${formatDate(to)}` : "Select a date to view readings."}
             </p>
 
             <DataTable<BillDay>
               columns={columns}
               data={readingsQuery.data?.data ?? []}
               getRowId={(row) => row.id}
-              loading={readingsQuery.loading}
-              error={readingsQuery.error}
+              loading={latest.loading || readingsQuery.loading}
+              error={latest.error || readingsQuery.error}
               page={page}
               pageSize={pageSize}
               totalItems={readingsQuery.data?.items ?? 0}

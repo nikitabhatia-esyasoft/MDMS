@@ -10,7 +10,7 @@ import {
   Button,
 } from "../../../shared/components";
 
-import { useAuth } from "../../auth/context/useAuth";
+import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -45,9 +45,7 @@ function getNotificationIcon(type: string) {
 }
 
 export default function Alerts() {
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("user");
 
   const [activeTab, setActiveTab] = useState<NotificationTab>("all");
 
@@ -124,7 +122,7 @@ export default function Alerts() {
                 <article
                   key={notification.id}
                   className={`notification-item ${
-                    !notification.isRead ? "notification-unread" : ""
+                    !notification.read ? "notification-unread" : ""
                   }`}
                 >
                   <div className="notification-icon">
@@ -141,7 +139,7 @@ export default function Alerts() {
                     </time>
                   </div>
 
-                  {!notification.isRead && (
+                  {!notification.read && (
                     <span
                       className="notification-dot"
                       aria-label="Unread notification"
