@@ -1,7 +1,159 @@
-import React from "react";
+import { useCallback } from "react";
 
-const Dashboard = () => {
-  return <div>Zone Dashboard</div>;
-};
+import {
+  Gauge,
+  Zap,
+  Bell,
+  Plus,
+  FileChartColumn,
+} from "lucide-react";
 
-export default Dashboard;
+import { useNavigate } from
+  "react-router-dom";
+
+import {
+  PageHeader,
+  StatCard,
+  Button,
+  Skeleton,
+  EmptyState,
+} from "../../../shared/components";
+
+import { useFetch } from
+  "../../../shared/hooks/useFetch";
+
+import { useZoneId } from
+  "../hooks/useZoneId";
+
+import { getZoneDashboard } from
+  "../services/zoneService";
+
+import ZoneConsumptionChart from
+  "../components/ZoneConsumptionChart";
+
+import "../zone.css";
+
+export default function Dashboard() {
+  const navigate = useNavigate();
+
+  const zone = useZoneId();
+
+  const fetcher = useCallback(
+    (signal: AbortSignal) =>
+      getZoneDashboard(zone.zoneId, signal),
+    [zone.zoneId]
+  );
+
+  const query = useFetch(
+    fetcher,
+    Boolean(zone.zoneId)
+  );
+
+  if (zone.loading || query.loading) {
+    return <Skeleton count={5} height={100} />;
+  }
+
+  if (zone.error || query.error) {
+    return (
+      <EmptyState
+        title="Unable to load dashboard"
+        description={zone.error || query.error}
+        action={
+          <Button onClick={query.refresh}>
+            Retry
+          </Button>
+        }
+      />
+    );
+  }
+
+  if (!query.data) {
+    return (
+      <EmptyState title="No zone assigned" />
+    );
+  }
+
+  const data = query.data;
+
+  return (
+    <div className="zone-page">
+
+      <PageHeader
+        title="Zone Dashboard"
+        subtitle={`${data.zone.name} — Administration overview`}
+        actions={
+          <Button
+            variant="secondary"
+            onClick={query.refresh}
+          >
+            Refresh
+          </Button>
+        }
+      />
+
+      <div className="stats-grid">
+
+        <StatCard
+          label="Active meters"
+          value={data.activeMeters}
+          icon={<Gauge size={22} />}
+          linkTo="/zone/meters"
+        />
+
+        <StatCard
+          label="Average usage per period bucket"
+          value={`${data.average.toFixed(1)} kWh`}
+          hint={
+            data.change === null
+              ? "No previous period available"
+              : `${data.change.toFixed(1)}% change in total usage`
+          }
+          icon={<Zap size={22} />}
+          linkTo="/zone/reports"
+        />
+
+        <StatCard
+          label="Pending alerts"
+          value={data.pendingAlerts}
+          icon={<Bell size={22} />}
+          linkTo="/zone/alerts"
+        />
+
+      </div>
+
+      <ZoneConsumptionChart
+        zoneId={zone.zoneId}
+      />
+
+      <section className="zone-panel">
+
+        <h2>Quick actions</h2>
+
+        <div className="zone-actions">
+
+          <Button
+            icon={<Plus size={18} />}
+            onClick={() =>
+              navigate("/zone/meters?add=true")
+            }
+          >
+            Add meter
+          </Button>
+
+          <Button
+            variant="secondary"
+            icon={<FileChartColumn size={18} />}
+            onClick={() =>
+              navigate("/zone/reports")
+            }
+          >
+            Generate report
+          </Button>
+
+        </div>
+
+      </section>
+
+    </div>
+  );
+}

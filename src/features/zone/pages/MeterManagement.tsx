@@ -1,165 +1,99 @@
-import { Plus, Eye, Pencil, Power } from "lucide-react";
+import {
+  useCallback,
+  useState,
+} from "react";
 
-import { useNavigate } from "react-router-dom";
+import {
+  useNavigate,
+  useSearchParams,
+} from "react-router-dom";
+
+import { Plus } from "lucide-react";
 
 import {
   PageHeader,
   Button,
-  DataTable,
-  StatusBadge,
-  Modal,
   Input,
+  Select,
+  Modal,
   ConfirmDialog,
+  EmptyState,
+  Skeleton,
 } from "../../../shared/components";
 
-import type { Column, RowAction, SortState } from "../../../shared/types/table";
+import { useFetch } from
+  "../../../shared/hooks/useFetch";
 
-import { useDebounce } from "../../../shared/hooks/useDebounce";
+import { useDebounce } from
+  "../../../shared/hooks/useDebounce";
 
-import { useToast } from "../../../shared/toast/useToast";
+import { useZoneId } from
+  "../hooks/useZoneId";
 
-import { useCallback, useState } from "react";
+import { getZoneMeters } from
+  "../services/zoneService";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import MeterTable from
+  "../components/MeterTable";
 
-import type { Meter, EntityStatus } from "../../../shared/types/models";
+import AddMeterModal from
+  "../components/AddMeterModal";
 
-import { getZoneMeters } from "../services/zoneService";
+import type { Meter } from "../types/zone";
 
-import { useApi } from "../../../shared/hooks/useApi";
+import "../zone.css";
 
-// interface Meter {
-//   id: string;
-//   owner: string;
-//   status: "Active" | "Deactivated";
-//   lastReading: number;
-// }
-
-const columns: Column<Meter>[] = [
-  {
-    id: "id",
-    header: "Meter ID",
-    accessor: "id",
-    sortable: true,
-  },
-  {
-    id: "ownerName",
-    header: "Owner",
-    accessor: "ownerName",
-    sortable: true,
-  },
-  {
-    id: "status",
-    header: "Status",
-    accessor: "status",
-    sortable: true,
-    render: (meter) => <StatusBadge status={meter.status} />,
-  },
-  {
-    id: "lastReading",
-    header: "Last reading",
-    accessor: "lastReading",
-    sortable: true,
-    render: (meter) => `${meter.lastReading.toFixed(2)} kWh`,
-  },
-];
-
-function MeterManagement() {
+export default function MeterManagement() {
   const navigate = useNavigate();
 
-  const { showToast } = useToast();
+  const zone = useZoneId();
 
-  const identity = useDemoIdentity("zone");
+  const zoneId = zone.zoneId;
 
-  const zoneId =
-    identity.zoneId ?? "ZONE-001";
+  const [params, setParams] =
+    useSearchParams();
 
-  const [statusFilter, setStatusFilter] = useState<EntityStatus | "">("");
+  const [search, setSearch] =
+    useState("");
 
-  const [searchField, setSearchField] = useState<"id" | "ownerName">(
-    "ownerName",
-  );
+  const [status, setStatus] =
+    useState("");
 
-  const [search, setSearch] = useState("");
+  const [page, setPage] =
+    useState(1);
 
-  const debouncedSearch = useDebounce(search);
+  const [pageSize, setPageSize] =
+    useState(10);
 
-  const [sort, setSort] = useState<SortState>({
-    key: "id",
-    direction: "asc",
-  });
+  const [editMeter, setEditMeter] =
+    useState<Meter | null>(null);
 
-  const [page, setPage] = useState(1);
+  const [statusMeter, setStatusMeter] =
+    useState<Meter | null>(null);
 
-  const [pageSize, setPageSize] = useState(5);
+  const [message, setMessage] =
+    useState("");
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const addOpen =
+    params.get("add") === "true";
 
-  const [modalOpen, setModalOpen] = useState(false);
+  const debouncedSearch =
+    useDebounce(search);
 
-  const [owner, setOwner] = useState("");
+  function setAddOpen(open: boolean) {
+    const next =
+      new URLSearchParams(params);
 
-  const [ownerError, setOwnerError] = useState("");
+    if (open) {
+      next.set("add", "true");
+    } else {
+      next.delete("add");
+    }
 
-  const [selectedMeter, setSelectedMeter] = useState<Meter | null>(null);
+    setParams(next);
+  }
 
-  // const filteredMeters = useMemo(() => {
-  //   const query =
-  //     debouncedSearch.toLowerCase().trim();
-
-  //   const result = sampleMeters.filter(
-  //     (meter) =>
-  //       meter.id.toLowerCase().includes(query) ||
-  //       meter.owner.toLowerCase().includes(query)
-  //   );
-
-  //   const key = sort.key;
-
-  //   if (!isMeterKey(key)) {
-  //     return result;
-  //   }
-
-  //   result.sort((a, b) => {
-  //     const first = a[key];
-  //     const second = b[key];
-
-  //     const comparison =
-  //       typeof first === "number" &&
-  //       typeof second === "number"
-  //         ? first - second
-  //         : String(first).localeCompare(
-  //             String(second)
-  //           );
-
-  //     return sort.direction === "asc"
-  //       ? comparison
-  //       : -comparison;
-  //   });
-
-  //   return result;
-  // }, [debouncedSearch, sort]);
-
-  // const totalPages = Math.max(
-  //   1,
-  //   Math.ceil(
-  //     filteredMeters.length / pageSize
-  //   )
-  // );
-
-  // const currentPage = Math.min(
-  //   page,
-  //   totalPages
-  // );
-
-  // const startIndex =
-  //   (currentPage - 1) * pageSize;
-
-  // const pageData = filteredMeters.slice(
-  //   startIndex,
-  //   startIndex + pageSize
-  // );
-
-  const request = useCallback(
+  const fetcher = useCallback(
     (signal: AbortSignal) =>
       getZoneMeters(
         zoneId,
@@ -167,215 +101,190 @@ function MeterManagement() {
           page,
           pageSize,
           search: debouncedSearch,
-          searchField,
-          sort,
-          filters: {
-            status: statusFilter || undefined,
-          },
+          status,
         },
-        signal,
+        signal
       ),
-    [zoneId, page, pageSize, debouncedSearch, searchField, sort, statusFilter],
+    [
+      zoneId,
+      page,
+      pageSize,
+      debouncedSearch,
+      status,
+    ]
   );
 
-  const { data: meterResponse, loading, error, refetch } = useApi(request);
+  const query = useFetch(
+    fetcher,
+    Boolean(zoneId)
+  );
 
-  const actions: RowAction<Meter>[] = [
-    {
-      label: "View",
-      icon: <Eye size={16} />,
-      onClick: (meter) => {
-        navigate(`/zone/meters/${meter.id}`);
-      },
-    },
-    {
-      label: "Edit",
-      icon: <Pencil size={16} />,
-      onClick: (meter) => {
-        showToast(
-          `Edit form for ${meter.id} will be implemented in the Zone module.`,
-          "info",
-        );
-      },
-    },
-    {
-      label: "Deactivate",
-      icon: <Power size={16} />,
-      danger: true,
-      hidden: (meter) => meter.status !== "Active",
-      onClick: (meter) => {
-        setSelectedMeter(meter);
-      },
-    },
-    {
-      label: "Activate",
-      icon: <Power size={16} />,
-      hidden: (meter) => meter.status !== "Deactivated",
-      onClick: (meter) => {
-        setSelectedMeter(meter);
-      },
-    },
-  ];
-
-  function handleAddMeter() {
-    if (!owner.trim()) {
-      setOwnerError("Meter owner is required");
-
-      return;
-    }
-
-    showToast("Validation completed. No meter was saved in Phase 1.", "info");
-
-    setModalOpen(false);
-    setOwner("");
-    setOwnerError("");
+  if (zone.loading) {
+    return <Skeleton count={4} height={80} />;
   }
 
-  const actionLabel =
-    selectedMeter?.status === "Active" ? "Deactivate" : "Activate";
+  if (!zoneId) {
+    return (
+      <EmptyState
+        title="Zone unavailable"
+        description={zone.error}
+      />
+    );
+  }
 
   return (
-    <div>
+    <div className="zone-page">
+
       <PageHeader
         title="Meter Management"
-        subtitle="Manage registered meters"
+        subtitle="Manage meters assigned to your zone."
         actions={
           <Button
             icon={<Plus size={18} />}
-            onClick={() => {
-              setOwner("");
-              setOwnerError("");
-              setModalOpen(true);
-            }}
+            onClick={() => setAddOpen(true)}
           >
             Add meter
           </Button>
         }
       />
 
-      <div
-        style={{
-          display: "flex",
-          gap: 12,
-          flexWrap: "wrap",
-          marginBottom: 16,
-        }}
-      >
-        <select
-          aria-label="Search field"
-          value={searchField}
-          onChange={(event) => {
-            setSearchField(event.target.value as "id" | "ownerName");
+      {message && (
+        <div className="zone-note" role="status">
+          {message}
+        </div>
+      )}
 
+      <section className="zone-panel">
+
+        <div className="zone-filters">
+
+          <Input
+            label="Search meters"
+            placeholder="Enter meter number"
+            value={search}
+            onChange={event => {
+              setSearch(event.target.value);
+              setPage(1);
+            }}
+          />
+
+          <Select
+            label="Status"
+            value={status}
+            options={[
+              {
+                label: "All statuses",
+                value: "",
+              },
+              {
+                label: "Active",
+                value: "Active",
+              },
+              {
+                label: "Inactive",
+                value: "Inactive",
+              },
+              {
+                label: "Deactivated",
+                value: "Deactivated",
+              },
+            ]}
+            onChange={event => {
+              setStatus(event.target.value);
+              setPage(1);
+            }}
+          />
+
+        </div>
+
+        <MeterTable
+          data={query.data?.data ?? []}
+          loading={query.loading}
+          error={query.error}
+          page={page}
+          pageSize={pageSize}
+          totalItems={query.data?.items ?? 0}
+          onPageChange={setPage}
+          onPageSizeChange={size => {
+            setPageSize(size);
             setPage(1);
           }}
-        >
-          <option value="ownerName">Search by owner</option>
+          onView={meter =>
+            navigate(`/zone/meters/${meter.id}`)
+          }
+          onEdit={setEditMeter}
+          onStatusChange={setStatusMeter}
+        />
 
-          <option value="id">Search by meter ID</option>
-        </select>
+      </section>
 
-        <select
-          aria-label="Meter status"
-          value={statusFilter}
-          onChange={(event) => {
-            setStatusFilter(event.target.value as EntityStatus | "");
-
-            setPage(1);
-          }}
-        >
-          <option value="">All statuses</option>
-
-          <option value="Active">Active</option>
-
-          <option value="Deactivated">Deactivated</option>
-        </select>
-
-        {error && <Button onClick={refetch}>Retry</Button>}
-      </div>
-
-      <DataTable<Meter>
-        data={meterResponse?.data ?? []}
-        columns={columns}
-        getRowId={(meter) => meter.id}
-        loading={loading}
-        error={error ?? undefined}
-        search={search}
-        searchPlaceholder={
-          searchField === "id" ? "Search meter ID..." : "Search owner..."
+      <AddMeterModal
+        open={addOpen}
+        zoneId={zoneId}
+        onClose={() => setAddOpen(false)}
+        onValidated={() =>
+          setMessage(
+            "Meter form validated. Saving is disabled in Phase 1."
+          )
         }
-        onSearchChange={(value) => {
-          setSearch(value);
-          setPage(1);
-        }}
-        sort={sort}
-        onSortChange={(value) => {
-          setSort(value);
-          setPage(1);
-        }}
-        page={page}
-        pageSize={pageSize}
-        totalItems={meterResponse?.items ?? 0}
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
-        actions={actions}
-        selectable
-        selectedIds={selectedIds}
-        onSelectionChange={setSelectedIds}
-        emptyTitle="No meters found"
       />
 
       <Modal
-        open={modalOpen}
-        onClose={() => setModalOpen(false)}
-        title="Add meter"
-        description="Enter meter owner information."
-        footer={
-          <>
-            <Button variant="secondary" onClick={() => setModalOpen(false)}>
-              Cancel
+        open={Boolean(editMeter)}
+        title="Edit meter"
+        onClose={() => setEditMeter(null)}
+      >
+        {editMeter && (
+          <div className="zone-form">
+
+            <Input
+              label="Meter number"
+              defaultValue={editMeter.meterNumber}
+              readOnly
+            />
+
+            <Input
+              label="Address"
+              defaultValue={editMeter.address}
+              readOnly
+            />
+
+            <Input
+              label="Tariff category"
+              defaultValue={editMeter.tariffCategory}
+              readOnly
+            />
+
+            <Button disabled>
+              Save changes
             </Button>
 
-            <Button onClick={handleAddMeter}>Validate</Button>
-          </>
-        }
-      >
-        <Input
-          label="Meter owner"
-          placeholder="Enter owner name"
-          value={owner}
-          required
-          error={ownerError}
-          onChange={(event) => {
-            setOwner(event.target.value);
-            setOwnerError("");
-          }}
-        />
+            <p className="zone-muted">
+              Editing is unavailable in Phase 1.
+            </p>
+
+          </div>
+        )}
       </Modal>
 
       <ConfirmDialog
-        open={selectedMeter !== null}
-        title={`${actionLabel} meter`}
-        message={`Are you sure you want to ${actionLabel.toLowerCase()} ${
-          selectedMeter?.id ?? ""
-        }?`}
-        confirmLabel={actionLabel}
-        danger={actionLabel === "Deactivate"}
-        onCancel={() => setSelectedMeter(null)}
+        open={Boolean(statusMeter)}
+        title={
+          statusMeter?.status === "Active"
+            ? "Deactivate meter"
+            : "Activate meter"
+        }
+        message="This is a demonstration action. No database records will be modified."
+        onCancel={() => setStatusMeter(null)}
         onConfirm={() => {
-          showToast(
-            "Action confirmed. Database records remain unchanged in Phase 1.",
-            "info",
-          );
+          setStatusMeter(null);
 
-          setSelectedMeter(null);
+          setMessage(
+            "Action demonstrated. Meter status remains unchanged."
+          );
         }}
       />
+
     </div>
   );
 }
-
-export default MeterManagement;
