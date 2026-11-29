@@ -384,7 +384,6 @@
   }
 }
 
-
 .card {
   background: var(--color-surface);
   color: var(--color-text);
@@ -432,3 +431,21 @@
   border-color: var(--color-primary);
 }
 
+.profile-user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.profile-user-info strong {
+  font-size: 14px;
+  color: var(--color-text);
+}
+
+.profile-user-info span {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}

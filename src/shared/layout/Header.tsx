@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useAuth } from "../../features/auth/context/useAuth";
 
 import {
   Menu,
@@ -23,10 +24,8 @@ interface HeaderProps {
   onToggleSidebar: () => void;
 }
 
-function Header({
-  role,
-  onToggleSidebar,
-}: HeaderProps) {
+function Header({ role, onToggleSidebar }: HeaderProps) {
+  const { session, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
 
   const [language, setLanguage] = useState("en");
@@ -58,33 +57,25 @@ function Header({
       }
     }
 
-    document.addEventListener(
-      "mousedown",
-      handleOutsideClick
-    );
+    document.addEventListener("mousedown", handleOutsideClick);
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "mousedown",
-        handleOutsideClick
-      );
+      document.removeEventListener("mousedown", handleOutsideClick);
 
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
   function handleLogout() {
+    logout();
+
     setProfileOpen(false);
 
-    navigate("/login", { replace: true });
+    navigate("/login", {
+      replace: true,
+    });
   }
 
   return (
@@ -99,10 +90,7 @@ function Header({
           <Menu size={22} />
         </button>
 
-        <Link
-          to={`/${role}/dashboard`}
-          className="brand"
-        >
+        <Link to={`/${role}/dashboard`} className="brand">
           <div className="brand-icon">
             <Zap size={22} />
           </div>
@@ -119,58 +107,40 @@ function Header({
         >
           <Bell size={21} />
 
-          <span className="notification-count">
-            {unreadCount}
-          </span>
+          <span className="notification-count">{unreadCount}</span>
         </Link>
 
         <button
-            type="button"
-            className="icon-button"
-            onClick={toggleTheme}
-            aria-label={
-                theme === "light"
-                    ? "Switch to dark mode"
-                    : "Switch to light mode"
-                }
-            title={
-                theme === "light"
-                    ? "Dark mode"
-                    : "Light mode"
-                }
+          type="button"
+          className="icon-button"
+          onClick={toggleTheme}
+          aria-label={
+            theme === "light" ? "Switch to dark mode" : "Switch to light mode"
+          }
+          title={theme === "light" ? "Dark mode" : "Light mode"}
         >
-        {theme === "light" ? (
-            <Moon size={21} />
-            ) : (
-            <Sun size={21} />
-        )}
+          {theme === "light" ? <Moon size={21} /> : <Sun size={21} />}
         </button>
 
         <select
           className="language-select"
           aria-label="Language"
           value={language}
-          onChange={(event) =>
-            setLanguage(event.target.value)
-          }
+          onChange={(event) => setLanguage(event.target.value)}
         >
           <option value="en">EN</option>
           <option value="hi">HI</option>
           <option value="kn">KN</option>
         </select>
 
-        <div
-          className="profile-container"
-          ref={profileRef}
-        >
+        <div className="profile-container" ref={profileRef}>
+          
           <button
             type="button"
             className="profile-button"
             aria-label="Profile menu"
             aria-expanded={profileOpen}
-            onClick={() =>
-              setProfileOpen((previous) => !previous)
-            }
+            onClick={() => setProfileOpen((previous) => !previous)}
           >
             <UserCircle size={28} />
 
@@ -179,6 +149,15 @@ function Header({
 
           {profileOpen && (
             <div className="profile-dropdown">
+              <div className="profile-user-info">
+  <strong>
+    {session?.name ?? "Demo User"}
+  </strong>
+
+  <span>
+    {session?.email ?? "Guest session"}
+  </span>
+</div>
               <Link
                 to="/profile?tab=profile"
                 onClick={() => setProfileOpen(false)}
@@ -195,10 +174,7 @@ function Header({
                 Settings
               </Link>
 
-              <button
-                type="button"
-                onClick={handleLogout}
-              >
+              <button type="button" onClick={handleLogout}>
                 <LogOut size={17} />
                 Logout
               </button>

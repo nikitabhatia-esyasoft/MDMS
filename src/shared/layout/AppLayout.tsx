@@ -1,6 +1,7 @@
 import { Suspense, useEffect, useState } from "react";
 
 import { Outlet, useLocation } from "react-router-dom";
+import { useAuth } from "../../features/auth/context/useAuth";
 
 import Header from "./Header";
 import Sidebar from "./Sidebar";
@@ -21,12 +22,14 @@ function getStoredRole(): Role {
 }
 
 function AppLayout() {
+  const { session } = useAuth();
   const location = useLocation();
 
-  const segment = location.pathname.split("/")[1];
+  const firstSegment = location.pathname.split("/")[1];
 
-  const role: Role = isRole(segment) ? segment : getStoredRole();
-
+  const role: Role = isRole(firstSegment)
+    ? firstSegment
+    : (session?.role ?? getStoredRole());
   const [collapsed, setCollapsed] = useState(false);
 
   const [mobileOpen, setMobileOpen] = useState(false);
