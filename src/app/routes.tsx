@@ -1,12 +1,8 @@
 /* eslint-disable react-refresh/only-export-components */
-import {
-  createBrowserRouter,
-  Navigate,
-} from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { lazy } from "react";
 import AppLayout from "../shared/layout/AppLayout";
 import ServerError from "../shared/pages/ServerError";
-
 const Login = lazy(() => import("../features/auth/pages/Login"));
 
 const ForgotPassword = lazy(
@@ -247,4 +243,3 @@ const router = createBrowserRouter([
 ]);
 
 export default router;
-

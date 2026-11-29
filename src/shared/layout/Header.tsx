@@ -174,6 +174,13 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
                 Settings
               </Link>
 
+              <Link
+                to="/profile?tab=notifications"
+                onClick={() => setProfileOpen(false)}
+              >
+               Notification preferences
+              </Link>
+
               <button type="button" onClick={handleLogout}>
                 <LogOut size={17} />
                 Logout
