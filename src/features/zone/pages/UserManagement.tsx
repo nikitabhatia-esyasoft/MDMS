@@ -104,40 +104,39 @@ export default function UserManagement() {
   const columns = [
     {
       id: "id",
-      key: "id" as const,
+      accessor: "id" as const,
       header: "Customer ID",
     },
     {
-      id:"name",
-      key: "name" as const,
+      id: "name",
+      accessor: "name" as const,
       header: "Name",
     },
     {
       id: "email",
-      key: "email" as const,
+      accessor: "email" as const,
       header: "Email",
     },
     {
       id: "phone",
-      key: "phone" as const,
+      accessor: "phone" as const,
       header: "Phone",
     },
     {
       id: "meterCount",
-      key: "meterCount" as const,
+      accessor: "meterCount" as const,
       header: "Meters",
     },
     {
       id: "status",
-      key: "status" as const,
+      accessor: "status" as const,
       header: "Status",
       render: (customer: Customer) => (
         <StatusBadge status={customer.status} />
       ),
     },
     {
-      id: "id",
-      key: "id" as const,
+      id: "actions",
       header: "Actions",
       render: (customer: Customer) => (
         <Button
@@ -179,7 +178,7 @@ export default function UserManagement() {
             options={[
               { label: "All", value: "" },
               { label: "Active", value: "Active" },
-              { label: "Inactive", value: "Inactive" },
+              { label: "Deactivated", value: "Deactivated" },
             ]}
             onChange={event => {
               setStatus(event.target.value);
@@ -253,7 +252,7 @@ export default function UserManagement() {
                   className="zone-meter-item"
                   key={meter.id}
                 >
-                  <strong>{meter.meterNumber}</strong>
+                  <strong>{meter.id}</strong>
                   <StatusBadge status={meter.status} />
                 </div>
               ))

@@ -79,17 +79,17 @@ export default function Alerts() {
   const columns = [
     {
       id: "title",
-      key: "title" as const,
+      accessor: "title" as const,
       header: "Alert",
     },
     {
       id: "meterId",
-      key: "meterId" as const,
+      accessor: "meterId" as const,
       header: "Meter",
     },
     {
       id: "severity",
-      key: "severity" as const,
+      accessor: "severity" as const,
       header: "Severity",
       render: (alert: ZoneAlert) => (
         <StatusBadge status={alert.severity} />
@@ -97,7 +97,7 @@ export default function Alerts() {
     },
     {
       id: "status",
-      key: "status" as const,
+      accessor: "status" as const,
       header: "Status",
       render: (alert: ZoneAlert) => (
         <StatusBadge status={alert.status} />
@@ -105,14 +105,13 @@ export default function Alerts() {
     },
     {
       id: "createdAt",
-      key: "createdAt" as const,
+      accessor: "createdAt" as const,
       header: "Date",
       render: (alert: ZoneAlert) =>
         formatDate(alert.createdAt),
     },
     {
-      id: "id",
-      key: "id" as const,
+      id: "actions",
       header: "Actions",
       render: (alert: ZoneAlert) => (
         <Button
@@ -152,8 +151,9 @@ export default function Alerts() {
             options={[
               { label: "All", value: "" },
               { label: "Critical", value: "Critical" },
-              { label: "Warning", value: "Warning" },
-              { label: "Info", value: "Info" },
+              { label: "High", value: "High" },
+              { label: "Medium", value: "Medium" },
+              { label: "Low", value: "Low" },
             ]}
             onChange={event => {
               setSeverity(event.target.value);
@@ -166,7 +166,7 @@ export default function Alerts() {
             value={status}
             options={[
               { label: "All", value: "" },
-              { label: "Pending", value: "Pending" },
+              { label: "Open", value: "Open" },
               { label: "Resolved", value: "Resolved" },
             ]}
             onChange={event => {

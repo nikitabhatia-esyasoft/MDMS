@@ -120,7 +120,7 @@ export default function Reports() {
                 value: "",
               },
               ...(meters.data ?? []).map(meter => ({
-                label: meter.meterNumber,
+                label: meter.id,
                 value: meter.id,
               })),
             ]}
@@ -148,12 +148,12 @@ export default function Reports() {
 
       </section>
 
-      {report.loading ? (
+      {zone.loading || report.loading ? (
         <Loader message="Generating report..." />
-      ) : report.error ? (
+      ) : zone.error || report.error || !zoneId ? (
         <EmptyState
           title="Unable to generate report"
-          description={report.error}
+          description={zone.error || report.error || "No zone assigned."}
         />
       ) : !points.length ? (
         <EmptyState
@@ -170,7 +170,7 @@ export default function Reports() {
             />
 
             <StatCard
-              label="Average per period"
+              label={range === "week" ? "Average per day" : "Average per week"}
               value={`${average.toFixed(1)} kWh`}
             />
 
@@ -187,16 +187,16 @@ export default function Reports() {
               width="100%"
               height={300}
             >
-              <LineChart data={points}>
+              <LineChart data={points} margin={{ top: 12, right: 12 }}>
 
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--color-chart-grid)"
                 />
 
-                <XAxis dataKey="label" />
+                <XAxis dataKey="label" tick={{ fontSize: 12 }} stroke="var(--color-text-muted)" />
 
-                <YAxis unit=" kWh" />
+                <YAxis width="auto" unit=" kWh" tick={{ fontSize: 12 }} stroke="var(--color-text-muted)" />
 
                 <Tooltip />
 
@@ -204,6 +204,7 @@ export default function Reports() {
                   type="monotone"
                   dataKey="units"
                   name="Consumption"
+                  unit=" kWh"
                   stroke="var(--color-chart-primary)"
                   strokeWidth={2}
                 />

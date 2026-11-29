@@ -17,6 +17,7 @@ import Loader from "./shared/components/Loader";
 import "./shared/theme/theme.css";
 import "./index.css";
 import "./shared/components/components.css";
+import "./shared/components/advanced.css";
 import "./features/auth/auth.css";
 
 createRoot(document.getElementById("root")!).render(

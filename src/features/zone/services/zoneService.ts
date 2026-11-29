@@ -47,14 +47,14 @@ export async function getZoneMeters(
       zoneId,
       _page: query.page,
       _per_page: query.pageSize,
-      _sort: query.sort ?? "meterNumber",
+      _sort: query.sort ?? "id",
 
       ...(query.status && {
         status: query.status,
       }),
 
       ...(query.search && {
-        "meterNumber:contains": query.search,
+        "id:contains": query.search,
       }),
     },
     signal,
@@ -92,7 +92,7 @@ export async function getZoneCustomers(
   >("/users", {
     params: {
       zoneId,
-      role: "User",
+      role: "user",
       _page: query.page,
       _per_page: query.pageSize,
       _sort: query.sort ?? "name",
@@ -165,7 +165,7 @@ export async function getZoneSettings(
   const response = await API.get<ZoneSettings[]>(
     "/settings",
     {
-      params: { zoneId },
+      params: { scope: "zone", zoneId },
       signal,
     }
   );
@@ -183,12 +183,9 @@ export async function getZoneConsumption(
     ZoneChartSeries[]
   >("/chartSeries", {
     params: {
-      zoneId,
+      scope: meterId ? "meter" : "zone",
+      scopeId: meterId ?? zoneId,
       range,
-
-      ...(meterId
-        ? { meterId }
-        : { meterId: "all" }),
     },
     signal,
   });
@@ -226,7 +223,7 @@ export async function getZoneMeterOptions(
     {
       params: {
         zoneId,
-        _sort: "meterNumber",
+        _sort: "id",
       },
       signal,
     }
@@ -244,7 +241,7 @@ export async function getZoneCustomerOptions(
     {
       params: {
         zoneId,
-        role: "User",
+        role: "user",
         _sort: "name",
       },
       signal,
@@ -277,7 +274,7 @@ export async function getZoneDashboard(
         {
           page: 1,
           pageSize: 1,
-          status: "Pending",
+          status: "Open",
         },
         signal
       ),
@@ -297,7 +294,7 @@ export async function getZoneDashboard(
 
   const average = points.length
     ? total / points.length
-    : 0;
+    : null;
 
   const hasPrevious =
     points.length > 0 &&
@@ -320,7 +317,7 @@ export async function getZoneDashboard(
   return {
     zone,
     activeMeters: activeMeters.items,
-    pendingAlerts: alerts.items,
+    openAlerts: alerts.items,
     average,
     change,
   };

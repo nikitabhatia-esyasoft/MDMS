@@ -2,6 +2,10 @@ export type Status =
   | "Active"
   | "Inactive"
   | "Deactivated"
+  | "Open"
+  | "High"
+  | "Medium"
+  | "Low"
   | "Pending"
   | "Paid"
   | "Overdue"
@@ -20,6 +24,10 @@ const statusVariants: Record<Status, StatusVariant> = {
   Active: "success",
   Inactive: "neutral",
   Deactivated: "neutral",
+  Open: "warning",
+  High: "danger",
+  Medium: "warning",
+  Low: "info",
   Pending: "warning",
   Paid: "success",
   Overdue: "danger",
