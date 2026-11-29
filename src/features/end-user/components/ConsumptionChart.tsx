@@ -46,7 +46,7 @@ export default function ConsumptionChart({ meterId }: ConsumptionChartProps) {
         <AreaChart
           data={data ?? []}
           margin={{
-            top: 10,
+            top: 12,
             right: 15,
             left: 0,
             bottom: 0,
@@ -64,7 +64,7 @@ export default function ConsumptionChart({ meterId }: ConsumptionChartProps) {
             fontSize={12}
           />
 
-          <YAxis stroke="var(--color-text-muted)" fontSize={12} unit=" kWh" />
+          <YAxis width="auto" tick={{ fontSize: 12 }} stroke="var(--color-text-muted)" fontSize={12} unit=" kWh" />
 
           <Tooltip
             contentStyle={{

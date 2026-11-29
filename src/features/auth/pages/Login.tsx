@@ -6,7 +6,7 @@ import type { SubmitHandler } from "react-hook-form";
 
 import { Link, useNavigate } from "react-router-dom";
 
-import { LogIn } from "lucide-react";
+import { ArrowRight, Building2, LogIn, MapPin, UserRound } from "lucide-react";
 
 import { Input, PasswordInput, Button } from "../../../shared/components";
 
@@ -28,11 +28,18 @@ const demoEmails: Record<Role, string> = {
   enterprise: "enterprise@mdms.example",
 };
 
+const demoWorkspaces = [
+  { role: "enterprise", label: "Enterprise administration", description: "Oversee meters and alerts across zones", Icon: Building2 },
+  { role: "zone", label: "Zone administration", description: "Manage meters and customers in one zone", Icon: MapPin },
+  { role: "user", label: "Customer workspace", description: "View consumption and bills", Icon: UserRound },
+] as const;
+
 export default function Login() {
   const navigate = useNavigate();
 
   const { login } = useAuth();
 
+  const [demoRole, setDemoRole] = useState<Role | null>(null);
   const [serverError, setServerError] = useState("");
 
   const {
@@ -52,7 +59,21 @@ export default function Login() {
     mode: "onBlur",
   });
 
+  async function openDemo(role: Role) {
+    setDemoRole(role);
+    setServerError("");
+    try {
+      const session = await login(role, false);
+      navigate(`/${session.role}/dashboard`, { replace: true });
+    } catch {
+      setServerError("Unable to open the demo. Start JSON Server and retry.");
+    } finally {
+      setDemoRole(null);
+    }
+  }
+
   const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
+    if (demoRole !== null) return;
     setServerError("");
 
     try {
@@ -75,7 +96,7 @@ export default function Login() {
           render={({ field }) => (
             <RoleSelector
               value={field.value}
-              disabled={isSubmitting}
+              disabled={isSubmitting || demoRole !== null}
               onChange={(role) => {
                 field.onChange(role);
 
@@ -132,19 +153,36 @@ export default function Login() {
           </div>
         )}
 
-        <Button type="submit" loading={isSubmitting} icon={<LogIn size={18} />}>
+        <Button type="submit" disabled={demoRole !== null} loading={isSubmitting} icon={<LogIn size={18} />}>
           Sign in
         </Button>
 
-        <div className="auth-demo-note">
-          <strong>Phase 1 demonstration</strong>
-
-          <p>
-            Select a role and enter any non-empty sample password. Real
-            credentials are not verified.
-          </p>
-        </div>
       </form>
+
+      <section className="auth-demo" aria-labelledby="auth-demo-title">
+        <h2 id="auth-demo-title">Demo workspaces</h2>
+        <p>Explore MDMS with sample data.</p>
+        <div className="auth-demo-options">
+          {demoWorkspaces.map(({ role, label, description, Icon }) => (
+            <button
+              key={role}
+              type="button"
+              className="auth-demo-option"
+              disabled={isSubmitting || demoRole !== null}
+              aria-busy={demoRole === role}
+              onClick={() => void openDemo(role)}
+            >
+              <Icon className="auth-demo-icon" size={20} aria-hidden="true" />
+              <span>
+                <strong>{label}</strong>
+                <small>{demoRole === role ? "Opening workspace..." : description}</small>
+              </span>
+              <ArrowRight size={17} aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </section>
+
     </AuthLayout>
   );
 }

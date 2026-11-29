@@ -4,17 +4,19 @@ import { useAuth } from "../../features/auth/context/useAuth";
 import {
   Menu,
   Zap,
-  Bell,
   Moon,
   Sun,
   ChevronDown,
   UserCircle,
   User,
   Settings,
+  Bell,
   LogOut,
 } from "lucide-react";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+
+import NotificationBell from "./NotificationBell";
 
 import type { Role } from "../types/role";
 import { useTheme } from "../theme/useTheme";
@@ -36,9 +38,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
 
   const navigate = useNavigate();
 
-  const unreadCount = 3;
-
-  const alertsPath = `/${role}/alerts`;
+  const { pathname } = useLocation();
 
   useEffect(() => {
     function handleOutsideClick(event: MouseEvent) {
@@ -100,15 +100,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
       </div>
 
       <div className="header-right">
-        <Link
-          to={alertsPath}
-          className="icon-button notification-button"
-          aria-label={`${unreadCount} unread notifications`}
-        >
-          <Bell size={21} />
-
-          <span className="notification-count">{unreadCount}</span>
-        </Link>
+        <NotificationBell key={pathname} role={role} />
 
         <button
           type="button"
@@ -134,7 +126,6 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
         </select>
 
         <div className="profile-container" ref={profileRef}>
-          
           <button
             type="button"
             className="profile-button"
@@ -150,14 +141,9 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           {profileOpen && (
             <div className="profile-dropdown">
               <div className="profile-user-info">
-  <strong>
-    {session?.name ?? "Demo User"}
-  </strong>
-
-  <span>
-    {session?.email ?? "Guest session"}
-  </span>
-</div>
+                <strong>{session?.name ?? "Demo User"}</strong>
+                <span>{session?.email ?? "Guest session"}</span>
+              </div>
               <Link
                 to="/profile?tab=profile"
                 onClick={() => setProfileOpen(false)}
@@ -178,7 +164,8 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
                 to="/profile?tab=notifications"
                 onClick={() => setProfileOpen(false)}
               >
-               Notification preferences
+                <Bell size={17} aria-hidden="true" />
+                Notification preferences
               </Link>
 
               <button type="button" onClick={handleLogout}>

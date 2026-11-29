@@ -183,7 +183,7 @@
       "phone": "9200000012",
       "role": "user",
       "zoneId": "ZONE-001",
-      "status": "Active",
+      "status": "Deactivated",
       "meterCount": 1
     },
     {
@@ -313,7 +313,7 @@
       "phone": "9200000024",
       "role": "user",
       "zoneId": "ZONE-002",
-      "status": "Active",
+      "status": "Deactivated",
       "meterCount": 1
     },
     {
@@ -443,7 +443,7 @@
       "phone": "9200000036",
       "role": "user",
       "zoneId": "ZONE-003",
-      "status": "Active",
+      "status": "Deactivated",
       "meterCount": 1
     },
     {
@@ -573,7 +573,7 @@
       "phone": "9200000048",
       "role": "user",
       "zoneId": "ZONE-004",
-      "status": "Active",
+      "status": "Deactivated",
       "meterCount": 1
     }
   ],
@@ -229939,22 +229939,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 58.5,
           "units": 91.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 81.5,
           "units": 85.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 72.9,
           "units": 88
         },
         {
           "label": "Week 4",
+          "previousUnits": 88.1,
           "units": 76.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 12,
           "units": 31.2
         }
       ]
@@ -230170,22 +230175,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 86.8,
           "units": 83.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 70.4,
           "units": 79
         },
         {
           "label": "Week 3",
+          "previousUnits": 67.3,
           "units": 83.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 75.3,
           "units": 76.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 21.8,
           "units": 28.6
         }
       ]
@@ -230401,22 +230411,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.5,
           "units": 84.1
         },
         {
           "label": "Week 2",
+          "previousUnits": 91.2,
           "units": 89.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 83.7,
           "units": 90.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 79,
           "units": 69.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 22.6,
           "units": 21.1
         }
       ]
@@ -230632,22 +230647,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 86.4,
           "units": 73
         },
         {
           "label": "Week 2",
+          "previousUnits": 71.8,
           "units": 67.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 72.3,
           "units": 93
         },
         {
           "label": "Week 4",
+          "previousUnits": 113.7,
           "units": 75.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 20.4,
           "units": 30.2
         }
       ]
@@ -230863,22 +230883,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 67.7,
           "units": 62.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 87,
           "units": 73.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.3,
           "units": 80.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 52.3,
           "units": 70.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.9,
           "units": 24.6
         }
       ]
@@ -231094,22 +231119,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 56.7,
           "units": 56.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 64.3,
           "units": 62.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 86.5,
           "units": 67.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 84.7,
           "units": 80.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.2,
           "units": 46.6
         }
       ]
@@ -231325,22 +231355,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.3,
           "units": 86.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 81,
           "units": 91.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.7,
           "units": 74.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.4,
           "units": 69.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 18.5,
           "units": 30.1
         }
       ]
@@ -231556,22 +231591,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 71.4,
           "units": 68
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.5,
           "units": 88.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 70.5,
           "units": 83.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 68.2,
           "units": 68.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 20,
           "units": 39.7
         }
       ]
@@ -231787,22 +231827,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 60.8,
           "units": 78.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 58.2,
           "units": 71.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.6,
           "units": 102.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 49.9,
           "units": 86.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 22.3,
           "units": 41.4
         }
       ]
@@ -232018,22 +232063,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 69.1,
           "units": 80.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 91.2,
           "units": 90.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.5,
           "units": 74.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 89.8,
           "units": 102.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.5,
           "units": 25.4
         }
       ]
@@ -232249,22 +232299,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.1,
           "units": 90.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 60.7,
           "units": 82.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.2,
           "units": 86.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 76.3,
           "units": 68.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 27.2,
           "units": 25.8
         }
       ]
@@ -232480,22 +232535,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 91.6,
           "units": 63.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.1,
           "units": 90.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 80.9,
           "units": 78.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 82.3,
           "units": 93.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.4,
           "units": 24.2
         }
       ]
@@ -232711,22 +232771,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79,
           "units": 78.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 85.3,
           "units": 85.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 95.8,
           "units": 89.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 66,
           "units": 75.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 15.4,
           "units": 39.3
         }
       ]
@@ -232942,22 +233007,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77,
           "units": 69.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 68.2,
           "units": 88.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.6,
           "units": 89.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 93.7,
           "units": 76.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 18.3,
           "units": 35.6
         }
       ]
@@ -233173,22 +233243,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 59.8,
           "units": 75.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 100.7,
           "units": 59
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.5,
           "units": 69.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 96.3,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.6,
           "units": 25.8
         }
       ]
@@ -233404,22 +233479,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 76.6,
           "units": 84.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 81.8,
           "units": 84.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 85.2,
           "units": 64.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 80.5,
           "units": 99.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.5,
           "units": 27.2
         }
       ]
@@ -233635,22 +233715,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.3,
           "units": 80.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 83.9,
           "units": 56.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 78.9,
           "units": 82.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 76.3,
           "units": 59.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 10.9,
           "units": 32.8
         }
       ]
@@ -233866,22 +233951,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 83.2,
           "units": 86
         },
         {
           "label": "Week 2",
+          "previousUnits": 96.8,
           "units": 85.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 69.8,
           "units": 81
         },
         {
           "label": "Week 4",
+          "previousUnits": 70.9,
           "units": 80.4
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.2,
           "units": 28.5
         }
       ]
@@ -234097,22 +234187,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 70.3,
           "units": 63
         },
         {
           "label": "Week 2",
+          "previousUnits": 80.5,
           "units": 66.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.4,
           "units": 75.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 70,
           "units": 62.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 22.2,
           "units": 35.6
         }
       ]
@@ -234328,22 +234423,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 80,
           "units": 80.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 74,
           "units": 96
         },
         {
           "label": "Week 3",
+          "previousUnits": 66.3,
           "units": 76.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 61.5,
           "units": 65.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.5,
           "units": 46.4
         }
       ]
@@ -234559,22 +234659,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 63.9,
           "units": 72
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.5,
           "units": 80.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.5,
           "units": 86.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 82.9,
           "units": 74.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 16.2,
           "units": 27.3
         }
       ]
@@ -234790,22 +234895,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 73.3,
           "units": 80.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.7,
           "units": 81.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 89.3,
           "units": 80.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.2,
           "units": 85.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 32.8,
           "units": 46
         }
       ]
@@ -235021,22 +235131,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.5,
           "units": 69.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 62.5,
           "units": 79.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 66,
           "units": 74.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.8,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.7,
           "units": 44.1
         }
       ]
@@ -235252,22 +235367,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 95.4,
           "units": 85.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 54.5,
           "units": 77
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.7,
           "units": 83.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.8,
           "units": 83.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 21.9,
           "units": 36.8
         }
       ]
@@ -235483,22 +235603,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 82.9,
           "units": 67.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 70.2,
           "units": 79.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 85.9,
           "units": 94.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 89.6,
           "units": 81.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.7,
           "units": 37.3
         }
       ]
@@ -235714,22 +235839,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 80.4,
           "units": 92.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 70.1,
           "units": 87.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 47.9,
           "units": 82.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 79.4,
           "units": 84.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.1,
           "units": 38.9
         }
       ]
@@ -235945,22 +236075,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 85.9,
           "units": 95.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 71.2,
           "units": 79.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 70,
           "units": 54.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 86,
           "units": 53.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 20.3,
           "units": 19.5
         }
       ]
@@ -236176,22 +236311,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 85.7,
           "units": 81.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 87,
           "units": 76.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 96.1,
           "units": 79.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 83.4,
           "units": 75.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.9,
           "units": 34.7
         }
       ]
@@ -236407,22 +236547,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 88.8,
           "units": 77.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 88.2,
           "units": 78.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 84.7,
           "units": 82.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.6,
           "units": 76.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.2,
           "units": 46.3
         }
       ]
@@ -236638,22 +236783,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 93.7,
           "units": 76.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.3,
           "units": 68
         },
         {
           "label": "Week 3",
+          "previousUnits": 73.7,
           "units": 67.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 80.3,
           "units": 73.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.8,
           "units": 28.7
         }
       ]
@@ -236869,22 +237019,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 81,
           "units": 84.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 89.6,
           "units": 64.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.4,
           "units": 68.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 68,
           "units": 87.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 23,
           "units": 15.6
         }
       ]
@@ -237100,22 +237255,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 78.8,
           "units": 74
         },
         {
           "label": "Week 2",
+          "previousUnits": 65.8,
           "units": 73.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 79.9,
           "units": 68.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 91.7,
           "units": 86.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.4,
           "units": 28.6
         }
       ]
@@ -237331,22 +237491,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 71.2,
           "units": 64.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 86.4,
           "units": 81.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 78.4,
           "units": 58.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.1,
           "units": 51.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 27.7,
           "units": 30.1
         }
       ]
@@ -237562,22 +237727,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 90.9,
           "units": 61.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 59,
           "units": 87.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 75.5,
           "units": 76.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 87.2,
           "units": 82.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 28,
           "units": 35.8
         }
       ]
@@ -237793,22 +237963,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 92.5,
           "units": 59.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 65.2,
           "units": 80.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 74.5,
           "units": 67.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 79.7,
           "units": 69.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 22.8,
           "units": 30.1
         }
       ]
@@ -238024,22 +238199,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 56.3,
           "units": 56.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 82.1,
           "units": 66.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 90,
           "units": 71.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 63.9,
           "units": 82.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 16.7,
           "units": 35.3
         }
       ]
@@ -238255,22 +238435,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.5,
           "units": 54.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 93,
           "units": 64.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 90.1,
           "units": 67.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 92.4,
           "units": 80.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.8,
           "units": 35.2
         }
       ]
@@ -238486,22 +238671,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77.8,
           "units": 78.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 58.4,
           "units": 64.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 88.4,
           "units": 87.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.1,
           "units": 68.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 30.5,
           "units": 21.9
         }
       ]
@@ -238717,22 +238907,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 67.7,
           "units": 70.1
         },
         {
           "label": "Week 2",
+          "previousUnits": 77,
           "units": 70.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.5,
           "units": 89.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 82.2,
           "units": 78.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 10.3,
           "units": 33.5
         }
       ]
@@ -238948,22 +239143,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 71.6,
           "units": 66.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.2,
           "units": 81.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 79,
           "units": 71.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 63.5,
           "units": 76.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.9,
           "units": 21.5
         }
       ]
@@ -239179,22 +239379,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.1,
           "units": 80.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 83.1,
           "units": 64.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 94.7,
           "units": 58.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 75.2,
           "units": 89
         },
         {
           "label": "Week 5",
+          "previousUnits": 35.1,
           "units": 32.6
         }
       ]
@@ -239410,22 +239615,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 64.1,
           "units": 79.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 73.2,
           "units": 80
         },
         {
           "label": "Week 3",
+          "previousUnits": 71.8,
           "units": 81.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 84.4,
           "units": 71.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.2,
           "units": 40.8
         }
       ]
@@ -239641,22 +239851,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 80.5,
           "units": 70.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.3,
           "units": 61.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 80.6,
           "units": 62.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 74,
           "units": 96.4
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.3,
           "units": 32.9
         }
       ]
@@ -239872,22 +240087,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.2,
           "units": 79.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 77.1,
           "units": 69.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 61,
           "units": 78.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 83.5,
           "units": 86.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.5,
           "units": 25
         }
       ]
@@ -240103,22 +240323,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 74.1,
           "units": 74.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 80.6,
           "units": 77.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.5,
           "units": 69.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 64.6,
           "units": 77.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 15.9,
           "units": 33.7
         }
       ]
@@ -240334,22 +240559,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 75.9,
           "units": 53.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.6,
           "units": 87.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 65.6,
           "units": 68.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 78.5,
           "units": 72.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 24.8,
           "units": 28.4
         }
       ]
@@ -240565,22 +240795,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.4,
           "units": 70.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 58.2,
           "units": 95.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 94.5,
           "units": 70.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 92.3,
           "units": 70.4
         },
         {
           "label": "Week 5",
+          "previousUnits": 16.1,
           "units": 25.2
         }
       ]
@@ -240796,22 +241031,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 92.3,
           "units": 73.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 90.6,
           "units": 90.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 80.1,
           "units": 77.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 97.7,
           "units": 82.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 24.2,
           "units": 23
         }
       ]
@@ -241027,22 +241267,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 52.3,
           "units": 65
         },
         {
           "label": "Week 2",
+          "previousUnits": 88.9,
           "units": 81.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.9,
           "units": 87.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 94.2,
           "units": 80.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 24.2,
           "units": 22.2
         }
       ]
@@ -241258,22 +241503,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 62.5,
           "units": 82.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 60.4,
           "units": 90.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 84.7,
           "units": 93.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 55.4,
           "units": 71.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 34.6,
           "units": 32.7
         }
       ]
@@ -241489,22 +241739,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 60.8,
           "units": 71.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 62.2,
           "units": 82.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 69.1,
           "units": 78.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 74.9,
           "units": 51.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 13.3,
           "units": 34.3
         }
       ]
@@ -241720,22 +241975,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 91.6,
           "units": 83.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 83.3,
           "units": 88.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.6,
           "units": 82.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.6,
           "units": 62.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 17.4,
           "units": 28.2
         }
       ]
@@ -241951,22 +242211,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 88.2,
           "units": 79.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 63.3,
           "units": 67.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 89.7,
           "units": 93.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 87.3,
           "units": 79.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 24.4,
           "units": 30.6
         }
       ]
@@ -242182,22 +242447,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 73.9,
           "units": 73.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 82.6,
           "units": 65.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 57.6,
           "units": 63.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 68,
           "units": 103.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 13.9,
           "units": 21.8
         }
       ]
@@ -242413,22 +242683,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77.7,
           "units": 99.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 73.6,
           "units": 89.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 76,
           "units": 50.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.1,
           "units": 57.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.6,
           "units": 23.6
         }
       ]
@@ -242644,22 +242919,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 75.4,
           "units": 60.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.7,
           "units": 75.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.1,
           "units": 86.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 81.7,
           "units": 95.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.1,
           "units": 34.1
         }
       ]
@@ -242875,22 +243155,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.7,
           "units": 100.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 78.4,
           "units": 65.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.5,
           "units": 79.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 73.6,
           "units": 83.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.1,
           "units": 31.9
         }
       ]
@@ -243106,22 +243391,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 83.6,
           "units": 75.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 76.7,
           "units": 85.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 86.1,
           "units": 76.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 95.4,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.5,
           "units": 44.2
         }
       ]
@@ -243337,22 +243627,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 63.5,
           "units": 82.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 75,
           "units": 83.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 65.3,
           "units": 89.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 70,
           "units": 82.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.7,
           "units": 23
         }
       ]
@@ -243568,22 +243863,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 95.3,
           "units": 85.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 71.1,
           "units": 79.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.2,
           "units": 76.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.9,
           "units": 103.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.3,
           "units": 32.2
         }
       ]
@@ -243799,22 +244099,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 145.3,
           "units": 174.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 151.9,
           "units": 164.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 140.2,
           "units": 171.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 163.4,
           "units": 152.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 33.8,
           "units": 59.8
         }
       ]
@@ -244030,22 +244335,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 158.9,
           "units": 157.1
         },
         {
           "label": "Week 2",
+          "previousUnits": 163,
           "units": 157.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 156,
           "units": 183.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 192.7,
           "units": 145.4
         },
         {
           "label": "Week 5",
+          "previousUnits": 43,
           "units": 51.3
         }
       ]
@@ -244261,22 +244571,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 124.4,
           "units": 118.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 151.3,
           "units": 135.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 162.8,
           "units": 147.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 137,
           "units": 151.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 50.1,
           "units": 71.2
         }
       ]
@@ -244492,22 +244807,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.3,
           "units": 86.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 81,
           "units": 91.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.7,
           "units": 74.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.4,
           "units": 69.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 18.5,
           "units": 30.1
         }
       ]
@@ -244723,22 +245043,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 71.4,
           "units": 68
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.5,
           "units": 88.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 70.5,
           "units": 83.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 68.2,
           "units": 68.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 20,
           "units": 39.7
         }
       ]
@@ -244954,22 +245279,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 60.8,
           "units": 78.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 58.2,
           "units": 71.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.6,
           "units": 102.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 49.9,
           "units": 86.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 22.3,
           "units": 41.4
         }
       ]
@@ -245185,22 +245515,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 69.1,
           "units": 80.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 91.2,
           "units": 90.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.5,
           "units": 74.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 89.8,
           "units": 102.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.5,
           "units": 25.4
         }
       ]
@@ -245416,22 +245751,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.1,
           "units": 90.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 60.7,
           "units": 82.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.2,
           "units": 86.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 76.3,
           "units": 68.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 27.2,
           "units": 25.8
         }
       ]
@@ -245647,22 +245987,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 91.6,
           "units": 63.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.1,
           "units": 90.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 80.9,
           "units": 78.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 82.3,
           "units": 93.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.4,
           "units": 24.2
         }
       ]
@@ -245878,22 +246223,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79,
           "units": 78.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 85.3,
           "units": 85.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 95.8,
           "units": 89.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 66,
           "units": 75.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 15.4,
           "units": 39.3
         }
       ]
@@ -246109,22 +246459,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77,
           "units": 69.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 68.2,
           "units": 88.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.6,
           "units": 89.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 93.7,
           "units": 76.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 18.3,
           "units": 35.6
         }
       ]
@@ -246340,22 +246695,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 59.8,
           "units": 75.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 100.7,
           "units": 59
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.5,
           "units": 69.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 96.3,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.6,
           "units": 25.8
         }
       ]
@@ -246571,22 +246931,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 148.9,
           "units": 164.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 165.7,
           "units": 140.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 164.1,
           "units": 147
         },
         {
           "label": "Week 4",
+          "previousUnits": 156.8,
           "units": 158.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 34.4,
           "units": 60
         }
       ]
@@ -246802,22 +247167,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 153.5,
           "units": 149
         },
         {
           "label": "Week 2",
+          "previousUnits": 177.3,
           "units": 152.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 152.2,
           "units": 156.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 140.9,
           "units": 143
         },
         {
           "label": "Week 5",
+          "previousUnits": 41.4,
           "units": 64.1
         }
       ]
@@ -247033,22 +247403,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 143.9,
           "units": 152.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 153.5,
           "units": 176.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 147.8,
           "units": 162.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 144.4,
           "units": 140.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 42.7,
           "units": 73.7
         }
       ]
@@ -247264,22 +247639,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 73.3,
           "units": 80.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.7,
           "units": 81.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 89.3,
           "units": 80.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.2,
           "units": 85.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 32.8,
           "units": 46
         }
       ]
@@ -247495,22 +247875,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.5,
           "units": 69.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 62.5,
           "units": 79.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 66,
           "units": 74.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.8,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.7,
           "units": 44.1
         }
       ]
@@ -247726,22 +248111,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 95.4,
           "units": 85.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 54.5,
           "units": 77
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.7,
           "units": 83.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.8,
           "units": 83.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 21.9,
           "units": 36.8
         }
       ]
@@ -247957,22 +248347,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 82.9,
           "units": 67.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 70.2,
           "units": 79.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 85.9,
           "units": 94.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 89.6,
           "units": 81.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.7,
           "units": 37.3
         }
       ]
@@ -248188,22 +248583,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 80.4,
           "units": 92.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 70.1,
           "units": 87.7
         },
         {
           "label": "Week 3",
+          "previousUnits": 47.9,
           "units": 82.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 79.4,
           "units": 84.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.1,
           "units": 38.9
         }
       ]
@@ -248419,22 +248819,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 85.9,
           "units": 95.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 71.2,
           "units": 79.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 70,
           "units": 54.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 86,
           "units": 53.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 20.3,
           "units": 19.5
         }
       ]
@@ -248650,22 +249055,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 85.7,
           "units": 81.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 87,
           "units": 76.8
         },
         {
           "label": "Week 3",
+          "previousUnits": 96.1,
           "units": 79.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 83.4,
           "units": 75.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.9,
           "units": 34.7
         }
       ]
@@ -248881,22 +249291,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 88.8,
           "units": 77.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 88.2,
           "units": 78.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 84.7,
           "units": 82.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.6,
           "units": 76.7
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.2,
           "units": 46.3
         }
       ]
@@ -249112,22 +249527,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 93.7,
           "units": 76.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.3,
           "units": 68
         },
         {
           "label": "Week 3",
+          "previousUnits": 73.7,
           "units": 67.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 80.3,
           "units": 73.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.8,
           "units": 28.7
         }
       ]
@@ -249343,22 +249763,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 159.8,
           "units": 158.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 155.4,
           "units": 137.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 161.3,
           "units": 137.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 159.7,
           "units": 174
         },
         {
           "label": "Week 5",
+          "previousUnits": 49.4,
           "units": 44.2
         }
       ]
@@ -249574,22 +249999,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 162.1,
           "units": 126.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 145.4,
           "units": 169.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 153.9,
           "units": 135.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 159.3,
           "units": 134.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 55.7,
           "units": 65.9
         }
       ]
@@ -249805,22 +250235,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 148.8,
           "units": 116
         },
         {
           "label": "Week 2",
+          "previousUnits": 147.3,
           "units": 147.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 164.5,
           "units": 138.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 143.6,
           "units": 151.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 39.5,
           "units": 65.4
         }
       ]
@@ -250036,22 +250471,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.5,
           "units": 54.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 93,
           "units": 64.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 90.1,
           "units": 67.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 92.4,
           "units": 80.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.8,
           "units": 35.2
         }
       ]
@@ -250267,22 +250707,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77.8,
           "units": 78.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 58.4,
           "units": 64.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 88.4,
           "units": 87.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.1,
           "units": 68.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 30.5,
           "units": 21.9
         }
       ]
@@ -250498,22 +250943,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 67.7,
           "units": 70.1
         },
         {
           "label": "Week 2",
+          "previousUnits": 77,
           "units": 70.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 81.5,
           "units": 89.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 82.2,
           "units": 78.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 10.3,
           "units": 33.5
         }
       ]
@@ -250729,22 +251179,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 71.6,
           "units": 66.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.2,
           "units": 81.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 79,
           "units": 71.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 63.5,
           "units": 76.6
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.9,
           "units": 21.5
         }
       ]
@@ -250960,22 +251415,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.1,
           "units": 80.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 83.1,
           "units": 64.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 94.7,
           "units": 58.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 75.2,
           "units": 89
         },
         {
           "label": "Week 5",
+          "previousUnits": 35.1,
           "units": 32.6
         }
       ]
@@ -251191,22 +251651,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 64.1,
           "units": 79.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 73.2,
           "units": 80
         },
         {
           "label": "Week 3",
+          "previousUnits": 71.8,
           "units": 81.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 84.4,
           "units": 71.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 26.2,
           "units": 40.8
         }
       ]
@@ -251422,22 +251887,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 80.5,
           "units": 70.3
         },
         {
           "label": "Week 2",
+          "previousUnits": 79.3,
           "units": 61.6
         },
         {
           "label": "Week 3",
+          "previousUnits": 80.6,
           "units": 62.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 74,
           "units": 96.4
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.3,
           "units": 32.9
         }
       ]
@@ -251653,22 +252123,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 79.2,
           "units": 79.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 77.1,
           "units": 69.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 61,
           "units": 78.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 83.5,
           "units": 86.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.5,
           "units": 25
         }
       ]
@@ -251884,22 +252359,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 74.1,
           "units": 74.8
         },
         {
           "label": "Week 2",
+          "previousUnits": 80.6,
           "units": 77.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.5,
           "units": 69.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 64.6,
           "units": 77.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 15.9,
           "units": 33.7
         }
       ]
@@ -252115,22 +252595,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 155.3,
           "units": 124.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 132.8,
           "units": 182.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 160.1,
           "units": 139.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 170.8,
           "units": 143.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 40.9,
           "units": 53.6
         }
       ]
@@ -252346,22 +252831,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 144.6,
           "units": 138.6
         },
         {
           "label": "Week 2",
+          "previousUnits": 179.5,
           "units": 171.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 163,
           "units": 165.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 191.9,
           "units": 162.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 48.4,
           "units": 45.2
         }
       ]
@@ -252577,22 +253067,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 123.3,
           "units": 154.1
         },
         {
           "label": "Week 2",
+          "previousUnits": 122.6,
           "units": 173.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 153.8,
           "units": 171.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 130.3,
           "units": 122.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 47.9,
           "units": 67
         }
       ]
@@ -252808,22 +253303,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 91.6,
           "units": 83.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 83.3,
           "units": 88.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 82.6,
           "units": 82.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 85.6,
           "units": 62.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 17.4,
           "units": 28.2
         }
       ]
@@ -253039,22 +253539,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 88.2,
           "units": 79.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 63.3,
           "units": 67.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 89.7,
           "units": 93.3
         },
         {
           "label": "Week 4",
+          "previousUnits": 87.3,
           "units": 79.8
         },
         {
           "label": "Week 5",
+          "previousUnits": 24.4,
           "units": 30.6
         }
       ]
@@ -253270,22 +253775,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 73.9,
           "units": 73.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 82.6,
           "units": 65.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 57.6,
           "units": 63.4
         },
         {
           "label": "Week 4",
+          "previousUnits": 68,
           "units": 103.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 13.9,
           "units": 21.8
         }
       ]
@@ -253501,22 +254011,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 77.7,
           "units": 99.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 73.6,
           "units": 89.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 76,
           "units": 50.7
         },
         {
           "label": "Week 4",
+          "previousUnits": 77.1,
           "units": 57.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.6,
           "units": 23.6
         }
       ]
@@ -253732,22 +254247,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 75.4,
           "units": 60.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 74.7,
           "units": 75.1
         },
         {
           "label": "Week 3",
+          "previousUnits": 62.1,
           "units": 86.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 81.7,
           "units": 95.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 25.1,
           "units": 34.1
         }
       ]
@@ -253963,22 +254483,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 72.7,
           "units": 100.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 78.4,
           "units": 65.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.5,
           "units": 79.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 73.6,
           "units": 83.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 19.1,
           "units": 31.9
         }
       ]
@@ -254194,22 +254719,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 83.6,
           "units": 75.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 76.7,
           "units": 85.4
         },
         {
           "label": "Week 3",
+          "previousUnits": 86.1,
           "units": 76.1
         },
         {
           "label": "Week 4",
+          "previousUnits": 95.4,
           "units": 69.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 14.5,
           "units": 44.2
         }
       ]
@@ -254425,22 +254955,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 63.5,
           "units": 82.9
         },
         {
           "label": "Week 2",
+          "previousUnits": 75,
           "units": 83.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 65.3,
           "units": 89.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 70,
           "units": 82.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 28.7,
           "units": 23
         }
       ]
@@ -254656,22 +255191,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 95.3,
           "units": 85.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 71.1,
           "units": 79.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 76.2,
           "units": 76.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 72.9,
           "units": 103.1
         },
         {
           "label": "Week 5",
+          "previousUnits": 23.3,
           "units": 32.2
         }
       ]
@@ -254887,22 +255427,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 1088.7,
           "units": 1141.7
         },
         {
           "label": "Week 2",
+          "previousUnits": 1160.1,
           "units": 1206.3
         },
         {
           "label": "Week 3",
+          "previousUnits": 1143.3,
           "units": 1252.2
         },
         {
           "label": "Week 4",
+          "previousUnits": 1188,
           "units": 1158.9
         },
         {
           "label": "Week 5",
+          "previousUnits": 306.1,
           "units": 469.6
         }
       ]
@@ -255118,22 +255663,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 1211.9,
           "units": 1194.2
         },
         {
           "label": "Week 2",
+          "previousUnits": 1159.2,
           "units": 1178.2
         },
         {
           "label": "Week 3",
+          "previousUnits": 1159.4,
           "units": 1165.6
         },
         {
           "label": "Week 4",
+          "previousUnits": 1174.2,
           "units": 1125.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 336.9,
           "units": 530.1
         }
       ]
@@ -255349,22 +255899,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 1144.3,
           "units": 1056
         },
         {
           "label": "Week 2",
+          "previousUnits": 1149,
           "units": 1088.5
         },
         {
           "label": "Week 3",
+          "previousUnits": 1209.3,
           "units": 1077.8
         },
         {
           "label": "Week 4",
+          "previousUnits": 1167.5,
           "units": 1185.3
         },
         {
           "label": "Week 5",
+          "previousUnits": 357.1,
           "units": 452.6
         }
       ]
@@ -255580,22 +256135,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 1145.1,
           "units": 1157.5
         },
         {
           "label": "Week 2",
+          "previousUnits": 1113.6,
           "units": 1226.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 1149,
           "units": 1173.9
         },
         {
           "label": "Week 4",
+          "previousUnits": 1204.6,
           "units": 1164.5
         },
         {
           "label": "Week 5",
+          "previousUnits": 329.2,
           "units": 435.4
         }
       ]
@@ -255811,22 +256371,27 @@
       "points": [
         {
           "label": "Week 1",
+          "previousUnits": 4590,
           "units": 4549.4
         },
         {
           "label": "Week 2",
+          "previousUnits": 4581.9,
           "units": 4699.9
         },
         {
           "label": "Week 3",
+          "previousUnits": 4661,
           "units": 4669.5
         },
         {
           "label": "Week 4",
+          "previousUnits": 4734.3,
           "units": 4634.2
         },
         {
           "label": "Week 5",
+          "previousUnits": 1329.3,
           "units": 1887.7
         }
       ]
@@ -257627,6 +258192,20 @@
       "id": "12",
       "month": "Oct",
       "units": 372.3
+    }
+  ],
+  "userStatusHistory": [
+    {
+      "id": "2026",
+      "year": 2026,
+      "active": 49,
+      "deactivated": 4
+    },
+    {
+      "id": "2025",
+      "year": 2025,
+      "active": 53,
+      "deactivated": 0
     }
   ]
 }

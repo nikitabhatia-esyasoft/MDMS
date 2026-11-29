@@ -175,7 +175,7 @@ export async function getZoneSettings(
 
 export async function getZoneConsumption(
   zoneId: string,
-  range: "week" | "month",
+  range: "week" | "month" | "year",
   meterId?: string,
   signal?: AbortSignal
 ) {
@@ -255,7 +255,7 @@ export async function getZoneDashboard(
   zoneId: string,
   signal?: AbortSignal
 ) {
-  const [zone, activeMeters, alerts, points] =
+  const [zone, activeMeters, alerts, points, yearlyPoints] =
     await Promise.all([
       getZone(zoneId, signal),
 
@@ -285,6 +285,7 @@ export async function getZoneDashboard(
         undefined,
         signal
       ),
+      getZoneConsumption(zoneId, "year", undefined, signal),
     ]);
 
   const total = points.reduce(
@@ -296,23 +297,13 @@ export async function getZoneDashboard(
     ? total / points.length
     : null;
 
-  const hasPrevious =
-    points.length > 0 &&
-    points.every(
-      point => point.previousUnits !== undefined
-    );
-
-  const previousTotal = points.reduce(
-    (sum, point) =>
-      sum + (point.previousUnits ?? 0),
-    0
-  );
-
-  const change =
-    hasPrevious && previousTotal > 0
-      ? ((total - previousTotal) /
-          previousTotal) * 100
-      : null;
+  const pastMonths = yearlyPoints.slice(0, -1);
+  const typicalMonth = pastMonths.length
+    ? pastMonths.reduce((sum, point) => sum + point.units, 0) / pastMonths.length
+    : 0;
+  const change = points.length && typicalMonth > 0
+    ? ((total - typicalMonth) / typicalMonth) * 100
+    : null;
 
   return {
     zone,

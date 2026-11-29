@@ -9,7 +9,7 @@ import {
   Button,
 } from "../../../shared/components";
 
-import { useAuth } from "../../auth/context/useAuth";
+import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -35,9 +35,7 @@ import QuickActions from "../components/QuickActions";
 import "../consumer.css";
 
 export default function Dashboard() {
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("user");
 
   const [meterId, setMeterId] = useState("");
 
@@ -96,19 +94,17 @@ export default function Dashboard() {
   const meterBills = data.bills.filter(
     (bill) => bill.meterId === selectedMeter?.id,
   );
-  console.log("meter bills", meterBills);
 
   const latestBill = meterBills[0];
-  console.log("latets", latestBill);
 
   const outstanding = meterBills
     .filter((bill) => bill.status !== "Paid")
     .reduce((total, bill) => total + bill.amount, 0);
 
   const lastPayment = meterBills
-    .filter((bill) => bill.status === "Paid" && bill.paidAt)
+    .filter((bill) => bill.status === "Paid" && bill.paidDate)
     .sort(
-      (a, b) => new Date(b.paidAt!).getTime() - new Date(a.paidAt!).getTime(),
+      (a, b) => new Date(b.paidDate!).getTime() - new Date(a.paidDate!).getTime(),
     )[0];
 
   return (
@@ -152,7 +148,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Last payment"
-          value={formatDate(lastPayment?.paidAt)}
+          value={formatDate(lastPayment?.paidDate)}
           hint={
             lastPayment
               ? formatCurrency(lastPayment.amount)

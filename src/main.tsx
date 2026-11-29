@@ -19,6 +19,7 @@ import "./index.css";
 import "./shared/components/components.css";
 import "./shared/components/advanced.css";
 import "./features/auth/auth.css";
+import "./features/enterprise/enterprise.css";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

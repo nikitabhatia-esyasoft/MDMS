@@ -10,9 +10,8 @@ export interface ConsumerMeter {
   id: string;
   ownerId: string;
   zoneId: string;
-  meterNumber: string;
-  status: "Active" | "Inactive";
-  lastSyncedAt: string;
+  status: "Active" | "Deactivated";
+  lastSynced: string;
   lastReading: number;
 }
 
@@ -32,7 +31,7 @@ export interface Bill {
   consumption: number;
   dueDate: string;
   status: BillStatus;
-  paidAt?: string | null;
+  paidDate: string | null;
 }
 
 export interface BillDay {
@@ -52,7 +51,7 @@ export interface ConsumerNotification {
   message: string;
   type: string;
   createdAt: string;
-  isRead: boolean;
+  read: boolean;
 }
 
 export interface PaginatedResponse<T> {

@@ -107,8 +107,8 @@ export default function Dashboard() {
             data.average === null
               ? "No readings available"
               : data.change === null
-                ? "No previous period available"
-                : `${data.change.toFixed(1)}% change in total usage`
+                ? "No historical monthly average"
+                : `${data.change > 0 ? "+" : ""}${data.change.toFixed(1)}% vs. prior monthly average`
           }
           icon={<Zap size={22} />}
           linkTo="/zone/reports"

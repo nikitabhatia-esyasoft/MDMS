@@ -34,11 +34,13 @@ function SettingsForm({
 }) {
   const [settings, setSettings] =
     useState<ZoneSettings>(initial);
+  const [validated, setValidated] = useState(false);
 
   function update<K extends keyof ZoneSettings>(
     key: K,
     value: ZoneSettings[K]
   ) {
+    setValidated(false);
     setSettings(previous => ({
       ...previous,
       [key]: value,
@@ -51,7 +53,10 @@ function SettingsForm({
       settings.lowConsumptionThreshold;
 
   return (
-    <>
+    <form className="zone-page" onSubmit={event => {
+      event.preventDefault();
+      if (!invalidThreshold) setValidated(true);
+    }}>
 
       <section className="zone-panel">
 
@@ -62,6 +67,7 @@ function SettingsForm({
           <Input
             label="High consumption threshold (kWh)"
             type="number"
+            required
             min={0}
             value={settings.highConsumptionThreshold}
             onChange={event =>
@@ -80,6 +86,7 @@ function SettingsForm({
           <Input
             label="Low consumption threshold (kWh)"
             type="number"
+            required
             min={0}
             value={settings.lowConsumptionThreshold}
             onChange={event =>
@@ -93,6 +100,7 @@ function SettingsForm({
           <Input
             label="Abnormal reading frequency"
             type="number"
+            required
             min={1}
             value={settings.abnormalReadingFrequency}
             onChange={event =>
@@ -106,6 +114,7 @@ function SettingsForm({
           <Input
             label="Inactive meter duration (days)"
             type="number"
+            required
             min={1}
             value={settings.inactiveMeterDays}
             onChange={event =>
@@ -148,23 +157,20 @@ function SettingsForm({
 
         <Button
           variant="secondary"
-          onClick={() => setSettings(initial)}
+          onClick={() => { setSettings(initial); setValidated(false); }}
         >
           Reset
         </Button>
 
-        <Button disabled>
-          Save settings
+        <Button type="submit" disabled={invalidThreshold}>
+          Validate settings
         </Button>
 
       </div>
 
-      <div className="zone-note">
-        Settings are loaded from JSON Server.
-        Changes are temporary in Phase 1.
-      </div>
+      {validated && <div className="zone-note" role="status">Thresholds and notification preferences validated for this demo.</div>}
 
-    </>
+    </form>
   );
 }
 

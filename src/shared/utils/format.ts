@@ -34,6 +34,6 @@ export function formatMonth(month: string): string {
   });
 }
 
-export function formatUnits(units: number): string {
-  return `${units?.toFixed(1)} kWh`;
+export function formatUnits(units: number | null | undefined): string {
+  return typeof units === "number" && Number.isFinite(units) ? `${units.toFixed(1)} kWh` : "—";
 }

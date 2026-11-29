@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 
-import { useAuth } from
-  "../../auth/context/useAuth";
+import { useDemoIdentity } from
+  "../../auth/context/useDemoIdentity";
 
 import { useFetch } from
   "../../../shared/hooks/useFetch";
@@ -10,9 +10,7 @@ import { getConsumer } from
   "../../end-user/services/consumerService";
 
 export function useZoneId() {
-  const { session } = useAuth();
-
-  const userId = session?.userId ?? "";
+  const { userId } = useDemoIdentity("zone");
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
