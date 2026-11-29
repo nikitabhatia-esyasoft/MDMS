@@ -97,26 +97,26 @@ export default function MeterDetails() {
   const columns = [
     {
       id: "date",
-      key: "date" as const,
+      accessor: "date" as const,
       header: "Date",
       render: (row: BillDay) =>
         formatDate(row.date),
     },
     {
       id: "reading",
-      key: "reading" as const,
+      accessor: "reading" as const,
       header: "Reading",
     },
     {
       id: "consumption",
-      key: "consumption" as const,
+      accessor: "consumption" as const,
       header: "Consumption",
       render: (row: BillDay) =>
         formatUnits(row.consumption),
     },
     {
       id: "notes",
-      key: "notes" as const,
+      accessor: "notes" as const,
       header: "Notes",
       render: (row: BillDay) =>
         row.notes ?? "—",
@@ -153,7 +153,7 @@ export default function MeterDetails() {
     <div className="zone-page">
 
       <PageHeader
-        title={`Meter ${meter.meterNumber}`}
+        title={`Meter ${meter.id}`}
         subtitle="Meter information and consumption history"
         actions={
           <Button
@@ -194,7 +194,7 @@ export default function MeterDetails() {
 
           <div>
             <span>Meter ID</span>
-            <strong>{meter.meterNumber}</strong>
+            <strong>{meter.id}</strong>
           </div>
 
           <div>
@@ -215,7 +215,7 @@ export default function MeterDetails() {
           <div>
             <span>Last synced</span>
             <strong>
-              {formatDate(meter.lastSyncedAt)}
+              {formatDate(meter.lastSynced)}
             </strong>
           </div>
 

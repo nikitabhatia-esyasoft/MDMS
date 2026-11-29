@@ -104,13 +104,13 @@ function SettingsForm({
           />
 
           <Input
-            label="Inactive meter duration (hours)"
+            label="Inactive meter duration (days)"
             type="number"
             min={1}
-            value={settings.inactiveMeterDuration}
+            value={settings.inactiveMeterDays}
             onChange={event =>
               update(
-                "inactiveMeterDuration",
+                "inactiveMeterDays",
                 Number(event.target.value)
               )
             }

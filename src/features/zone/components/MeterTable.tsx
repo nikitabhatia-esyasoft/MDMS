@@ -1,5 +1,7 @@
 import { DataTable, StatusBadge, Button } from "../../../shared/components";
 
+import { formatUnits } from "../../../shared/utils/format";
+
 import type { Meter } from "../types/zone";
 
 interface MeterTableProps {
@@ -33,13 +35,13 @@ export default function MeterTable({
 }: MeterTableProps) {
   const columns = [
     {
-      id: "meterNumber",
-      key: "meterNumber" as const,
+      id: "id",
+      accessor: "id" as const,
       header: "Meter ID",
     },
     {
       id: "ownerName",
-      key: "ownerName" as const,
+      accessor: "ownerName" as const,
       header: "Owner",
     },
 
@@ -47,7 +49,7 @@ export default function MeterTable({
       ? [
           {
             id: "zoneId",
-            key: "zoneId" as const,
+            accessor: "zoneId" as const,
             header: "Zone",
           },
         ]
@@ -55,19 +57,18 @@ export default function MeterTable({
 
     {
       id: "status",
-      key: "status" as const,
+      accessor: "status" as const,
       header: "Status",
       render: (meter: Meter) => <StatusBadge status={meter.status} />,
     },
     {
       id: "lastReading",
-      key: "lastReading" as const,
+      accessor: "lastReading" as const,
       header: "Last reading",
-      render: (meter: Meter) => `${meter.lastReading} kWh`,
+      render: (meter: Meter) => formatUnits(meter.lastReading),
     },
     {
-      id: "id",
-      key: "id" as const,
+      id: "actions",
       header: "Actions",
       render: (meter: Meter) => (
         <div className="table-actions">

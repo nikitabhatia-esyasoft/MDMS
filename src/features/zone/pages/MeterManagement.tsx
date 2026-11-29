@@ -160,7 +160,7 @@ export default function MeterManagement() {
 
           <Input
             label="Search meters"
-            placeholder="Enter meter number"
+            placeholder="Enter meter ID"
             value={search}
             onChange={event => {
               setSearch(event.target.value);
@@ -179,10 +179,6 @@ export default function MeterManagement() {
               {
                 label: "Active",
                 value: "Active",
-              },
-              {
-                label: "Inactive",
-                value: "Inactive",
               },
               {
                 label: "Deactivated",
@@ -238,8 +234,8 @@ export default function MeterManagement() {
           <div className="zone-form">
 
             <Input
-              label="Meter number"
-              defaultValue={editMeter.meterNumber}
+              label="Meter ID"
+              defaultValue={editMeter.id}
               readOnly
             />
 

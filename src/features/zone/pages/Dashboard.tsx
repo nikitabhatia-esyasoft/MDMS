@@ -101,20 +101,22 @@ export default function Dashboard() {
         />
 
         <StatCard
-          label="Average usage per period bucket"
-          value={`${data.average.toFixed(1)} kWh`}
+          label="Average monthly usage per week"
+          value={data.average === null ? "?" : `${data.average.toFixed(1)} kWh`}
           hint={
-            data.change === null
-              ? "No previous period available"
-              : `${data.change.toFixed(1)}% change in total usage`
+            data.average === null
+              ? "No readings available"
+              : data.change === null
+                ? "No previous period available"
+                : `${data.change.toFixed(1)}% change in total usage`
           }
           icon={<Zap size={22} />}
           linkTo="/zone/reports"
         />
 
         <StatCard
-          label="Pending alerts"
-          value={data.pendingAlerts}
+          label="Open alerts"
+          value={data.openAlerts}
           icon={<Bell size={22} />}
           linkTo="/zone/alerts"
         />
