@@ -1,204 +1,177 @@
-import { useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 
-import { Zap, Gauge, CalendarDays, RefreshCw } from "lucide-react";
+import { Zap, Receipt, Wallet, CalendarDays } from "lucide-react";
 
 import {
-  PageHeader,
   StatCard,
-  Loader,
+  Skeleton,
   EmptyState,
   Button,
 } from "../../../shared/components";
 
-import { getDailyConsumption } from "../services/consumptionService";
+import { useAuth } from "../../auth/context/useAuth";
 
-import type { DailyData } from "../types/consumption";
-import { ChartCard } from "../../../shared/components";
+import { useFetch } from "../../../shared/hooks/useFetch";
 
 import {
-  ResponsiveContainer,
-  LineChart,
-  Line,
-  CartesianGrid,
-  XAxis,
-  YAxis,
-  Tooltip,
-} from "recharts";
+  formatCurrency,
+  formatDate,
+  formatUnits,
+} from "../../../shared/utils/format";
 
-function Dashboard() {
-  const [data, setData] = useState<DailyData[]>([]);
+import {
+  getConsumer,
+  getConsumerMeters,
+  getConsumerZone,
+  getConsumerBillSummary,
+} from "../services/consumerService";
 
-  const [loading, setLoading] = useState(true);
+import ConsumerWelcome from "../components/ConsumerWelcome";
 
-  const [error, setError] = useState("");
+import ConsumptionChart from "../components/ConsumptionChart";
 
-  const [refreshKey, setRefreshKey] = useState(0);
+import QuickActions from "../components/QuickActions";
 
-  useEffect(() => {
-    let active = true;
+import "../consumer.css";
 
-    async function fetchData() {
-      try {
-        setLoading(true);
-        setError("");
+export default function Dashboard() {
+  const { session } = useAuth();
 
-        const response = await getDailyConsumption();
+  const userId = session?.userId ?? "";
 
-        if (active) {
-          setData(response.data);
-        }
-      } catch {
-        if (active) {
-          setError("Unable to load consumption data.");
-        }
-      } finally {
-        if (active) {
-          setLoading(false);
-        }
-      }
-    }
+  const [meterId, setMeterId] = useState("");
 
-    void fetchData();
+  const fetcher = useCallback(
+    async (signal: AbortSignal) => {
+      const [consumer, meters, bills] = await Promise.all([
+        getConsumer(userId, signal),
+        getConsumerMeters(userId, signal),
+        getConsumerBillSummary(userId, signal),
+      ]);
 
-    return () => {
-      active = false;
-    };
-  }, [refreshKey]);
+      const zone = await getConsumerZone(consumer.zoneId, signal);
 
-  const totalConsumption = data.reduce((total, item) => total + item.units, 0);
+      return {
+        consumer,
+        meters,
+        bills,
+        zone,
+      };
+    },
+    [userId],
+  );
 
-  const averageConsumption =
-    data.length > 0 ? totalConsumption / data.length : 0;
+  const { data, loading, error, refresh } = useFetch(fetcher, Boolean(userId));
 
-  function refreshData() {
-    setRefreshKey((previous) => previous + 1);
+  if (!userId) {
+    return (
+      <EmptyState
+        title="Select a consumer account"
+        description="Use the demonstration login to select an account."
+      />
+    );
   }
 
+  if (loading) {
+    return <Skeleton count={6} height={100} />;
+  }
+
+  if (error) {
+    return (
+      <EmptyState
+        title="Unable to load dashboard"
+        description={error}
+        action={<Button onClick={refresh}>Try again</Button>}
+      />
+    );
+  }
+
+  if (!data) {
+    return <EmptyState />;
+  }
+
+  const selectedMeter =
+    data.meters.find((meter) => meter.id === meterId) ?? data.meters[0];
+
+  const meterBills = data.bills.filter(
+    (bill) => bill.meterId === selectedMeter?.id,
+  );
+  console.log("meter bills", meterBills);
+
+  const latestBill = meterBills[0];
+  console.log("latets", latestBill);
+
+  const outstanding = meterBills
+    .filter((bill) => bill.status !== "Paid")
+    .reduce((total, bill) => total + bill.amount, 0);
+
+  const lastPayment = meterBills
+    .filter((bill) => bill.status === "Paid" && bill.paidAt)
+    .sort(
+      (a, b) => new Date(b.paidAt!).getTime() - new Date(a.paidAt!).getTime(),
+    )[0];
+
   return (
-    <div>
-      <PageHeader
-        title="Dashboard"
-        subtitle="Monitor your energy consumption"
-        actions={
-          <Button
-            variant="secondary"
-            icon={<RefreshCw size={16} />}
-            onClick={refreshData}
-            disabled={loading}
-          >
-            Refresh
-          </Button>
-        }
+    <div className="consumer-page">
+      <ConsumerWelcome
+        consumer={data.consumer}
+        zoneName={data.zone.name}
+        meters={data.meters}
+        selectedMeter={selectedMeter}
+        onMeterChange={setMeterId}
       />
 
-      {loading ? (
-        <Loader message="Loading consumption data..." />
-      ) : error ? (
-        <EmptyState
-          title="Unable to load data"
-          description={error}
-          action={<Button onClick={refreshData}>Try again</Button>}
+      <div className="stats-grid">
+        <StatCard
+          label="Monthly consumption"
+          value={latestBill ? formatUnits(latestBill.consumption) : "—"}
+          hint="Latest available billing month"
+          icon={<Zap size={22} />}
+          linkTo="/user/meter-data"
         />
-      ) : data.length === 0 ? (
-        <EmptyState
-          title="No consumption data"
-          description="Meter readings will appear here."
+
+        <StatCard
+          label="Latest monthly bill"
+          value={latestBill ? formatCurrency(latestBill.amount) : "—"}
+          hint={
+            latestBill
+              ? `Due ${formatDate(latestBill.dueDate)}`
+              : "No bill available"
+          }
+          icon={<Receipt size={22} />}
+          linkTo="/user/bills"
         />
+
+        <StatCard
+          label="Outstanding amount"
+          value={formatCurrency(outstanding)}
+          hint="Pending and overdue bills"
+          icon={<Wallet size={22} />}
+          linkTo="/user/bills?status=unpaid"
+        />
+
+        <StatCard
+          label="Last payment"
+          value={formatDate(lastPayment?.paidAt)}
+          hint={
+            lastPayment
+              ? formatCurrency(lastPayment.amount)
+              : "No payment recorded"
+          }
+          icon={<CalendarDays size={22} />}
+        />
+      </div>
+
+      {selectedMeter ? (
+        <ConsumptionChart meterId={selectedMeter.id} />
       ) : (
-        <>
-          <div className="stats-grid">
-            <StatCard
-              label="Total consumption"
-              value={`${totalConsumption.toFixed(1)} kWh`}
-              icon={<Zap size={22} />}
-            />
-
-            <StatCard
-              label="Average daily usage"
-              value={`${averageConsumption.toFixed(1)} kWh`}
-              icon={<Gauge size={22} />}
-            />
-
-            <StatCard
-              label="Recorded days"
-              value={data.length}
-              icon={<CalendarDays size={22} />}
-            />
-          </div>
-
-          <div style={{ marginTop: 24 }}>
-            <ChartCard
-              title="Daily energy consumption"
-              subtitle="Energy usage recorded by your meter"
-              empty={data.length === 0}
-            >
-            <ResponsiveContainer
-              width="100%"
-              height="100%"
-            >
-            <LineChart data={data}>
-            <CartesianGrid
-              stroke="var(--color-chart-grid)"
-              strokeDasharray="3 3"
-            />
-
-            <XAxis
-              dataKey="date"
-              stroke="var(--color-text-muted)"
-            />
-
-            <YAxis
-              stroke="var(--color-text-muted)"
-            />
-
-            <Tooltip
-              contentStyle={{
-                backgroundColor:
-                  "var(--color-surface)",
-                borderColor:
-                  "var(--color-border)",
-                color: "var(--color-text)",
-              }}
-              labelStyle={{
-                color: "var(--color-text)",
-              }}
-            />
-
-            <Line
-              type="monotone"
-              dataKey="units"
-              name="Consumption (kWh)"
-              stroke="var(--color-chart-primary)"
-              strokeWidth={2}
-            />
-            </LineChart>
-            </ResponsiveContainer>
-            </ChartCard>
-          </div>
-
-          <section className="stat-card" style={{ marginTop: 24 }}>
-            <h2>Daily consumption</h2>
-
-            {data.map((item) => (
-              <div
-                key={item.id}
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  padding: "12px 0",
-                  borderBottom: "1px solid var(--color-border)",
-                }}
-              >
-                <span>{item.date}</span>
-
-                <span>{item.units} kWh</span>
-              </div>
-            ))}
-          </section>
-        </>
+        <EmptyState
+          title="No meters assigned"
+          description="Consumption data will appear when a meter is available."
+        />
       )}
+
+      <QuickActions />
     </div>
   );
 }
-
-export default Dashboard;

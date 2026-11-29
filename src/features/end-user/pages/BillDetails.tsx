@@ -1,15 +1,251 @@
-import React from "react";
-import { Link, useParams } from "react-router-dom";
+import { useCallback, useState } from "react";
 
-const BillDetails = () => {
-  const { billId } = useParams();
+import { useParams, useNavigate } from "react-router-dom";
+
+import { Printer, Download, ArrowLeft } from "lucide-react";
+
+import {
+  PageHeader,
+  Button,
+  StatCard,
+  StatusBadge,
+  DataTable,
+  Skeleton,
+  EmptyState,
+} from "../../../shared/components";
+
+import { useAuth } from "../../auth/context/useAuth";
+
+import { useFetch } from "../../../shared/hooks/useFetch";
+
+import {
+  formatCurrency,
+  formatDate,
+  formatMonth,
+  formatUnits,
+} from "../../../shared/utils/format";
+
+import { getBillById, getBillDays } from "../services/consumerService";
+
+import type { BillDay } from "../types/consumer";
+
+import "../consumer.css";
+
+export default function BillDetails() {
+  const { billId = "" } = useParams();
+
+  const navigate = useNavigate();
+
+  const { session } = useAuth();
+
+  const userId = session?.userId ?? "";
+
+  const [page, setPage] = useState(1);
+
+  const [pageSize, setPageSize] = useState(10);
+
+  const billFetcher = useCallback(
+    (signal: AbortSignal) => getBillById(userId, billId, signal),
+    [userId, billId],
+  );
+
+  const billQuery = useFetch(billFetcher, Boolean(userId && billId));
+
+  const daysFetcher = useCallback(
+    (signal: AbortSignal) => getBillDays(billId, page, pageSize, signal),
+    [billId, page, pageSize],
+  );
+
+  const daysQuery = useFetch(daysFetcher, Boolean(billQuery.data));
+
+  const printFetcher = useCallback(
+    async (signal: AbortSignal) => {
+      const first = await getBillDays(billId, 1, 50, signal);
+
+      const remaining = await Promise.all(
+        Array.from({ length: Math.max(0, first.pages - 1) }, (_, index) =>
+          getBillDays(billId, index + 2, 50, signal),
+        ),
+      );
+
+      return [...first.data, ...remaining.flatMap((result) => result.data)];
+    },
+    [billId],
+  );
+
+  const printQuery = useFetch(printFetcher, Boolean(billQuery.data));
+
+  const bill = billQuery.data;
+
+  const columns = [
+    {
+      id: "date",
+      key: "date" as const,
+      header: "Date",
+      render: (row: BillDay) => formatDate(row.date),
+    },
+    {
+      id: "reading",
+      key: "reading" as const,
+      header: "Meter reading",
+    },
+    {
+      id: "consumption",
+      key: "consumption" as const,
+      header: "Consumption",
+      render: (row: BillDay) => formatUnits(row.consumption),
+    },
+    {
+      id: "cost",
+      key: "cost" as const,
+      header: "Cost",
+      render: (row: BillDay) => formatCurrency(row.cost),
+    },
+  ];
+
+  if (billQuery.loading) {
+    return <Skeleton count={5} height={90} />;
+  }
+
+  if (billQuery.error) {
+    return (
+      <EmptyState
+        title="Unable to load bill"
+        action={<Button onClick={billQuery.refresh}>Try again</Button>}
+      />
+    );
+  }
+
+  if (!bill) {
+    return (
+      <EmptyState
+        title="Bill not found"
+        description="This bill is unavailable for the selected consumer."
+        action={
+          <Button onClick={() => navigate("/user/bills")}>Back to bills</Button>
+        }
+      />
+    );
+  }
+
   return (
-    <div>
-      <h1>Bill Details</h1>
-      <p>Bill ID: {billId}</p>
-      <Link to="/user/bills">Back to Bills</Link>
+    <div className="consumer-page bill-print-area">
+      <div className="no-print">
+        <Button
+          variant="ghost"
+          icon={<ArrowLeft size={16} />}
+          onClick={() => navigate("/user/bills")}
+        >
+          Back to bills
+        </Button>
+      </div>
+
+      <PageHeader
+        title={`Bill — ${formatMonth(bill.month)}`}
+        subtitle={`Bill ID: ${bill.id}`}
+        actions={
+          <div className="table-actions no-print">
+            <Button variant="secondary" icon={<Download size={16} />} disabled>
+              Download PDF
+            </Button>
+
+            <Button
+              variant="secondary"
+              icon={<Printer size={16} />}
+              disabled={
+                printQuery.loading ||
+                Boolean(printQuery.error) ||
+                !printQuery.data
+              }
+              onClick={() => window.print()}
+            >
+              Print
+            </Button>
+
+            <Button disabled>Pay now</Button>
+          </div>
+        }
+      />
+
+      <div className="stats-grid">
+        <StatCard label="Bill amount" value={formatCurrency(bill.amount)} />
+
+        <StatCard label="Consumption" value={formatUnits(bill.consumption)} />
+
+        <StatCard label="Due date" value={formatDate(bill.dueDate)} />
+      </div>
+
+      <section className="consumer-panel">
+        <div className="bill-summary-row">
+          <div>
+            <h3>Meter</h3>
+            <p>{bill.meterId}</p>
+          </div>
+
+          <div>
+            <h3>Billing month</h3>
+            <p>{formatMonth(bill.month)}</p>
+          </div>
+
+          <div>
+            <h3>Payment status</h3>
+            <StatusBadge status={bill.status} />
+          </div>
+        </div>
+      </section>
+
+      <section className="consumer-panel no-print">
+        <h2>Daily consumption breakdown</h2>
+
+        <DataTable<BillDay>
+          columns={columns}
+          data={daysQuery.data?.data ?? []}
+          getRowId={(row) => row.id}
+          loading={daysQuery.loading}
+          error={daysQuery.error}
+          page={page}
+          pageSize={pageSize}
+          totalItems={daysQuery.data?.items ?? 0}
+          onPageChange={setPage}
+          onPageSizeChange={(size) => {
+            setPageSize(size);
+            setPage(1);
+          }}
+        />
+      </section>
+
+      {printQuery.error && (
+        <div className="consumer-note no-print">
+          Unable to prepare printable bill.
+          <Button onClick={printQuery.refresh}>Retry</Button>
+        </div>
+      )}
+
+      <section className="print-only">
+        <h2>Complete daily consumption breakdown</h2>
+
+        <table className="print-table">
+          <thead>
+            <tr>
+              <th>Date</th>
+              <th>Reading</th>
+              <th>Consumption</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {(printQuery.data ?? []).map((row) => (
+              <tr key={row.id}>
+                <td>{formatDate(row.date)}</td>
+                <td>{row.reading}</td>
+                <td>{formatUnits(row.consumption)}</td>
+                <td>{formatCurrency(row.cost)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
     </div>
   );
-};
-
-export default BillDetails;
+}
