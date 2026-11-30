@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+import { useCallback, useEffect } from "react";
 import { Bell } from "lucide-react";
 import { Link } from "react-router-dom";
 import { useDemoIdentity } from "../../features/auth/context/useDemoIdentity";
@@ -6,6 +6,7 @@ import { getUserNotifications } from "../../features/end-user/services/notificat
 import { getEnterpriseAlerts } from "../../features/enterprise/services/enterpriseService";
 import { getZoneAlerts } from "../../features/zone/services/zoneService";
 import { useFetch } from "../hooks/useFetch";
+import { alertsChanged } from "../services/alertService";
 import type { Role } from "../types/role";
 
 export default function NotificationBell({ role }: { role: Role }) {
@@ -20,7 +21,12 @@ export default function NotificationBell({ role }: { role: Role }) {
         return (await getEnterpriseAlerts({ pageSize: 1, filters: { status: "Open" } }, signal)).items;
     }
   }, [role, userId, zoneId]);
-  const count = useFetch(fetchCount).data;
+  const { data: count, refresh } = useFetch(fetchCount);
+  useEffect(() => {
+    if (role === "user") return;
+    window.addEventListener(alertsChanged, refresh);
+    return () => window.removeEventListener(alertsChanged, refresh);
+  }, [role, refresh]);
   const label = role === "user" ? "unread notifications" : "open alerts";
 
   return (
