@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import { Modal, PageHeader, Select, StatusBadge } from "../../../shared/components";
+import ResolveAlertDialog from "../../../shared/components/ResolveAlertDialog";
 import { useFetch } from "../../../shared/hooks/useFetch";
 import type { ListQuery } from "../../../shared/types/api";
 import type { Alert } from "../../../shared/types/models";
@@ -23,6 +24,8 @@ export default function Alerts() {
   const [severity, setSeverity] = useState("");
   const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<Alert | null>(null);
+  const [resolving, setResolving] = useState<Alert | null>(null);
+  const [revision, setRevision] = useState(0);
   const load = useCallback((query: ListQuery, signal: AbortSignal) => getEnterpriseAlerts({
     ...query, filters: { zoneId: zone || undefined, severity: severity || undefined, status: status || undefined },
   }, signal), [zone, severity, status]);
@@ -34,9 +37,14 @@ export default function Alerts() {
       <Select label="Severity" value={severity} options={[{ label: "All severities", value: "" }, ...["Critical", "High", "Medium", "Low"].map(value => ({ label: value, value }))]} onChange={event => setSeverity(event.target.value)} />
       <Select label="Status" value={status} options={[{ label: "All statuses", value: "" }, ...["Open", "Resolved"].map(value => ({ label: value, value }))]} onChange={event => setStatus(event.target.value)} />
     </div>
-    <EnterpriseTable key={JSON.stringify([zone, severity, status])} load={load} columns={columns} actions={[{ label: "View alert", onClick: setSelected }]} />
+    <EnterpriseTable key={JSON.stringify([zone, severity, status, revision])} load={load} columns={columns} actions={[
+      { label: "View alert", onClick: setSelected },
+      { label: "Resolve", hidden: alert => alert.status !== "Open", onClick: setResolving },
+    ]} />
     <Modal open={Boolean(selected)} title={selected?.title ?? "Alert"} onClose={() => setSelected(null)}>
       {selected && <div className="enterprise-detail"><p>{selected.message}</p><p>{selected.zoneName} · {selected.meterId} · {formatDate(selected.createdAt)}</p></div>}
     </Modal>
+    <ResolveAlertDialog alert={resolving} onCancel={() => setResolving(null)}
+      onResolved={() => { setResolving(null); setRevision(value => value + 1); }} />
   </div>;
 }

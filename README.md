@@ -18,12 +18,12 @@ The API defaults to `http://localhost:3000`. If you run JSON Server at a differe
 | Workspace | Entry route | What you can do |
 | --- | --- | --- |
 | Customer | `/user/dashboard` | Switch meters, compare usage by date, browse and print bills, and filter unread notifications. |
-| Zone administration | `/zone/dashboard` | Review zone metrics, search meters and customers, generate usage reports, review open alerts, and validate meter and threshold forms. |
+| Zone administration | `/zone/dashboard` | Review zone metrics, search meters and customers, generate usage reports, resolve open alerts, and validate meter and threshold forms. |
 | Enterprise administration | `/enterprise/dashboard` | Compare consumption across zones, inspect zones and meters, review users and roles, filter alerts and audit logs, and validate organisation settings. |
 
 All workspaces share the responsive sidebar, light and dark themes, and the profile page at `/profile`. The header badge counts unread notifications for customers and open alerts for administrators.
 
-Phase 1 uses seeded accounts and a read-only API. Sign-in and password recovery are demonstration flows. Management and settings forms validate input locally.
+The demo uses seeded accounts. Zone and Enterprise administrators can resolve open alerts, which saves the status in JSON Server. Sign-in and password recovery are demonstration flows. Management and settings forms validate input locally.
 
 ## Demo walkthrough
 

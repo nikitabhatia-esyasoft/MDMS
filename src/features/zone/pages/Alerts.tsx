@@ -12,6 +12,8 @@ import {
   Modal,
 } from "../../../shared/components";
 
+import ResolveAlertDialog from "../../../shared/components/ResolveAlertDialog";
+
 import { useFetch } from
   "../../../shared/hooks/useFetch";
 
@@ -49,6 +51,8 @@ export default function Alerts() {
 
   const [selected, setSelected] =
     useState<ZoneAlert | null>(null);
+
+  const [resolving, setResolving] = useState<ZoneAlert | null>(null);
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
@@ -114,13 +118,18 @@ export default function Alerts() {
       id: "actions",
       header: "Actions",
       render: (alert: ZoneAlert) => (
-        <Button
+        <div className="table-actions">
+          <Button
           size="sm"
           variant="secondary"
           onClick={() => setSelected(alert)}
         >
           View
-        </Button>
+          </Button>
+          {alert.status === "Open" && (
+            <Button size="sm" onClick={() => setResolving(alert)}>Resolve</Button>
+          )}
+        </div>
       ),
     },
   ];
@@ -228,6 +237,8 @@ export default function Alerts() {
         )}
 
       </Modal>
+      <ResolveAlertDialog alert={resolving} zoneId={zoneId} onCancel={() => setResolving(null)}
+        onResolved={() => { setResolving(null); setPage(1); query.refresh(); }} />
 
     </div>
   );
