@@ -1,7 +1,7 @@
-import { useCallback, useEffect } from "react";
+﻿import { useCallback, useEffect } from "react";
 import { Bell } from "lucide-react";
 import { Link } from "react-router-dom";
-import { useDemoIdentity } from "../../features/auth/context/useDemoIdentity";
+import { useIdentity } from "../../features/auth/context/useIdentity";
 import { getUserNotifications } from "../../features/end-user/services/notification";
 import { getEnterpriseAlerts } from "../../features/enterprise/services/enterpriseService";
 import { getZoneAlerts } from "../../features/zone/services/zoneService";
@@ -10,7 +10,7 @@ import { alertsChanged } from "../services/alertService";
 import type { Role } from "../types/role";
 
 export default function NotificationBell({ role }: { role: Role }) {
-  const { userId, zoneId } = useDemoIdentity(role);
+  const { userId, zoneId } = useIdentity(role);
   const fetchCount = useCallback(async (signal: AbortSignal) => {
     switch (role) {
       case "user":
@@ -39,3 +39,4 @@ export default function NotificationBell({ role }: { role: Role }) {
     </Link>
   );
 }
+

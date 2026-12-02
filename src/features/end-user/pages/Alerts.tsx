@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 
 import { Bell, Receipt, Clock, CircleCheck, Zap, Wrench } from "lucide-react";
 
@@ -10,7 +10,7 @@ import {
   Button,
 } from "../../../shared/components";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -45,7 +45,7 @@ function getNotificationIcon(type: string) {
 }
 
 export default function Alerts() {
-  const { userId } = useDemoIdentity("user");
+  const { userId } = useIdentity("user");
 
   const [activeTab, setActiveTab] = useState<NotificationTab>("all");
 
@@ -154,3 +154,4 @@ export default function Alerts() {
     </div>
   );
 }
+

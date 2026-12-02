@@ -3,15 +3,13 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { lazy } from "react";
 import AppLayout from "../shared/layout/AppLayout";
 import ServerError from "../shared/pages/ServerError";
+import ProtectedRoute from "../features/auth/components/ProtectedRoute";
+
+import RoleGuard from "../features/auth/components/RoleGuard";
+
+import PasswordResetUnavailable from "../features/auth/components/PasswordResetUnavailable";
 const Login = lazy(() => import("../features/auth/pages/Login"));
 
-const ForgotPassword = lazy(
-  () => import("../features/auth/pages/ForgotPassword"),
-);
-
-const ResetPassword = lazy(
-  () => import("../features/auth/pages/ResetPassword"),
-);
 const UserDashboard = lazy(
   () => import("../features/end-user/pages/Dashboard"),
 );
@@ -94,11 +92,11 @@ const router = createBrowserRouter([
       },
       {
         path: "/forgot-password",
-        element: <ForgotPassword />,
+        element: <PasswordResetUnavailable />,
       },
       {
         path: "/reset-password/:token",
-        element: <ResetPassword />,
+        element: <PasswordResetUnavailable />,
       },
       {
         path: "/maintenance",
@@ -110,11 +108,15 @@ const router = createBrowserRouter([
       },
 
       {
-        element: <AppLayout />,
-
+        element: (
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
+        ),
         children: [
           {
             path: "user",
+            element: <RoleGuard role="user" />,
             children: [
               {
                 index: true,
@@ -145,6 +147,7 @@ const router = createBrowserRouter([
 
           {
             path: "zone",
+            element: <RoleGuard role="zone" />,
             children: [
               {
                 index: true,
@@ -183,6 +186,7 @@ const router = createBrowserRouter([
 
           {
             path: "enterprise",
+            element: <RoleGuard role="enterprise" />,
             children: [
               {
                 index: true,

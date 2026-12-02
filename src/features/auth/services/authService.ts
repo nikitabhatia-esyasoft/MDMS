@@ -1,40 +1,15 @@
-import {
-  getById,
-  getCollection,
-} from "../../../services/api";
+import API from "../../../services/phase2Http";
 
-import type {
-  User,
-} from "../../../shared/types/models";
+import type { AuthUser, LoginRequest, LoginResponse } from "../types/auth";
 
-import type {
-  Role,
-} from "../../../shared/types/role";
+export async function loginUser(request: LoginRequest): Promise<LoginResponse> {
+  const response = await API.post<LoginResponse>("/auth/login", request);
 
-export async function getDemoUser(
-  role: Role,
-  signal?: AbortSignal
-): Promise<User> {
-  const demoIds: Record<Role, string> = {
-    user: "USR-001",
-    zone: "ADM-001",
-    enterprise: "ENT-001",
-  };
-
-  return getById<User>(
-    "/users",
-    demoIds[role],
-    signal
-  );
+  return response.data;
 }
 
-export function findUserByEmail(
-  email: string,
-  signal?: AbortSignal
-) {
-  return getCollection<User>(
-    "/users",
-    { email },
-    signal
-  );
+export async function getCurrentUser(signal?: AbortSignal): Promise<AuthUser> {
+  const response = await API.get<AuthUser>("/auth/me", { signal });
+
+  return response.data;
 }

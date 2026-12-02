@@ -75,6 +75,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
 
     navigate("/login", {
       replace: true,
+      state: null,
     });
   }
 
@@ -141,8 +142,8 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           {profileOpen && (
             <div className="profile-dropdown">
               <div className="profile-user-info">
-                <strong>{session?.name ?? "Demo User"}</strong>
-                <span>{session?.email ?? "Guest session"}</span>
+                <strong>{session?.name}</strong>
+                <span>{session?.email}</span>
               </div>
               <Link
                 to="/profile?tab=profile"

@@ -41,6 +41,7 @@ export default function ConsumptionChart({ meterId }: ConsumptionChartProps) {
       loading={loading}
       error={error}
       empty={!data?.length}
+      emptyMessage="Consumption analytics integration is pending."
     >
       <ResponsiveContainer width="100%" height={300}>
         <AreaChart
@@ -64,7 +65,13 @@ export default function ConsumptionChart({ meterId }: ConsumptionChartProps) {
             fontSize={12}
           />
 
-          <YAxis width="auto" tick={{ fontSize: 12 }} stroke="var(--color-text-muted)" fontSize={12} unit=" kWh" />
+          <YAxis
+            width="auto"
+            tick={{ fontSize: 12 }}
+            stroke="var(--color-text-muted)"
+            fontSize={12}
+            unit=" kWh"
+          />
 
           <Tooltip
             contentStyle={{

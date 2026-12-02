@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -14,7 +14,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -36,7 +36,7 @@ export default function BillDetails() {
 
   const navigate = useNavigate();
 
-  const { userId } = useDemoIdentity("user");
+  const { userId } = useIdentity("user");
 
   const [page, setPage] = useState(1);
 
@@ -139,7 +139,7 @@ export default function BillDetails() {
       </div>
 
       <PageHeader
-        title={`Bill — ${formatMonth(bill.month)}`}
+        title={`Bill â€” ${formatMonth(bill.month)}`}
         subtitle={`Bill ID: ${bill.id}`}
         actions={
           <div className="table-actions no-print">
@@ -247,3 +247,4 @@ export default function BillDetails() {
     </div>
   );
 }
+

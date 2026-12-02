@@ -2,14 +2,20 @@ import { createContext } from "react";
 
 import type { AuthSession } from "../types/auth";
 
-import type { Role } from "../../../shared/types/role";
-
 export interface AuthContextType {
   session: AuthSession | null;
 
   isLoggedIn: boolean;
 
-  login: (role: Role, rememberMe: boolean) => Promise<AuthSession>;
+  isLoading: boolean;
+
+  sessionError: string;
+
+  login: (
+    email: string,
+    password: string,
+    rememberMe: boolean,
+  ) => Promise<AuthSession>;
 
   logout: () => void;
 }

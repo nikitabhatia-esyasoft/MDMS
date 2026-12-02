@@ -71,7 +71,7 @@ export default function AuthLayout({
         <footer>
           Meter Data Management System
           <br />
-          Phase 1
+          Phase 2
         </footer>
       </aside>
 

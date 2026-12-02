@@ -2,9 +2,7 @@ import type { ReactNode } from "react";
 
 import TimeRangeToggle from "./TimeRangeToggle";
 
-import type {
-  TimeRange,
-} from "./TimeRangeToggle";
+import type { TimeRange } from "./TimeRangeToggle";
 
 import Loader from "./Loader";
 import EmptyState from "./EmptyState";
@@ -12,7 +10,7 @@ import EmptyState from "./EmptyState";
 interface ChartCardProps {
   title: string;
   subtitle?: string;
-
+  emptyMessage?: string;
   range?: TimeRange;
   onRangeChange?: (range: TimeRange) => void;
   ranges?: TimeRange[];
@@ -29,7 +27,7 @@ interface ChartCardProps {
 function ChartCard({
   title,
   subtitle,
-
+  emptyMessage = "No readings are available for this period.",
   range,
   onRangeChange,
   ranges,
@@ -48,9 +46,7 @@ function ChartCard({
         <div>
           <h2>{title}</h2>
 
-          {subtitle && (
-            <p>{subtitle}</p>
-          )}
+          {subtitle && <p>{subtitle}</p>}
         </div>
 
         <div className="chart-card-actions">
@@ -66,22 +62,13 @@ function ChartCard({
         </div>
       </div>
 
-      <div
-        className="chart-card-content"
-        style={{ height }}
-      >
+      <div className="chart-card-content" style={{ height }}>
         {loading ? (
           <Loader message="Loading chart..." />
         ) : error ? (
-          <EmptyState
-            title="Unable to load chart"
-            description={error}
-          />
+          <EmptyState title="Unable to load chart" description={error} />
         ) : empty ? (
-          <EmptyState
-            title="No chart data"
-            description="No readings are available for this period."
-          />
+          <EmptyState title="No chart data" description={emptyMessage} />
         ) : (
           children
         )}

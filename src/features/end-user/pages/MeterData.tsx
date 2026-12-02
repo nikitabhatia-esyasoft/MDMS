@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 
 import {
   ResponsiveContainer,
@@ -20,7 +20,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -42,7 +42,7 @@ import type { BillDay } from "../types/consumer";
 import "../consumer.css";
 
 export default function MeterData() {
-  const { userId } = useDemoIdentity("user");
+  const { userId } = useIdentity("user");
 
   const [meterId, setMeterId] = useState("");
 
@@ -112,7 +112,7 @@ export default function MeterData() {
       id: "notes",
       accessor: "notes" as const,
       header: "Notes",
-      render: (row: BillDay) => row.notes ?? "—",
+      render: (row: BillDay) => row.notes ?? "â€”",
     },
   ];
 
@@ -224,7 +224,7 @@ export default function MeterData() {
             <h2>Meter readings</h2>
 
             <p className="consumer-muted">
-              {from && to ? `${formatDate(from)} – ${formatDate(to)}` : "Select a date to view readings."}
+              {from && to ? `${formatDate(from)} â€“ ${formatDate(to)}` : "Select a date to view readings."}
             </p>
 
             <DataTable<BillDay>
@@ -248,3 +248,4 @@ export default function MeterData() {
     </div>
   );
 }
+

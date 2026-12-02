@@ -1,17 +1,25 @@
-import API from "../../../services/http";
+import { getById } from "../../../services/api";
 
-import type {
-  ProfileData,
-} from "../types/profile";
+import type { UserSettings } from "../../types/models";
+
+import type { ProfileData } from "../types/profile";
 
 export async function getProfile(
   userId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ): Promise<ProfileData> {
-  const response = await API.get<ProfileData>(
-    `/users/${encodeURIComponent(userId)}`,
-    { signal }
-  );
+  const [user, settings] = await Promise.all([
+    getById<ProfileData>("/users", userId, signal),
 
-  return response.data;
+    getById<UserSettings>("/settings", `SET-${userId}`, signal),
+  ]);
+
+  return {
+    ...user,
+
+    notificationPreferences: {
+      email: settings.emailNotifications,
+      sms: settings.smsNotifications,
+    },
+  };
 }

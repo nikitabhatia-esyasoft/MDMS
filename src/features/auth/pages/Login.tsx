@@ -1,116 +1,94 @@
 import { useState } from "react";
 
-import { useForm, Controller } from "react-hook-form";
+import { useForm } from "react-hook-form";
 
 import type { SubmitHandler } from "react-hook-form";
 
-import { Link, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 
-import { ArrowRight, Building2, LogIn, MapPin, UserRound } from "lucide-react";
+import { LogIn } from "lucide-react";
 
-import { Input, PasswordInput, Button } from "../../../shared/components";
+import {
+  Input,
+  PasswordInput,
+  Button,
+  Loader,
+} from "../../../shared/components";
 
 import AuthLayout from "../components/AuthLayout";
-
-import RoleSelector from "../components/RoleSelector";
 
 import { useAuth } from "../context/useAuth";
 
 import type { LoginFormData } from "../types/auth";
 
-import type { Role } from "../../../shared/types/role";
-
 import { emailRules, loginPasswordRules } from "../utils/validation";
 
-const demoEmails: Record<Role, string> = {
-  user: "customer1@mdms.example",
-  zone: "zone1@mdms.example",
-  enterprise: "enterprise@mdms.example",
-};
+import { getLoginDestination } from "../utils/loginDestination";
 
-const demoWorkspaces = [
-  { role: "enterprise", label: "Enterprise administration", description: "Oversee meters and alerts across zones", Icon: Building2 },
-  { role: "zone", label: "Zone administration", description: "Manage meters and customers in one zone", Icon: MapPin },
-  { role: "user", label: "Customer workspace", description: "View consumption and bills", Icon: UserRound },
-] as const;
+import { getApiError } from "../../../services/apiError";
 
 export default function Login() {
   const navigate = useNavigate();
 
-  const { login } = useAuth();
+  const location = useLocation();
 
-  const [demoRole, setDemoRole] = useState<Role | null>(null);
+  const { login, session, isLoading, sessionError } = useAuth();
+
   const [serverError, setServerError] = useState("");
 
   const {
     register,
-    control,
     handleSubmit,
-    setValue,
     formState: { errors, isSubmitting },
   } = useForm<LoginFormData>({
     defaultValues: {
-      email: demoEmails.user,
+      email: "",
       password: "",
       rememberMe: false,
-      role: "user",
     },
 
     mode: "onBlur",
   });
 
-  async function openDemo(role: Role) {
-    setDemoRole(role);
-    setServerError("");
-    try {
-      const session = await login(role, false);
-      navigate(`/${session.role}/dashboard`, { replace: true });
-    } catch {
-      setServerError("Unable to open the demo. Start JSON Server and retry.");
-    } finally {
-      setDemoRole(null);
-    }
-  }
-
   const onSubmit: SubmitHandler<LoginFormData> = async (data) => {
-    if (demoRole !== null) return;
     setServerError("");
 
     try {
-      const session = await login(data.role, data.rememberMe);
-
-      navigate(`/${session.role}/dashboard`, { replace: true });
-    } catch {
-      setServerError(
-        "Unable to sign in. Make sure the mock server is running.",
+      const authenticatedUser = await login(
+        data.email,
+        data.password,
+        data.rememberMe,
       );
+
+      const destination = getLoginDestination(
+        authenticatedUser.role,
+        location.state,
+      );
+
+      navigate(destination, {
+        replace: true,
+      });
+    } catch (error) {
+      setServerError(getApiError(error, "Unable to sign in."));
     }
   };
+
+  if (isLoading) {
+    return <Loader fullPage message="Restoring your session..." />;
+  }
+
+  if (session) {
+    return (
+      <Navigate
+        to={getLoginDestination(session.role, location.state)}
+        replace
+      />
+    );
+  }
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your MDMS account.">
       <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
-        <Controller
-          name="role"
-          control={control}
-          render={({ field }) => (
-            <RoleSelector
-              value={field.value}
-              disabled={isSubmitting || demoRole !== null}
-              onChange={(role) => {
-                field.onChange(role);
-
-                setValue("email", demoEmails[role], {
-                  shouldValidate: true,
-                  shouldDirty: true,
-                });
-
-                setServerError("");
-              }}
-            />
-          )}
-        />
-
         <Input
           label="Email address"
           type="email"
@@ -147,42 +125,16 @@ export default function Login() {
           </Link>
         </div>
 
-        {serverError && (
+        {(serverError || sessionError) && (
           <div className="auth-error" role="alert">
-            {serverError}
+            {serverError || sessionError}
           </div>
         )}
 
-        <Button type="submit" disabled={demoRole !== null} loading={isSubmitting} icon={<LogIn size={18} />}>
+        <Button type="submit" loading={isSubmitting} icon={<LogIn size={18} />}>
           Sign in
         </Button>
-
       </form>
-
-      <section className="auth-demo" aria-labelledby="auth-demo-title">
-        <h2 id="auth-demo-title">Demo workspaces</h2>
-        <p>Explore MDMS with sample data.</p>
-        <div className="auth-demo-options">
-          {demoWorkspaces.map(({ role, label, description, Icon }) => (
-            <button
-              key={role}
-              type="button"
-              className="auth-demo-option"
-              disabled={isSubmitting || demoRole !== null}
-              aria-busy={demoRole === role}
-              onClick={() => void openDemo(role)}
-            >
-              <Icon className="auth-demo-icon" size={20} aria-hidden="true" />
-              <span>
-                <strong>{label}</strong>
-                <small>{demoRole === role ? "Opening workspace..." : description}</small>
-              </span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          ))}
-        </div>
-      </section>
-
     </AuthLayout>
   );
 }
