@@ -1,7 +1,5 @@
-import {
-  useCallback,
-  useState,
-} from "react";
+import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
 
 import {
   PageHeader,
@@ -11,52 +9,120 @@ import {
   StatusBadge,
   Button,
   Modal,
+  ConfirmDialog,
   EmptyState,
   Loader,
 } from "../../../shared/components";
 
-import { useFetch } from
-  "../../../shared/hooks/useFetch";
+import { useFetch } from "../../../shared/hooks/useFetch";
+import { useDebounce } from "../../../shared/hooks/useDebounce";
+import { useToast } from "../../../shared/toast/useToast";
 
-import { useDebounce } from
-  "../../../shared/hooks/useDebounce";
+import { getApiError } from "../../../services/apiError";
 
-import { useZoneId } from
-  "../hooks/useZoneId";
+import type {
+  Column,
+  SortState,
+} from "../../../shared/types/table";
+
+import { useZoneId } from "../hooks/useZoneId";
 
 import {
   getZoneCustomers,
   getCustomerMeters,
 } from "../services/zoneService";
 
-import type {
-  Customer,
-} from "../types/zone";
+import {
+  createCustomer,
+  updateCustomer,
+  setCustomerStatus,
+} from "../services/customerManagementService";
+
+import type { Customer } from "../types/zone";
 
 import "../zone.css";
+
+const columns: Column<Customer>[] = [
+  {
+    id: "id",
+    accessor: "id",
+    header: "Customer ID",
+    sortable: true,
+  },
+  {
+    id: "name",
+    accessor: "name",
+    header: "Name",
+    sortable: true,
+  },
+  {
+    id: "email",
+    accessor: "email",
+    header: "Email",
+    sortable: true,
+  },
+  {
+    id: "phone",
+    accessor: "phone",
+    header: "Phone",
+  },
+  {
+    id: "meterCount",
+    accessor: "meterCount",
+    header: "Meters",
+    sortable: true,
+  },
+  {
+    id: "status",
+    header: "Status",
+    render: (customer) => (
+      <StatusBadge status={customer.status} />
+    ),
+  },
+];
 
 export default function UserManagement() {
   const zone = useZoneId();
 
   const zoneId = zone.zoneId;
 
-  const [search, setSearch] =
-    useState("");
+  const { showToast } = useToast();
 
-  const [status, setStatus] =
-    useState("");
+  const [search, setSearch] = useState("");
 
-  const [page, setPage] =
-    useState(1);
+  const [status, setStatus] = useState("");
 
-  const [pageSize, setPageSize] =
-    useState(10);
+  const [page, setPage] = useState(1);
+
+  const [pageSize, setPageSize] = useState(10);
+
+  const [sort, setSort] = useState<SortState>({
+    key: "name",
+    direction: "asc",
+  });
 
   const [selected, setSelected] =
     useState<Customer | null>(null);
 
-  const debouncedSearch =
-    useDebounce(search);
+  const [form, setForm] =
+    useState<Customer | "add" | null>(null);
+
+  const [statusCustomer, setStatusCustomer] =
+    useState<Customer | null>(null);
+
+  const [saving, setSaving] = useState(false);
+
+  const [statusSaving, setStatusSaving] =
+    useState(false);
+
+  const [formError, setFormError] = useState("");
+
+  const debouncedSearch = useDebounce(search);
+
+  const sortValue =
+    sort.direction === "desc"
+      ? `-${sort.key}`
+      : sort.key;
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
@@ -67,8 +133,9 @@ export default function UserManagement() {
           pageSize,
           search: debouncedSearch,
           status,
+          sort: sortValue,
         },
-        signal
+        signal,
       ),
     [
       zoneId,
@@ -76,12 +143,13 @@ export default function UserManagement() {
       pageSize,
       debouncedSearch,
       status,
-    ]
+      sortValue,
+    ],
   );
 
   const query = useFetch(
     fetcher,
-    Boolean(zoneId)
+    Boolean(zoneId),
   );
 
   const customerId = selected?.id ?? "";
@@ -91,82 +159,184 @@ export default function UserManagement() {
       getCustomerMeters(
         zoneId,
         customerId,
-        signal
+        signal,
       ),
-    [zoneId, customerId]
+    [zoneId, customerId],
   );
 
   const meters = useFetch(
     meterFetcher,
-    Boolean(zoneId && customerId)
+    Boolean(zoneId && customerId),
   );
 
-  const columns = [
-    {
-      id: "id",
-      accessor: "id" as const,
-      header: "Customer ID",
-    },
-    {
-      id: "name",
-      accessor: "name" as const,
-      header: "Name",
-    },
-    {
-      id: "email",
-      accessor: "email" as const,
-      header: "Email",
-    },
-    {
-      id: "phone",
-      accessor: "phone" as const,
-      header: "Phone",
-    },
-    {
-      id: "meterCount",
-      accessor: "meterCount" as const,
-      header: "Meters",
-    },
-    {
-      id: "status",
-      accessor: "status" as const,
-      header: "Status",
-      render: (customer: Customer) => (
-        <StatusBadge status={customer.status} />
-      ),
-    },
-    {
-      id: "actions",
-      header: "Actions",
-      render: (customer: Customer) => (
-        <Button
-          size="sm"
-          variant="secondary"
-          onClick={() => setSelected(customer)}
-        >
-          View
-        </Button>
-      ),
-    },
-  ];
+  const editingCustomer =
+    form && form !== "add" ? form : null;
+
+  function openForm(value: Customer | "add") {
+    setFormError("");
+    setForm(value);
+  }
+
+  function closeForm() {
+    if (!saving) {
+      setForm(null);
+      setFormError("");
+    }
+  }
+
+  function refreshCustomers() {
+    setPage(1);
+    query.refresh();
+  }
+
+  async function saveCustomer(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    if (!form || saving) return;
+
+    const data = new FormData(event.currentTarget);
+
+    const name = String(
+      data.get("name") ?? "",
+    ).trim();
+
+    const email = String(
+      data.get("email") ?? "",
+    ).trim().toLowerCase();
+
+    const phone = String(
+      data.get("phone") ?? "",
+    ).trim();
+
+    setFormError("");
+
+    if (name.length < 2 || name.length > 150) {
+      setFormError(
+        "Enter a name containing 2 to 150 characters.",
+      );
+
+      return;
+    }
+
+    if (
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      setFormError(
+        "Enter a valid email address.",
+      );
+
+      return;
+    }
+
+    if (!/^\+?[0-9]{7,15}$/.test(phone)) {
+      setFormError(
+        "Enter a valid phone number.",
+      );
+
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const payload = {
+        name,
+        email,
+        phone,
+      };
+
+      const result =
+        form === "add"
+          ? await createCustomer(payload)
+          : await updateCustomer(
+              form.id,
+              payload,
+            );
+
+      showToast(
+        result.message,
+        result.credentialsEmailAccepted === false
+          ? "warning"
+          : "success",
+        8000,
+      );
+
+      setForm(null);
+
+      refreshCustomers();
+    } catch (error) {
+      const message = getApiError(
+        error,
+        "Unable to save customer.",
+      );
+
+      setFormError(message);
+
+      showToast(message, "error");
+
+      refreshCustomers();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmStatusChange() {
+    if (!statusCustomer || statusSaving) return;
+
+    setStatusSaving(true);
+
+    try {
+      const activate =
+        statusCustomer.status !== "Active";
+
+      const result = await setCustomerStatus(
+        statusCustomer.id,
+        activate,
+      );
+
+      showToast(result.message, "success");
+    } catch (error) {
+      showToast(
+        getApiError(
+          error,
+          "Unable to change customer status.",
+        ),
+        "error",
+      );
+    } finally {
+      setStatusSaving(false);
+
+      setStatusCustomer(null);
+
+      refreshCustomers();
+    }
+  }
 
   return (
     <div className="zone-page">
-
       <PageHeader
         title="Customer Management"
-        subtitle="View customers and their assigned meters."
+        subtitle="Create and manage customers in your assigned zone."
+        actions={
+          <Button
+            disabled={!zoneId}
+            onClick={() => openForm("add")}
+          >
+            Add customer
+          </Button>
+        }
       />
 
       <section className="zone-panel">
-
         <div className="zone-filters">
-
           <Input
             label="Search customer"
             placeholder="Enter customer name"
             value={search}
-            onChange={event => {
+            onChange={(event) => {
               setSearch(event.target.value);
               setPage(1);
             }}
@@ -177,46 +347,222 @@ export default function UserManagement() {
             value={status}
             options={[
               { label: "All", value: "" },
-              { label: "Active", value: "Active" },
-              { label: "Deactivated", value: "Deactivated" },
+              {
+                label: "Active",
+                value: "Active",
+              },
+              {
+                label: "Deactivated",
+                value: "Deactivated",
+              },
             ]}
-            onChange={event => {
+            onChange={(event) => {
               setStatus(event.target.value);
               setPage(1);
             }}
           />
-
         </div>
 
         <DataTable<Customer>
           columns={columns}
           data={query.data?.data ?? []}
-          getRowId={customer => customer.id}
+          getRowId={(customer) => customer.id}
           loading={zone.loading || query.loading}
           error={zone.error || query.error}
           page={page}
           pageSize={pageSize}
           totalItems={query.data?.items ?? 0}
+          sort={sort}
+          onSortChange={(value) => {
+            setSort(value);
+            setPage(1);
+          }}
           onPageChange={setPage}
-          onPageSizeChange={size => {
+          onPageSizeChange={(size) => {
             setPageSize(size);
             setPage(1);
           }}
+          actions={[
+            {
+              label: "View details",
+              onClick: setSelected,
+            },
+            {
+              label: "Edit",
+              onClick: openForm,
+            },
+            {
+              label: "Deactivate",
+              danger: true,
+              hidden: (customer) =>
+                customer.status !== "Active",
+              onClick: setStatusCustomer,
+            },
+            {
+              label: "Activate",
+              hidden: (customer) =>
+                customer.status === "Active",
+              onClick: setStatusCustomer,
+            },
+          ]}
         />
-
       </section>
+
+      <Modal
+        open={form !== null}
+        title={
+          form === "add"
+            ? "Add customer"
+            : "Edit customer"
+        }
+        onClose={closeForm}
+        closeOnBackdrop={!saving}
+      >
+        {form && (
+          <form
+            key={
+              form === "add"
+                ? "add"
+                : form.id
+            }
+            className="zone-form"
+            onSubmit={saveCustomer}
+          >
+            <fieldset
+              disabled={saving}
+              className="zone-form"
+              style={{
+                border: 0,
+                padding: 0,
+                margin: 0,
+                minWidth: 0,
+              }}
+            >
+              <Input
+                label="Full name"
+                name="name"
+                required
+                minLength={2}
+                maxLength={150}
+                defaultValue={
+                  editingCustomer?.name
+                }
+              />
+
+              <Input
+                label="Email address"
+                name="email"
+                type="email"
+                required
+                maxLength={254}
+                defaultValue={
+                  editingCustomer?.email
+                }
+              />
+
+              <Input
+                label="Phone number"
+                name="phone"
+                type="tel"
+                required
+                maxLength={16}
+                pattern={"\\+?[0-9]{7,15}"}
+                defaultValue={
+                  editingCustomer?.phone
+                }
+              />
+
+              {form === "add" ? (
+                <p className="form-helper">
+                  The customer will automatically be
+                  assigned to your zone. Login
+                  credentials will be sent by email.
+                </p>
+              ) : (
+                <p className="form-helper">
+                  Changing the email address generates
+                  a new temporary password and sends
+                  credentials to the new address.
+                </p>
+              )}
+            </fieldset>
+
+            {formError && (
+              <p
+                className="form-error"
+                role="alert"
+              >
+                {formError}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 12,
+              }}
+            >
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={closeForm}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="submit"
+                loading={saving}
+              >
+                {form === "add"
+                  ? "Create customer"
+                  : "Save changes"}
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={statusCustomer !== null}
+        title={
+          statusCustomer?.status === "Active"
+            ? "Deactivate customer"
+            : "Activate customer"
+        }
+        danger={
+          statusCustomer?.status === "Active"
+        }
+        loading={statusSaving}
+        confirmLabel={
+          statusCustomer?.status === "Active"
+            ? "Deactivate"
+            : "Activate"
+        }
+        message={
+          statusCustomer?.status === "Active"
+            ? `Deactivate ${statusCustomer.name}? This customer will no longer be able to sign in. Their assigned meters and historical records will be preserved.`
+            : `Activate ${statusCustomer?.name ?? ""}? This will restore access if their zone is active.`
+        }
+        onCancel={() => {
+          if (!statusSaving) {
+            setStatusCustomer(null);
+          }
+        }}
+        onConfirm={() => {
+          void confirmStatusChange();
+        }}
+      />
 
       <Modal
         open={Boolean(selected)}
         title="Customer details"
         onClose={() => setSelected(null)}
       >
-
         {selected && (
           <div className="zone-form">
-
             <div className="zone-details-grid">
-
               <div>
                 <span>Name</span>
                 <strong>{selected.name}</strong>
@@ -232,6 +578,19 @@ export default function UserManagement() {
                 <strong>{selected.phone}</strong>
               </div>
 
+              <div>
+                <span>Status</span>
+                <StatusBadge
+                  status={selected.status}
+                />
+              </div>
+
+              <div>
+                <span>Assigned meters</span>
+                <strong>
+                  {selected.meterCount}
+                </strong>
+              </div>
             </div>
 
             <h3>Assigned meters</h3>
@@ -247,22 +606,22 @@ export default function UserManagement() {
                 title="No meters assigned"
               />
             ) : (
-              meters.data.map(meter => (
+              meters.data.map((meter) => (
                 <div
                   className="zone-meter-item"
                   key={meter.id}
                 >
                   <strong>{meter.id}</strong>
-                  <StatusBadge status={meter.status} />
+
+                  <StatusBadge
+                    status={meter.status}
+                  />
                 </div>
               ))
             )}
-
           </div>
         )}
-
       </Modal>
-
     </div>
   );
 }
