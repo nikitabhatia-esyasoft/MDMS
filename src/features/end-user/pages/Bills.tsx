@@ -1,6 +1,6 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback } from "react";
 
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import {
   PageHeader,
@@ -16,8 +16,6 @@ import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
-import { useDebounce } from "../../../shared/hooks/useDebounce";
-
 import {
   formatCurrency,
   formatDate,
@@ -29,6 +27,7 @@ import { getConsumerBills } from "../services/consumerService";
 import type { Bill, BillStatus } from "../types/consumer";
 
 import "../consumer.css";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 type StatusFilter = "" | BillStatus | "unpaid";
 
@@ -37,19 +36,27 @@ export default function Bills() {
 
   const { userId } = useIdentity("user");
 
-  const [params, setParams] = useSearchParams();
+  const table = useTableQuery("-month", [
+    "month",
+    "amount",
+    "dueDate",
+    "meterId",
+    "status",
+  ]);
 
-  const status = (params.get("status") ?? "") as StatusFilter;
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+    setSort,
+  } = table;
 
-  const [page, setPage] = useState(1);
-
-  const [pageSize, setPageSize] = useState(10);
-
-  const [search, setSearch] = useState("");
-
-  const [sort, setSort] = useState("-month");
-
-  const debouncedSearch = useDebounce(search);
+  const status = table.getFilter("status") as StatusFilter;
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
@@ -75,23 +82,27 @@ export default function Bills() {
       accessor: "month" as const,
       header: "Billing month",
       render: (bill: Bill) => formatMonth(bill.month),
+      sortable: true,
     },
     {
       id: "meterId",
       accessor: "meterId" as const,
       header: "Meter",
+      sortable: true,
     },
     {
       id: "amount",
       accessor: "amount" as const,
       header: "Amount",
       render: (bill: Bill) => formatCurrency(bill.amount),
+      sortable: true,
     },
     {
       id: "dueDate",
       accessor: "dueDate" as const,
       header: "Due date",
       render: (bill: Bill) => formatDate(bill.dueDate),
+      sortable: true,
     },
     {
       id: "status",
@@ -139,10 +150,7 @@ export default function Bills() {
             label="Search billing month"
             placeholder="YYYY-MM"
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setSearch(event.target.value)}
           />
 
           <Select
@@ -170,18 +178,7 @@ export default function Bills() {
                 value: "Overdue",
               },
             ]}
-            onChange={(event) => {
-              const next = new URLSearchParams(params);
-
-              if (event.target.value) {
-                next.set("status", event.target.value);
-              } else {
-                next.delete("status");
-              }
-
-              setParams(next);
-              setPage(1);
-            }}
+            onChange={(event) => table.setFilter("status", event.target.value)}
           />
 
           <Select
@@ -204,11 +201,12 @@ export default function Bills() {
                 label: "Lowest amount",
                 value: "amount",
               },
+              { label: "Earliest due date", value: "dueDate" },
+              { label: "Latest due date", value: "-dueDate" },
+              { label: "Meter ID", value: "meterId" },
+              { label: "Bill status", value: "status" },
             ]}
-            onChange={(event) => {
-              setSort(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setSort(event.target.value)}
           />
         </div>
 
@@ -222,10 +220,7 @@ export default function Bills() {
           pageSize={pageSize}
           totalItems={data?.items ?? 0}
           onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
         />
       </section>
 
@@ -235,4 +230,3 @@ export default function Bills() {
     </div>
   );
 }
-

@@ -2,11 +2,10 @@ import { useCallback, useState } from "react";
 
 import { Input, Select, Modal, StatusBadge } from "../../../shared/components";
 
-import { useDebounce } from "../../../shared/hooks/useDebounce";
-
 import { useFetch } from "../../../shared/hooks/useFetch";
 
 import type { Meter } from "../../../shared/types/models";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 import {
   formatDate,
@@ -20,7 +19,10 @@ import AddMeterModal from "../../zone/components/AddMeterModal";
 
 import MeterStatusDialog from "../../zone/components/MeterStatusDialog";
 
-import { getEnterpriseMeters } from "../services/enterpriseService";
+import {
+  getEnterpriseMeters,
+  getZoneOptions,
+} from "../services/enterpriseService";
 
 import "../../zone/zone.css";
 
@@ -30,13 +32,13 @@ interface Props {
 }
 
 export default function EnterpriseMeters({ zoneId, showZone }: Props) {
-  const [page, setPage] = useState(1);
+  //const [page, setPage] = useState(1);
 
-  const [pageSize, setPageSize] = useState(10);
+  //const [pageSize, setPageSize] = useState(10);
 
-  const [search, setSearch] = useState("");
+  //const [search, setSearch] = useState("");
 
-  const [status, setStatus] = useState("");
+  //const [status, setStatus] = useState("");
 
   const [selected, setSelected] = useState<Meter | null>(null);
 
@@ -44,7 +46,33 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
 
   const [statusMeter, setStatusMeter] = useState<Meter | null>(null);
 
-  const debouncedSearch = useDebounce(search);
+  //const debouncedSearch = useDebounce(search);
+
+  const table = useTableQuery("id", [
+    "id",
+    "ownerName",
+    "zoneName",
+    "status",
+    "lastReading",
+  ]);
+
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+  } = table;
+
+  const status = table.getFilter("status");
+
+  const setStatus = (value: string) => table.setFilter("status", value);
+  const zones = useFetch(getZoneOptions, !zoneId);
+
+  const selectedZoneId = zoneId || table.getFilter("zoneId");
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
@@ -55,17 +83,17 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
           search: debouncedSearch,
           searchField: "id",
           filters: {
-            zoneId,
+            zoneId: selectedZoneId || undefined,
             status: status || undefined,
           },
           sort: {
-            key: "id",
-            direction: "asc",
+            key: sort.replace(/^-/, ""),
+            direction: sort.startsWith("-") ? "desc" : "asc",
           },
         },
         signal,
       ),
-    [zoneId, page, pageSize, debouncedSearch, status],
+    [selectedZoneId, page, pageSize, debouncedSearch, status, sort],
   );
 
   const query = useFetch(fetcher);
@@ -83,10 +111,7 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
           label="Search meters"
           placeholder="Enter meter ID"
           value={search}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setPage(1);
-          }}
+          onChange={(event) => setSearch(event.target.value)}
         />
 
         <Select
@@ -106,11 +131,26 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
               value: "Deactivated",
             },
           ]}
-          onChange={(event) => {
-            setStatus(event.target.value);
-            setPage(1);
-          }}
+          onChange={(event) => setStatus(event.target.value)}
         />
+
+        {!zoneId && (
+          <Select
+            label="Zone"
+            value={selectedZoneId}
+            options={[
+              {
+                label: "All zones",
+                value: "",
+              },
+              ...(zones.data ?? []).map((zone) => ({
+                label: zone.name,
+                value: zone.id,
+              })),
+            ]}
+            onChange={(event) => table.setFilter("zoneId", event.target.value)}
+          />
+        )}
       </div>
 
       <MeterTable
@@ -121,14 +161,13 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
         pageSize={pageSize}
         totalItems={query.data?.items ?? 0}
         showZone={showZone}
-        onPageChange={setPage}
-        onPageSizeChange={(size) => {
-          setPageSize(size);
-          setPage(1);
-        }}
         onView={setSelected}
         onEdit={setEditMeter}
         onStatusChange={setStatusMeter}
+        sort={table.sortState}
+        onSortChange={table.setSortState}
+        onPageChange={setPage}
+        onPageSizeChange={setPageSize}
       />
 
       <Modal

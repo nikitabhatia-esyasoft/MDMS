@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 import {
   Cell,
@@ -40,10 +41,7 @@ import {
   getZoneOptions,
 } from "../services/enterpriseService";
 
-import {
-  updateUser,
-  setUserStatus,
-} from "../services/userManagementService";
+import { updateUser, setUserStatus } from "../services/userManagementService";
 
 const roleLabels = {
   enterprise: "Enterprise admin",
@@ -56,46 +54,50 @@ export default function UserManagement() {
 
   const { showToast } = useToast();
 
-  const [tab, setTab] =
-    useState<"admins" | "consumers">("admins");
+  // const [tab, setTab] =
+  //   useState<"admins" | "consumers">("admins");
 
-  const [selected, setSelected] =
-    useState<User | null>(null);
+  const [selected, setSelected] = useState<User | null>(null);
 
-  const [editing, setEditing] =
-    useState<User | null>(null);
+  const [editing, setEditing] = useState<User | null>(null);
 
-  const [statusUser, setStatusUser] =
-    useState<User | null>(null);
+  const [statusUser, setStatusUser] = useState<User | null>(null);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const [statusSaving, setStatusSaving] =
-    useState(false);
+  const [statusSaving, setStatusSaving] = useState(false);
 
-  const [formError, setFormError] =
-    useState("");
+  const [formError, setFormError] = useState("");
 
-  const [revision, setRevision] =
-    useState(0);
+  const [revision, setRevision] = useState(0);
 
-  const [year, setYear] =
-    useState("");
+  const [year, setYear] = useState("");
 
-  const [statusFilter, setStatusFilter] =
-    useState("");
+  // const [statusFilter, setStatusFilter] =
+  //   useState("");
+
+  const table = useTableQuery();
+
+  const tab: "admins" | "consumers" =
+    table.getFilter("tab") === "consumers" ? "consumers" : "admins";
+
+  const statusFilter = table.getFilter("status");
+
+  function setTab(value: "admins" | "consumers") {
+    table.setFilter("tab", value);
+  }
+
+  function setStatusFilter(value: string) {
+    table.setFilter("status", value);
+  }
 
   const zones = useFetch(getZoneOptions);
 
   const history = useFetch(getUserStatusHistory);
 
-  const yearValue =
-    year || String(history.data?.[0]?.year ?? "");
+  const yearValue = year || String(history.data?.[0]?.year ?? "");
 
-  const snapshot = history.data?.find(
-    (row) => String(row.year) === yearValue,
-  );
+  const snapshot = history.data?.find((row) => String(row.year) === yearValue);
 
   const points = snapshot
     ? [
@@ -119,12 +121,8 @@ export default function UserManagement() {
           ...query,
           filters: {
             ...query.filters,
-            ...(tab === "consumers"
-              ? { role: "user" }
-              : { "role:ne": "user" }),
-            ...(statusFilter
-              ? { status: statusFilter }
-              : {}),
+            ...(tab === "consumers" ? { role: "user" } : { "role:ne": "user" }),
+            ...(statusFilter ? { status: statusFilter } : {}),
           },
         },
         signal,
@@ -134,11 +132,7 @@ export default function UserManagement() {
 
   const zoneName = (row: User) =>
     row.zoneId
-      ? (
-          zones.data?.find(
-            (zone) => zone.id === row.zoneId,
-          )?.name ?? row.zoneId
-        )
+      ? (zones.data?.find((zone) => zone.id === row.zoneId)?.name ?? row.zoneId)
       : "All zones";
 
   const columns: Column<User>[] = [
@@ -146,22 +140,29 @@ export default function UserManagement() {
       id: "id",
       header: "User ID",
       accessor: "id",
+      sortKey: "status",
+      sortable: true,
     },
     {
       id: "name",
       header: "Name",
       accessor: "name",
       sortable: true,
+      sortKey: "status",
     },
     {
       id: "email",
       header: "Email",
       accessor: "email",
+      sortKey: "status",
+      sortable: true,
     },
     {
       id: "role",
       header: "Role",
       render: (row) => roleLabels[row.role],
+      sortKey: "status",
+      sortable: true,
     },
     {
       id: "zone",
@@ -171,9 +172,7 @@ export default function UserManagement() {
     {
       id: "status",
       header: "Status",
-      render: (row) => (
-        <StatusBadge status={row.status} />
-      ),
+      render: (row) => <StatusBadge status={row.status} />,
     },
   ];
 
@@ -197,26 +196,20 @@ export default function UserManagement() {
     }
   }
 
-  async function saveUser(
-    event: FormEvent<HTMLFormElement>,
-  ) {
+  async function saveUser(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     if (!editing || saving) return;
 
     const data = new FormData(event.currentTarget);
 
-    const name = String(
-      data.get("name") ?? "",
-    ).trim();
+    const name = String(data.get("name") ?? "").trim();
 
-    const email = String(
-      data.get("email") ?? "",
-    ).trim().toLowerCase();
+    const email = String(data.get("email") ?? "")
+      .trim()
+      .toLowerCase();
 
-    const phone = String(
-      data.get("phone") ?? "",
-    ).trim();
+    const phone = String(data.get("phone") ?? "").trim();
 
     setFormError("");
 
@@ -226,10 +219,7 @@ export default function UserManagement() {
       return;
     }
 
-    if (
-      email.length > 254 ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ) {
+    if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
       setFormError("Enter a valid email address.");
 
       return;
@@ -244,20 +234,15 @@ export default function UserManagement() {
     setSaving(true);
 
     try {
-      const result = await updateUser(
-        editing.id,
-        {
-          name,
-          email,
-          phone,
-        },
-      );
+      const result = await updateUser(editing.id, {
+        name,
+        email,
+        phone,
+      });
 
       showToast(
         result.message,
-        result.credentialsEmailAccepted === false
-          ? "warning"
-          : "success",
+        result.credentialsEmailAccepted === false ? "warning" : "success",
         8000,
       );
 
@@ -265,10 +250,7 @@ export default function UserManagement() {
 
       refreshUsers();
     } catch (error) {
-      const message = getApiError(
-        error,
-        "Unable to update user.",
-      );
+      const message = getApiError(error, "Unable to update user.");
 
       setFormError(message);
 
@@ -293,13 +275,7 @@ export default function UserManagement() {
 
       showToast(result.message, "success");
     } catch (error) {
-      showToast(
-        getApiError(
-          error,
-          "Unable to change user status.",
-        ),
-        "error",
-      );
+      showToast(getApiError(error, "Unable to change user status."), "error");
     } finally {
       setStatusSaving(false);
 
@@ -332,22 +308,15 @@ export default function UserManagement() {
             label="Snapshot year"
             value={yearValue}
             disabled={!history.data?.length}
-            options={(history.data ?? []).map(
-              (row) => ({
-                label: String(row.year),
-                value: String(row.year),
-              }),
-            )}
-            onChange={(event) =>
-              setYear(event.target.value)
-            }
+            options={(history.data ?? []).map((row) => ({
+              label: String(row.year),
+              value: String(row.year),
+            }))}
+            onChange={(event) => setYear(event.target.value)}
           />
         }
       >
-        <ResponsiveContainer
-          width="100%"
-          height="100%"
-        >
+        <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
               data={points}
@@ -357,10 +326,7 @@ export default function UserManagement() {
               outerRadius="78%"
             >
               {points.map((point) => (
-                <Cell
-                  key={point.name}
-                  fill={point.color}
-                />
+                <Cell key={point.name} fill={point.color} />
               ))}
             </Pie>
 
@@ -405,9 +371,7 @@ export default function UserManagement() {
               value: "Deactivated",
             },
           ]}
-          onChange={(event) =>
-            setStatusFilter(event.target.value)
-          }
+          onChange={(event) => setStatusFilter(event.target.value)}
         />
       </div>
 
@@ -428,23 +392,20 @@ export default function UserManagement() {
             },
             {
               label: "Edit",
-              hidden: (row) =>
-                row.id === identity.userId,
+              hidden: (row) => row.id === identity.userId,
               onClick: openEdit,
             },
             {
               label: "Deactivate",
               danger: true,
               hidden: (row) =>
-                row.id === identity.userId
-                || row.status !== "Active",
+                row.id === identity.userId || row.status !== "Active",
               onClick: setStatusUser,
             },
             {
               label: "Activate",
               hidden: (row) =>
-                row.id === identity.userId
-                || row.status === "Active",
+                row.id === identity.userId || row.status === "Active",
               onClick: setStatusUser,
             },
           ]}
@@ -473,9 +434,7 @@ export default function UserManagement() {
             <p>Phone: {selected.phone}</p>
 
             {selected.role === "user" && (
-              <p>
-                Assigned meters: {selected.meterCount}
-              </p>
+              <p>Assigned meters: {selected.meterCount}</p>
             )}
           </div>
         )}
@@ -531,30 +490,18 @@ export default function UserManagement() {
                 defaultValue={editing.phone}
               />
 
-              <Input
-                label="Role"
-                value={roleLabels[editing.role]}
-                readOnly
-              />
+              <Input label="Role" value={roleLabels[editing.role]} readOnly />
 
-              <Input
-                label="Assigned zone"
-                value={zoneName(editing)}
-                readOnly
-              />
+              <Input label="Assigned zone" value={zoneName(editing)} readOnly />
 
               <p className="form-helper">
-                Changing the email address generates
-                a new temporary password and sends
-                credentials to the updated address.
+                Changing the email address generates a new temporary password
+                and sends credentials to the updated address.
               </p>
             </fieldset>
 
             {formError && (
-              <p
-                className="form-error"
-                role="alert"
-              >
+              <p className="form-error" role="alert">
                 {formError}
               </p>
             )}
@@ -566,18 +513,11 @@ export default function UserManagement() {
                 gap: 12,
               }}
             >
-              <Button
-                variant="secondary"
-                disabled={saving}
-                onClick={closeEdit}
-              >
+              <Button variant="secondary" disabled={saving} onClick={closeEdit}>
                 Cancel
               </Button>
 
-              <Button
-                type="submit"
-                loading={saving}
-              >
+              <Button type="submit" loading={saving}>
                 Save changes
               </Button>
             </div>
@@ -588,18 +528,12 @@ export default function UserManagement() {
       <ConfirmDialog
         open={Boolean(statusUser)}
         title={
-          statusUser?.status === "Active"
-            ? "Deactivate user"
-            : "Activate user"
+          statusUser?.status === "Active" ? "Deactivate user" : "Activate user"
         }
-        danger={
-          statusUser?.status === "Active"
-        }
+        danger={statusUser?.status === "Active"}
         loading={statusSaving}
         confirmLabel={
-          statusUser?.status === "Active"
-            ? "Deactivate"
-            : "Activate"
+          statusUser?.status === "Active" ? "Deactivate" : "Activate"
         }
         message={
           statusUser?.status === "Active"

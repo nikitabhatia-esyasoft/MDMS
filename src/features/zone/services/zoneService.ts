@@ -116,23 +116,35 @@ export async function getZoneAlerts(
   query: TableQuery,
   signal?: AbortSignal,
 ) {
-  const response = await API.get<PaginatedResponse<ZoneAlert>>("/alerts", {
-    params: {
-      zoneId,
-      _page: query.page,
-      _per_page: query.pageSize,
-      _sort: "-createdAt",
+  const response =
+    await API.get<PaginatedResponse<ZoneAlert>>(
+      "/alerts",
+      {
+        params: {
+          zoneId,
 
-      ...(query.status && {
-        status: query.status,
-      }),
+          _page: query.page,
 
-      ...(query.severity && {
-        severity: query.severity,
-      }),
-    },
-    signal,
-  });
+          _per_page: query.pageSize,
+
+          _sort: query.sort ?? "-createdAt",
+
+          ...(query.status && {
+            status: query.status,
+          }),
+
+          ...(query.severity && {
+            severity: query.severity,
+          }),
+
+          ...(query.search && {
+            "title:contains": query.search,
+          }),
+        },
+
+        signal,
+      },
+    );
 
   return response.data;
 }

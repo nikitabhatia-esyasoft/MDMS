@@ -230,6 +230,8 @@ export default function ZoneManagement() {
         load={getEnterpriseZones}
         columns={columns}
         searchField="name"
+        statusOptions={["Active", "Deactivated"]}
+        defaultSort="name"
         actions={[
           {
             label: "View details",

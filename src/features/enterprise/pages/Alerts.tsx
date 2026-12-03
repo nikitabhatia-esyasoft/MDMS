@@ -16,6 +16,7 @@ import {
   getEnterpriseAlerts,
   getZoneOptions,
 } from "../services/enterpriseService";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 const columns: Column<Alert>[] = [
   { id: "title", header: "Alert", accessor: "title", sortable: true },
@@ -42,12 +43,23 @@ const columns: Column<Alert>[] = [
 
 export default function Alerts() {
   const zones = useFetch(getZoneOptions);
-  const [zone, setZone] = useState("");
-  const [severity, setSeverity] = useState("");
-  const [status, setStatus] = useState("");
+  // const [zone, setZone] = useState("");
+  // const [severity, setSeverity] = useState("");
+  // const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<Alert | null>(null);
   const [resolving, setResolving] = useState<Alert | null>(null);
   const [revision, setRevision] = useState(0);
+  const table = useTableQuery();
+
+  const zone = table.getFilter("zoneId");
+  const severity = table.getFilter("severity");
+  const status = table.getFilter("status");
+
+  const setZone = (value: string) => table.setFilter("zoneId", value);
+
+  const setSeverity = (value: string) => table.setFilter("severity", value);
+
+  const setStatus = (value: string) => table.setFilter("status", value);
   const load = useCallback(
     (query: ListQuery, signal: AbortSignal) =>
       getEnterpriseAlerts(
@@ -110,6 +122,8 @@ export default function Alerts() {
         key={JSON.stringify([zone, severity, status, revision])}
         load={load}
         columns={columns}
+        searchField="title"
+        defaultSort="-createdAt"
         actions={[
           { label: "View alert", onClick: setSelected },
           {

@@ -1,4 +1,7 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback } from "react";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
+
+import { getList } from "../../../services/api";
 
 import {
   ResponsiveContainer,
@@ -30,12 +33,12 @@ import type { ReadingRange } from "../../../shared/utils/dateRange";
 
 import { formatDate, formatUnits } from "../../../shared/utils/format";
 
-import {
-  getConsumerMeters,
-  getMeterReadings,
-} from "../services/consumerService";
+import { getConsumerMeters } from "../services/consumerService";
 
-import { getLatestReadingDate, getReadingComparisonSeries } from "../services/consumptionService";
+import {
+  getLatestReadingDate,
+  getReadingComparisonSeries,
+} from "../services/consumptionService";
 
 import type { BillDay } from "../types/consumer";
 
@@ -44,15 +47,48 @@ import "../consumer.css";
 export default function MeterData() {
   const { userId } = useIdentity("user");
 
-  const [meterId, setMeterId] = useState("");
+  //const [meterId, setMeterId] = useState("");
 
-  const [range, setRange] = useState<ReadingRange>("week");
+  // const [range, setRange] = useState<ReadingRange>("week");
 
-  const [date, setDate] = useState("");
+  //const [date, setDate] = useState("");
 
-  const [page, setPage] = useState(1);
+  //const [page, setPage] = useState(1);
 
-  const [pageSize, setPageSize] = useState(10);
+  //const [pageSize, setPageSize] = useState(10);
+
+  const table = useTableQuery("-date", [
+    "date",
+    "reading",
+    "consumption",
+    "notes",
+  ]);
+
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+  } = table;
+
+  const meterId = table.getFilter("meterId");
+
+  const rawRange = table.getFilter("range");
+
+  const range: ReadingRange =
+    rawRange === "day" || rawRange === "month" ? rawRange : "week";
+
+  const rawDate = table.getFilter("date");
+
+  const date =
+    /^\d{4}-\d{2}-\d{2}$/.test(rawDate) &&
+    Number.isFinite(Date.parse(`${rawDate}T00:00:00Z`))
+      ? rawDate
+      : "";
 
   const meterFetcher = useCallback(
     (signal: AbortSignal) => getConsumerMeters(userId, signal),
@@ -67,22 +103,49 @@ export default function MeterData() {
 
   const selectedId = selectedMeter?.id ?? "";
 
-  const latestFetcher = useCallback((signal: AbortSignal) => getLatestReadingDate(selectedId, signal), [selectedId]);
+  const latestFetcher = useCallback(
+    (signal: AbortSignal) => getLatestReadingDate(selectedId, signal),
+    [selectedId],
+  );
   const latest = useFetch(latestFetcher, Boolean(selectedId));
   const referenceDate = date || latest.data || "";
-  const { from, to } = referenceDate ? getReadingDateRange(range, referenceDate) : { from: "", to: "" };
+  const { from, to } = referenceDate
+    ? getReadingDateRange(range, referenceDate)
+    : { from: "", to: "" };
 
   const chartFetcher = useCallback(
-    (signal: AbortSignal) => getReadingComparisonSeries(selectedId, range, referenceDate, signal),
+    (signal: AbortSignal) =>
+      getReadingComparisonSeries(selectedId, range, referenceDate, signal),
     [selectedId, range, referenceDate],
   );
 
-  const chartQuery = useFetch(chartFetcher, Boolean(selectedId && referenceDate));
+  const chartQuery = useFetch(
+    chartFetcher,
+    Boolean(selectedId && referenceDate),
+  );
 
   const readingsFetcher = useCallback(
     (signal: AbortSignal) =>
-      getMeterReadings(selectedId, from, to, page, pageSize, signal),
-    [selectedId, from, to, page, pageSize],
+      getList<BillDay>(
+        "/billDays",
+        {
+          page,
+          pageSize,
+          search: debouncedSearch,
+          searchField: "notes",
+          filters: {
+            meterId: selectedId,
+            "date:gte": from,
+            "date:lte": to,
+          },
+          sort: {
+            key: sort.replace(/^-/, ""),
+            direction: sort.startsWith("-") ? "desc" : "asc",
+          },
+        },
+        signal,
+      ),
+    [selectedId, from, to, page, pageSize, debouncedSearch, sort],
   );
 
   const readingsQuery = useFetch(
@@ -96,17 +159,20 @@ export default function MeterData() {
       accessor: "date" as const,
       header: "Date",
       render: (row: BillDay) => formatDate(row.date),
+      sortable: true,
     },
     {
       id: "reading",
       accessor: "reading" as const,
       header: "Meter reading",
+      sortable: true,
     },
     {
       id: "consumption",
       accessor: "consumption" as const,
       header: "Difference",
       render: (row: BillDay) => formatUnits(row.consumption),
+      sortable: true,
     },
     {
       id: "notes",
@@ -132,11 +198,12 @@ export default function MeterData() {
               label: meter.id,
               value: meter.id,
             }))}
-            onChange={(event) => {
-              setMeterId(event.target.value);
-              setDate("");
-              setPage(1);
-            }}
+            onChange={(event) =>
+              table.update({
+                meterId: event.target.value,
+                date: undefined,
+              })
+            }
           />
 
           <Select
@@ -147,11 +214,7 @@ export default function MeterData() {
               { label: "Week", value: "week" },
               { label: "Month", value: "month" },
             ]}
-            onChange={(event) => {
-              setRange(event.target.value as ReadingRange);
-
-              setPage(1);
-            }}
+            onChange={(event) => table.setFilter("range", event.target.value)}
           />
 
           <Input
@@ -159,10 +222,7 @@ export default function MeterData() {
             type="date"
             value={referenceDate}
             disabled={!selectedId}
-            onChange={(event) => {
-              setDate(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => table.setFilter("date", event.target.value)}
           />
         </div>
       </section>
@@ -185,16 +245,28 @@ export default function MeterData() {
             empty={!chartQuery.data?.length}
           >
             <ResponsiveContainer width="100%" height={320}>
-              <LineChart data={chartQuery.data ?? []} margin={{ top: 12, right: 12 }}>
+              <LineChart
+                data={chartQuery.data ?? []}
+                margin={{ top: 12, right: 12 }}
+              >
                 <CartesianGrid
                   strokeDasharray="3 3"
                   stroke="var(--color-chart-grid)"
                   vertical={false}
                 />
 
-                <XAxis tick={{ fontSize: 12 }} dataKey="label" stroke="var(--color-text-muted)" />
+                <XAxis
+                  tick={{ fontSize: 12 }}
+                  dataKey="label"
+                  stroke="var(--color-text-muted)"
+                />
 
-                <YAxis width="auto" tick={{ fontSize: 12 }} unit=" kWh" stroke="var(--color-text-muted)" />
+                <YAxis
+                  width="auto"
+                  tick={{ fontSize: 12 }}
+                  unit=" kWh"
+                  stroke="var(--color-text-muted)"
+                />
 
                 <Tooltip />
 
@@ -224,7 +296,9 @@ export default function MeterData() {
             <h2>Meter readings</h2>
 
             <p className="consumer-muted">
-              {from && to ? `${formatDate(from)} â€“ ${formatDate(to)}` : "Select a date to view readings."}
+              {from && to
+                ? `${formatDate(from)} â€“ ${formatDate(to)}`
+                : "Select a date to view readings."}
             </p>
 
             <DataTable<BillDay>
@@ -236,11 +310,13 @@ export default function MeterData() {
               page={page}
               pageSize={pageSize}
               totalItems={readingsQuery.data?.items ?? 0}
+              search={search}
+              onSearchChange={setSearch}
+              searchPlaceholder="Search reading notes..."
+              sort={table.sortState}
+              onSortChange={table.setSortState}
               onPageChange={setPage}
-              onPageSizeChange={(size) => {
-                setPageSize(size);
-                setPage(1);
-              }}
+              onPageSizeChange={setPageSize}
             />
           </section>
         </>
@@ -248,4 +324,3 @@ export default function MeterData() {
     </div>
   );
 }
-

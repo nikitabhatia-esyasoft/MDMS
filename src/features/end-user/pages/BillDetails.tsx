@@ -1,4 +1,4 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback } from "react";
 
 import { useParams, useNavigate } from "react-router-dom";
 
@@ -30,6 +30,9 @@ import { getBillById, getBillDays } from "../services/consumerService";
 import type { BillDay } from "../types/consumer";
 
 import "../consumer.css";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
+
+import { getList } from "../../../services/api";
 
 export default function BillDetails() {
   const { billId = "" } = useParams();
@@ -38,9 +41,24 @@ export default function BillDetails() {
 
   const { userId } = useIdentity("user");
 
-  const [page, setPage] = useState(1);
+  const table = useTableQuery("date", [
+    "date",
+    "reading",
+    "consumption",
+    "cost",
+    "notes",
+  ]);
 
-  const [pageSize, setPageSize] = useState(10);
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+  } = table;
 
   const billFetcher = useCallback(
     (signal: AbortSignal) => getBillById(userId, billId, signal),
@@ -50,8 +68,25 @@ export default function BillDetails() {
   const billQuery = useFetch(billFetcher, Boolean(userId && billId));
 
   const daysFetcher = useCallback(
-    (signal: AbortSignal) => getBillDays(billId, page, pageSize, signal),
-    [billId, page, pageSize],
+    (signal: AbortSignal) =>
+      getList<BillDay>(
+        "/billDays",
+        {
+          page,
+          pageSize,
+          search: debouncedSearch,
+          searchField: "notes",
+          filters: {
+            billId,
+          },
+          sort: {
+            key: sort.replace(/^-/, ""),
+            direction: sort.startsWith("-") ? "desc" : "asc",
+          },
+        },
+        signal,
+      ),
+    [billId, page, pageSize, debouncedSearch, sort],
   );
 
   const daysQuery = useFetch(daysFetcher, Boolean(billQuery.data));
@@ -86,6 +121,7 @@ export default function BillDetails() {
       id: "reading",
       accessor: "reading" as const,
       header: "Meter reading",
+      sortable: true,
     },
     {
       id: "consumption",
@@ -204,11 +240,13 @@ export default function BillDetails() {
           page={page}
           pageSize={pageSize}
           totalItems={daysQuery.data?.items ?? 0}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search reading notes..."
+          sort={table.sortState}
+          onSortChange={table.setSortState}
           onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
         />
       </section>
 
@@ -247,4 +285,3 @@ export default function BillDetails() {
     </div>
   );
 }
-

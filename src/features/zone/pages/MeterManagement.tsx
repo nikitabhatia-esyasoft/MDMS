@@ -1,6 +1,7 @@
 import { useCallback, useState } from "react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 import { Plus } from "lucide-react";
 
@@ -14,7 +15,6 @@ import {
 } from "../../../shared/components";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
-import { useDebounce } from "../../../shared/hooks/useDebounce";
 
 import { useZoneId } from "../hooks/useZoneId";
 
@@ -37,13 +37,13 @@ export default function MeterManagement() {
 
   const [params, setParams] = useSearchParams();
 
-  const [search, setSearch] = useState("");
+  // const [search, setSearch] = useState("");
 
-  const [status, setStatus] = useState("");
+  // const [status, setStatus] = useState("");
 
-  const [page, setPage] = useState(1);
+  // const [page, setPage] = useState(1);
 
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
 
   const [editMeter, setEditMeter] = useState<Meter | null>(null);
 
@@ -51,7 +51,29 @@ export default function MeterManagement() {
 
   const addOpen = params.get("add") === "true";
 
-  const debouncedSearch = useDebounce(search);
+  // const debouncedSearch = useDebounce(search);
+
+  const table = useTableQuery("id", [
+    "id",
+    "ownerName",
+    "status",
+    "lastReading",
+  ]);
+
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+  } = table;
+
+  const status = table.getFilter("status");
+
+  const setStatus = (value: string) => table.setFilter("status", value);
 
   function setAddOpen(open: boolean) {
     const next = new URLSearchParams(params);
@@ -74,10 +96,11 @@ export default function MeterManagement() {
           pageSize,
           search: debouncedSearch,
           status,
+          sort,
         },
         signal,
       ),
-    [zoneId, page, pageSize, debouncedSearch, status],
+    [zoneId, page, pageSize, debouncedSearch, status, sort],
   );
 
   const query = useFetch(fetcher, Boolean(zoneId));
@@ -114,10 +137,7 @@ export default function MeterManagement() {
             label="Search meters"
             placeholder="Enter meter ID"
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setSearch(event.target.value)}
           />
 
           <Select
@@ -137,10 +157,7 @@ export default function MeterManagement() {
                 value: "Deactivated",
               },
             ]}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setStatus(event.target.value)}
           />
         </div>
 
@@ -151,16 +168,15 @@ export default function MeterManagement() {
           page={page}
           pageSize={pageSize}
           totalItems={query.data?.items ?? 0}
-          onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
           onView={(meter) =>
             navigate(`/zone/meters/${encodeURIComponent(meter.id)}`)
           }
           onEdit={setEditMeter}
           onStatusChange={setStatusMeter}
+          onPageChange={setPage}
+          onPageSizeChange={setPageSize}
+          sort={table.sortState}
+          onSortChange={table.setSortState}
         />
       </section>
 
