@@ -10,22 +10,32 @@ import { CheckCircle2, Circle, LockKeyhole } from "lucide-react";
 
 import { PasswordInput, Button } from "../../../shared/components";
 
+import { getApiError } from "../../../services/apiError";
+
+import { useToast } from "../../../shared/toast/useToast";
+
 import AuthLayout from "../components/AuthLayout";
 
-import AuthSuccess from "../components/AuthSuccess";
+import { useAuth } from "../context/useAuth";
 
 import type { ResetPasswordFormData } from "../types/auth";
 
 import { resetPasswordRules } from "../utils/validation";
 
+import { resetPassword } from "../services/passwordRecoveryService";
+
 export default function ResetPassword() {
   const navigate = useNavigate();
+
+  const { logout } = useAuth();
+
+  const { showToast } = useToast();
 
   const { token } = useParams<{
     token: string;
   }>();
 
-  const [completed, setCompleted] = useState(false);
+  const [serverError, setServerError] = useState("");
 
   const {
     register,
@@ -33,7 +43,7 @@ export default function ResetPassword() {
     handleSubmit,
     getValues,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ResetPasswordFormData>({
     defaultValues: {
       password: "",
@@ -42,15 +52,16 @@ export default function ResetPassword() {
     mode: "onChange",
   });
 
-  const password = useWatch({
-    control,
-    name: "password",
-  });
+  const password =
+    useWatch({
+      control,
+      name: "password",
+    }) ?? "";
 
   const passwordRules = [
     {
-      label: "At least 8 characters",
-      valid: password.length >= 8,
+      label: "8 to 128 characters",
+      valid: password.length >= 8 && password.length <= 128,
     },
     {
       label: "One uppercase letter",
@@ -62,7 +73,7 @@ export default function ResetPassword() {
     },
     {
       label: "One number",
-      valid: /\d/.test(password),
+      valid: /[0-9]/.test(password),
     },
     {
       label: "One special character",
@@ -70,12 +81,35 @@ export default function ResetPassword() {
     },
   ];
 
-  const onSubmit: SubmitHandler<ResetPasswordFormData> = () => {
-    reset();
-    setCompleted(true);
+  const onSubmit: SubmitHandler<ResetPasswordFormData> = async (data) => {
+    if (!token) return;
+
+    setServerError("");
+
+    try {
+      await resetPassword(token, data);
+
+      reset();
+
+      logout();
+
+      showToast("Password reset successfully. Please sign in.", "success");
+
+      navigate("/login", {
+        replace: true,
+        state: null,
+      });
+    } catch (error) {
+      setServerError(
+        getApiError(
+          error,
+          "Unable to reset your password. Request a new link.",
+        ),
+      );
+    }
   };
 
-  if (!token) {
+  if (!token || !/^[A-Fa-f0-9]{64}$/.test(token)) {
     return (
       <AuthLayout
         title="Invalid reset link"
@@ -84,27 +118,6 @@ export default function ResetPassword() {
         <Link to="/forgot-password" className="auth-link">
           Request another link
         </Link>
-      </AuthLayout>
-    );
-  }
-
-  if (completed) {
-    return (
-      <AuthLayout title="Password updated">
-        <AuthSuccess
-          title="Password reset completed"
-          description="Your password reset has been simulated successfully. No stored credentials were changed."
-        >
-          <Button
-            onClick={() =>
-              navigate("/login", {
-                replace: true,
-              })
-            }
-          >
-            Continue to login
-          </Button>
-        </AuthSuccess>
       </AuthLayout>
     );
   }
@@ -120,6 +133,7 @@ export default function ResetPassword() {
           placeholder="Enter new password"
           autoComplete="new-password"
           required
+          disabled={isSubmitting}
           error={errors.password?.message}
           {...register("password", {
             ...resetPasswordRules,
@@ -147,6 +161,7 @@ export default function ResetPassword() {
           placeholder="Confirm new password"
           autoComplete="new-password"
           required
+          disabled={isSubmitting}
           error={errors.confirmPassword?.message}
           {...register("confirmPassword", {
             required: "Confirm your new password",
@@ -156,7 +171,21 @@ export default function ResetPassword() {
           })}
         />
 
-        <Button type="submit" icon={<LockKeyhole size={18} />}>
+        {serverError && (
+          <div role="alert">
+            <p className="form-error">{serverError}</p>
+
+            <Link to="/forgot-password" className="auth-link">
+              Request a new reset link
+            </Link>
+          </div>
+        )}
+
+        <Button
+          type="submit"
+          loading={isSubmitting}
+          icon={<LockKeyhole size={18} />}
+        >
           Reset password
         </Button>
 

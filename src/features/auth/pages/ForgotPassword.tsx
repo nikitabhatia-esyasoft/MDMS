@@ -10,6 +10,8 @@ import { ArrowLeft, MailCheck, Send } from "lucide-react";
 
 import { Input, Button } from "../../../shared/components";
 
+import { getApiError } from "../../../services/apiError";
+
 import AuthLayout from "../components/AuthLayout";
 
 import AuthSuccess from "../components/AuthSuccess";
@@ -18,17 +20,23 @@ import type { ForgotPasswordFormData } from "../types/auth";
 
 import { emailRules } from "../utils/validation";
 
+import { forgotPassword } from "../services/passwordRecoveryService";
+
 export default function ForgotPassword() {
   const navigate = useNavigate();
 
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
+  const [serverError, setServerError] = useState("");
+
   const [resent, setResent] = useState(false);
+
+  const [isResending, setIsResending] = useState(false);
 
   const {
     register,
     handleSubmit,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<ForgotPasswordFormData>({
     defaultValues: {
       email: "",
@@ -36,36 +44,92 @@ export default function ForgotPassword() {
     mode: "onBlur",
   });
 
-  const onSubmit: SubmitHandler<ForgotPasswordFormData> = (data) => {
-    setSubmittedEmail(data.email);
+  const onSubmit: SubmitHandler<ForgotPasswordFormData> = async (data) => {
+    setServerError("");
     setResent(false);
+
+    try {
+      await forgotPassword(data.email);
+
+      setSubmittedEmail(data.email.trim());
+    } catch (error) {
+      setServerError(
+        getApiError(error, "Unable to submit the request. Please try again."),
+      );
+    }
   };
+
+  async function resendEmail() {
+    if (!submittedEmail || isResending) return;
+
+    setServerError("");
+    setResent(false);
+    setIsResending(true);
+
+    try {
+      await forgotPassword(submittedEmail);
+
+      setResent(true);
+    } catch (error) {
+      setServerError(getApiError(error, "Unable to submit another request."));
+    } finally {
+      setIsResending(false);
+    }
+  }
 
   if (submittedEmail !== null) {
     return (
       <AuthLayout title="Check your email">
         <AuthSuccess
           title="Reset request submitted"
-          description={`A password reset request for ${submittedEmail} has been simulated. No actual email has been sent.`}
+          description={
+            "If an active account exists for " +
+            submittedEmail +
+            ", you will receive a password reset link. " +
+            "Please check your inbox and spam folder."
+          }
           icon={<MailCheck size={38} />}
         >
-          <Button variant="secondary" onClick={() => setResent(true)}>
+          <Button
+            variant="secondary"
+            loading={isResending}
+            onClick={() => void resendEmail()}
+          >
             Resend email
           </Button>
 
-          {resent && <p role="status">Reset email request simulated again.</p>}
+          {resent && (
+            <p role="status">
+              Request submitted. Please allow at least one minute between reset
+              requests.
+            </p>
+          )}
 
-          <Button onClick={() => navigate("/login")}>Back to login</Button>
+          {serverError && (
+            <p className="form-error" role="alert">
+              {serverError}
+            </p>
+          )}
 
-          <Link to="/reset-password/demo-token" className="auth-link">
-            Open demo reset link
-          </Link>
+          <Button
+            disabled={isResending}
+            onClick={() =>
+              navigate("/login", {
+                replace: true,
+                state: null,
+              })
+            }
+          >
+            Back to login
+          </Button>
 
           <Button
             variant="ghost"
+            disabled={isResending}
             onClick={() => {
               setSubmittedEmail(null);
               setResent(false);
+              setServerError("");
             }}
           >
             Change email address
@@ -87,11 +151,24 @@ export default function ForgotPassword() {
           placeholder="Enter your email"
           autoComplete="email"
           required
+          disabled={isSubmitting}
           error={errors.email?.message}
-          {...register("email", emailRules)}
+          {...register("email", {
+            ...emailRules,
+            maxLength: {
+              value: 254,
+              message: "Email address is too long",
+            },
+          })}
         />
 
-        <Button type="submit" icon={<Send size={18} />}>
+        {serverError && (
+          <p className="form-error" role="alert">
+            {serverError}
+          </p>
+        )}
+
+        <Button type="submit" loading={isSubmitting} icon={<Send size={18} />}>
           Send reset link
         </Button>
 

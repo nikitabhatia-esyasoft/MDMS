@@ -21,6 +21,11 @@ export const resetPasswordRules = {
     message: "Use at least 8 characters",
   },
 
+  maxLength: {
+    value: 128,
+    message: "Use at most 128 characters",
+  },
+
   validate: {
     uppercase: (value: string) =>
       /[A-Z]/.test(value) || "Include an uppercase letter",
@@ -28,7 +33,7 @@ export const resetPasswordRules = {
     lowercase: (value: string) =>
       /[a-z]/.test(value) || "Include a lowercase letter",
 
-    number: (value: string) => /\d/.test(value) || "Include a number",
+    number: (value: string) => /[0-9]/.test(value) || "Include a number",
 
     special: (value: string) =>
       /[^A-Za-z0-9\s]/.test(value) || "Include a special character",

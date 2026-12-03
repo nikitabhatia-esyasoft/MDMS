@@ -147,3 +147,23 @@ Password recovery, write operations and calculated
 consumption analytics are integrated in later chunks.
 
 Chunk 08: React Authentication and Backend Integration.
+
+## Password Recovery
+
+The frontend provides real forgot-password and reset-password
+pages connected to the ASP.NET Core backend.
+
+Routes:
+
+- /forgot-password
+- /reset-password/:token
+
+Forms use React Hook Form and display validation,
+loading states and backend errors.
+
+After a successful password reset, the existing
+authentication session is cleared and the user is
+redirected to Login.
+
+No SMTP credentials or password-reset tokens are
+stored in frontend storage.

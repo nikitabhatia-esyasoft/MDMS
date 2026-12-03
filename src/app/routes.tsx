@@ -7,7 +7,14 @@ import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 
 import RoleGuard from "../features/auth/components/RoleGuard";
 
-import PasswordResetUnavailable from "../features/auth/components/PasswordResetUnavailable";
+const ForgotPassword = lazy(
+  () => import("../features/auth/pages/ForgotPassword"),
+);
+
+const ResetPassword = lazy(
+  () => import("../features/auth/pages/ResetPassword"),
+);
+
 const Login = lazy(() => import("../features/auth/pages/Login"));
 
 const UserDashboard = lazy(
@@ -92,11 +99,11 @@ const router = createBrowserRouter([
       },
       {
         path: "/forgot-password",
-        element: <PasswordResetUnavailable />,
+        element: <ForgotPassword />,
       },
       {
         path: "/reset-password/:token",
-        element: <PasswordResetUnavailable />,
+        element: <ResetPassword />,
       },
       {
         path: "/maintenance",
