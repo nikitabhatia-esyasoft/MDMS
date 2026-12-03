@@ -1,7 +1,4 @@
-import {
-  useCallback,
-  useState,
-} from "react";
+import { useCallback, useState } from "react";
 
 import {
   ResponsiveContainer,
@@ -16,58 +13,40 @@ import {
 
 import { ChartCard } from "../../../shared/components";
 
-import { useFetch } from
-  "../../../shared/hooks/useFetch";
+import { useFetch } from "../../../shared/hooks/useFetch";
 
-import { getZoneConsumption } from
-  "../services/zoneService";
+import { getZoneConsumption } from "../services/zoneService";
 
 interface Props {
   zoneId: string;
   meterId?: string;
 }
 
-export default function ZoneConsumptionChart({
-  zoneId,
-  meterId,
-}: Props) {
-  const [range, setRange] =
-    useState<"week" | "month">("week");
+export default function ZoneConsumptionChart({ zoneId, meterId }: Props) {
+  const [range, setRange] = useState<"week" | "month">("week");
 
   const fetcher = useCallback(
-    (signal: AbortSignal) =>
-      getZoneConsumption(
-        zoneId,
-        range,
-        meterId,
-        signal
-      ),
-    [zoneId, range, meterId]
+    (signal: AbortSignal) => getZoneConsumption(zoneId, range, meterId, signal),
+    [zoneId, range, meterId],
   );
 
-  const query = useFetch(
-    fetcher,
-    Boolean(zoneId)
-  );
+  const query = useFetch(fetcher, Boolean(zoneId));
 
   return (
     <ChartCard
       title="Consumption trend"
       range={range}
       ranges={["week", "month"]}
-      onRangeChange={value => {
+      onRangeChange={(value) => {
         if (value === "week" || value === "month") setRange(value);
       }}
       loading={query.loading}
       error={query.error}
       empty={!query.data?.length}
+      emptyMessage="Consumption analytics integration is pending."
     >
-      <ResponsiveContainer
-        width="100%"
-        height={300}
-      >
+      <ResponsiveContainer width="100%" height={300}>
         <LineChart data={query.data ?? []} margin={{ top: 12, right: 12 }}>
-
           <CartesianGrid
             strokeDasharray="3 3"
             stroke="var(--color-chart-grid)"
@@ -100,7 +79,7 @@ export default function ZoneConsumptionChart({
             strokeWidth={2}
           />
 
-          {query.data?.some(point => point.previousUnits != null) && (
+          {query.data?.some((point) => point.previousUnits != null) && (
             <Line
               type="monotone"
               dataKey="previousUnits"
@@ -111,7 +90,6 @@ export default function ZoneConsumptionChart({
               strokeWidth={2}
             />
           )}
-
         </LineChart>
       </ResponsiveContainer>
     </ChartCard>

@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 
 import { useNavigate, useSearchParams } from "react-router-dom";
 
@@ -12,7 +12,7 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -35,7 +35,7 @@ type StatusFilter = "" | BillStatus | "unpaid";
 export default function Bills() {
   const navigate = useNavigate();
 
-  const { userId } = useDemoIdentity("user");
+  const { userId } = useIdentity("user");
 
   const [params, setParams] = useSearchParams();
 
@@ -235,3 +235,4 @@ export default function Bills() {
     </div>
   );
 }
+

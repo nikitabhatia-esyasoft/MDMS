@@ -1,41 +1,18 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useEffect, useState } from "react";
 
-import {
-  useSearchParams,
-} from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
-import {
-  RefreshCw,
-  UserRound,
-} from "lucide-react";
+import { RefreshCw, UserRound } from "lucide-react";
 
-import {
-  PageHeader,
-  Tabs,
-  Button,
-  EmptyState,
-  Skeleton,
-} from "../components";
+import { PageHeader, Tabs, Button, EmptyState, Skeleton } from "../components";
 
-import type {
-  TabItem,
-} from "../components";
+import type { TabItem } from "../components";
 
-import { useAuth } from
-  "../../features/auth/context/useAuth";
+import { useIdentity } from "../../features/auth/context/useIdentity";
 
-import { getProfile } from
-  "../profile/services/profileService";
+import { getProfile } from "../profile/services/profileService";
 
-import type {
-  ProfileData,
-  ProfileTab,
-} from "../profile/types/profile";
-
-
+import type { ProfileData, ProfileTab } from "../profile/types/profile";
 
 import "../profile/profile.css";
 import ProfileInformation from "../profile/components/ProfileInformation";
@@ -62,13 +39,9 @@ const roleLabels = {
   enterprise: "Enterprise Administrator",
 };
 
-function isProfileTab(
-  value: string | null
-): value is ProfileTab {
+function isProfileTab(value: string | null): value is ProfileTab {
   return (
-    value === "profile" ||
-    value === "security" ||
-    value === "notifications"
+    value === "profile" || value === "security" || value === "notifications"
   );
 }
 
@@ -83,39 +56,26 @@ function getInitials(name: string): string {
 }
 
 export default function Profile() {
-  const { session } = useAuth();
+  const { userId } = useIdentity();
 
-  const userId =
-    session?.userId ?? "USR-001";
+  const [searchParams, setSearchParams] = useSearchParams();
 
-  const [
-    searchParams,
-    setSearchParams,
-  ] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
 
-  const requestedTab =
-    searchParams.get("tab");
+  const activeTab: ProfileTab = isProfileTab(requestedTab)
+    ? requestedTab
+    : "profile";
 
-  const activeTab: ProfileTab =
-    isProfileTab(requestedTab)
-      ? requestedTab
-      : "profile";
+  const [profile, setProfile] = useState<ProfileData | null>(null);
 
-  const [profile, setProfile] =
-    useState<ProfileData | null>(null);
+  const [loading, setLoading] = useState(true);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [error, setError] = useState("");
 
-  const [error, setError] =
-    useState("");
-
-  const [refreshKey, setRefreshKey] =
-    useState(0);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    const controller =
-      new AbortController();
+    const controller = new AbortController();
 
     async function fetchProfile() {
       setLoading(true);
@@ -123,19 +83,14 @@ export default function Profile() {
       setProfile(null);
 
       try {
-        const data = await getProfile(
-          userId,
-          controller.signal
-        );
+        const data = await getProfile(userId, controller.signal);
 
         if (!controller.signal.aborted) {
           setProfile(data);
         }
       } catch {
         if (!controller.signal.aborted) {
-          setError(
-            "Unable to load profile information."
-          );
+          setError("Unable to load profile information.");
         }
       } finally {
         if (!controller.signal.aborted) {
@@ -151,12 +106,9 @@ export default function Profile() {
     };
   }, [userId, refreshKey]);
 
-  function handleTabChange(
-    tab: ProfileTab
-  ) {
+  function handleTabChange(tab: ProfileTab) {
     setSearchParams((previous) => {
-      const next =
-        new URLSearchParams(previous);
+      const next = new URLSearchParams(previous);
 
       next.set("tab", tab);
 
@@ -166,7 +118,6 @@ export default function Profile() {
 
   return (
     <div className="profile-page">
-
       <PageHeader
         title="My Profile"
         subtitle="Manage your personal information and account preferences."
@@ -175,11 +126,7 @@ export default function Profile() {
             variant="secondary"
             disabled={loading}
             icon={<RefreshCw size={16} />}
-            onClick={() =>
-              setRefreshKey(
-                (previous) => previous + 1
-              )
-            }
+            onClick={() => setRefreshKey((previous) => previous + 1)}
           >
             Refresh
           </Button>
@@ -188,11 +135,7 @@ export default function Profile() {
 
       {loading ? (
         <div className="profile-card">
-          <Skeleton
-            width={72}
-            height={72}
-            rounded
-          />
+          <Skeleton width={72} height={72} rounded />
 
           <Skeleton width="45%" />
 
@@ -206,13 +149,7 @@ export default function Profile() {
             title="Unable to load profile"
             description={error}
             action={
-              <Button
-                onClick={() =>
-                  setRefreshKey(
-                    (previous) => previous + 1
-                  )
-                }
-              >
+              <Button onClick={() => setRefreshKey((previous) => previous + 1)}>
                 Try again
               </Button>
             }
@@ -221,10 +158,8 @@ export default function Profile() {
       ) : profile ? (
         <>
           <section className="profile-summary">
-
             <div className="profile-avatar">
-              {getInitials(profile.name) ||
-                <UserRound size={32} />}
+              {getInitials(profile.name) || <UserRound size={32} />}
             </div>
 
             <div className="profile-identity">
@@ -238,11 +173,9 @@ export default function Profile() {
                 {profile.id}
               </span>
             </div>
-
           </section>
 
           <section className="profile-card">
-
             <Tabs
               items={tabs}
               activeTab={activeTab}
@@ -253,42 +186,27 @@ export default function Profile() {
             <div
               className="profile-tab-content"
               role="tabpanel"
-              id={
-                `profile-tabs-panel-${activeTab}`
-              }
-              aria-labelledby={
-                `profile-tabs-tab-${activeTab}`
-              }
+              id={`profile-tabs-panel-${activeTab}`}
+              aria-labelledby={`profile-tabs-tab-${activeTab}`}
             >
               {activeTab === "profile" && (
-                <ProfileInformation
-                  key={profile.id}
-                  profile={profile}
-                />
+                <ProfileInformation key={profile.id} profile={profile} />
               )}
 
-              {activeTab === "security" && (
-                <ProfileSecurity />
-              )}
+              {activeTab === "security" && <ProfileSecurity />}
 
               {activeTab === "notifications" && (
                 <ProfileNotifications
                   key={profile.id}
-                  preferences={
-                    profile.notificationPreferences
-                  }
+                  preferences={profile.notificationPreferences}
                 />
               )}
             </div>
-
           </section>
         </>
       ) : (
-        <EmptyState
-          title="Profile not available"
-        />
+        <EmptyState title="Profile not available" />
       )}
-
     </div>
   );
 }

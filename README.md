@@ -15,10 +15,10 @@ The API defaults to `http://localhost:3000`. If you run JSON Server at a differe
 
 ## Workspaces
 
-| Workspace | Entry route | What you can do |
-| --- | --- | --- |
-| Customer | `/user/dashboard` | Switch meters, compare usage by date, browse and print bills, and filter unread notifications. |
-| Zone administration | `/zone/dashboard` | Review zone metrics, search meters and customers, generate usage reports, resolve open alerts, and validate meter and threshold forms. |
+| Workspace                 | Entry route             | What you can do                                                                                                                                       |
+| ------------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Customer                  | `/user/dashboard`       | Switch meters, compare usage by date, browse and print bills, and filter unread notifications.                                                        |
+| Zone administration       | `/zone/dashboard`       | Review zone metrics, search meters and customers, generate usage reports, resolve open alerts, and validate meter and threshold forms.                |
 | Enterprise administration | `/enterprise/dashboard` | Compare consumption across zones, inspect zones and meters, review users and roles, filter alerts and audit logs, and validate organisation settings. |
 
 All workspaces share the responsive sidebar, light and dark themes, and the profile page at `/profile`. The header badge counts unread notifications for customers and open alerts for administrators.
@@ -33,12 +33,12 @@ The demo uses seeded accounts. Zone and Enterprise administrators can resolve op
 
 ## Route reference
 
-| Area | Routes relative to the prefix |
-| --- | --- |
-| Customer (`/user`) | `/dashboard`, `/bills`, `/bills/:billId`, `/meter-data`, `/alerts` |
-| Zone (`/zone`) | `/dashboard`, `/meters`, `/meters/:meterId`, `/users`, `/reports`, `/alerts`, `/settings` |
+| Area                       | Routes relative to the prefix                                                                                    |
+| -------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Customer (`/user`)         | `/dashboard`, `/bills`, `/bills/:billId`, `/meter-data`, `/alerts`                                               |
+| Zone (`/zone`)             | `/dashboard`, `/meters`, `/meters/:meterId`, `/users`, `/reports`, `/alerts`, `/settings`                        |
 | Enterprise (`/enterprise`) | `/dashboard`, `/zones`, `/zones/:zoneId`, `/meters`, `/users`, `/reports`, `/alerts`, `/audit-logs`, `/settings` |
-| Shared (no prefix) | `/login`, `/forgot-password`, `/reset-password/:token`, `/profile`, `/maintenance`, `/access-denied` |
+| Shared (no prefix)         | `/login`, `/forgot-password`, `/reset-password/:token`, `/profile`, `/maintenance`, `/access-denied`             |
 
 For example, `/enterprise/zones/ZONE-001` opens the Mangalore zone. The profile tabs can be opened with `?tab=profile`, `?tab=security`, or `?tab=notifications`. Unknown URLs show the not-found screen.
 
@@ -86,25 +86,64 @@ Feature folders keep their screens, components, and API services close to the wo
 
 ## Checks and sample data
 
-| Command | Purpose |
-| --- | --- |
-| `npm run lint` | Run ESLint. |
-| `npm run build` | Check TypeScript and build the production app into `dist/`. |
-| `npm run preview` | Serve the production build locally. Keep JSON Server running. |
-| `npm run generate-db` | Replace `db.json` with the deterministic sample dataset. |
+| Command               | Purpose                                                       |
+| --------------------- | ------------------------------------------------------------- |
+| `npm run lint`        | Run ESLint.                                                   |
+| `npm run build`       | Check TypeScript and build the production app into `dist/`.   |
+| `npm run preview`     | Serve the production build locally. Keep JSON Server running. |
+| `npm run generate-db` | Replace `db.json` with the deterministic sample dataset.      |
 
 The dataset includes zones, users, meters, bills, daily readings, chart series, notifications, alerts, audit logs, and settings. Charts and reports use the historical periods in the seed data.
 
-| Collection | Used for |
-| --- | --- |
-| `zones`, `users`, `meters` | Workspace identities, zone membership, and meter ownership. |
-| `bills`, `billDays` | Billing history, print details, daily readings, and historical comparisons. |
-| `chartSeries`, `userStatusHistory` | Prepared usage series and Enterprise account-status snapshots. |
-| `notifications`, `alerts`, `auditLogs` | Customer inbox, operational alerts, and Enterprise activity records. |
-| `settings` | Profile preferences and zone and Enterprise configuration. |
+| Collection                             | Used for                                                                    |
+| -------------------------------------- | --------------------------------------------------------------------------- |
+| `zones`, `users`, `meters`             | Workspace identities, zone membership, and meter ownership.                 |
+| `bills`, `billDays`                    | Billing history, print details, daily readings, and historical comparisons. |
+| `chartSeries`, `userStatusHistory`     | Prepared usage series and Enterprise account-status snapshots.              |
+| `notifications`, `alerts`, `auditLogs` | Customer inbox, operational alerts, and Enterprise activity records.        |
+| `settings`                             | Profile preferences and zone and Enterprise configuration.                  |
 
 ## Troubleshooting
 
 - **Pages open but data fails to load.** Check that `npm run server` is running and open `http://localhost:3000/zones` to confirm the API responds. If you changed the API address, check `VITE_API_URL` and restart Vite.
 - **A chart has no readings.** Choose a date within the seeded history. Meter Data initially uses the latest reading available for the selected meter.
 - **Refreshing a nested route fails after deployment.** Configure the web host to serve `index.html` for app routes so React Router can resolve the URL.
+
+## Phase 2 Authentication
+
+The MDMS frontend communicates with the independent
+MDMS-Backend ASP.NET Core repository.
+
+Frontend:
+http://localhost:5173
+
+Backend:
+http://localhost:5000/api
+
+Configure VITE_PHASE2_API_URL in the frontend .env file.
+
+Start the backend before starting the frontend.
+
+Run npm ci followed by npm run dev.
+
+JSON Server is no longer used for runtime requests.
+
+Authentication uses JWT Bearer tokens and React Context.
+
+Remember me stores credentials in LocalStorage.
+Normal login stores credentials in SessionStorage.
+
+The session is verified through GET /api/auth/me
+when the application reloads.
+
+ProtectedRoute requires authentication.
+RoleGuard restricts role-specific routes.
+
+The backend enforces zone and customer data isolation.
+
+Logout removes the stored credentials.
+
+Password recovery, write operations and calculated
+consumption analytics are integrated in later chunks.
+
+Chunk 08: React Authentication and Backend Integration.

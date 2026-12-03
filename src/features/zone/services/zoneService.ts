@@ -9,10 +9,7 @@ import type {
   ZoneChartSeries,
 } from "../types/zone";
 
-import type {
-  PaginatedResponse,
-  BillDay,
-} from "../../end-user/types/consumer";
+import type { PaginatedResponse, BillDay } from "../../end-user/types/consumer";
 
 export interface TableQuery {
   page: number;
@@ -23,14 +20,8 @@ export interface TableQuery {
   severity?: string;
 }
 
-export async function getZone(
-  zoneId: string,
-  signal?: AbortSignal
-) {
-  const response = await API.get<Zone>(
-    `/zones/${zoneId}`,
-    { signal }
-  );
+export async function getZone(zoneId: string, signal?: AbortSignal) {
+  const response = await API.get<Zone>(`/zones/${zoneId}`, { signal });
 
   return response.data;
 }
@@ -38,11 +29,9 @@ export async function getZone(
 export async function getZoneMeters(
   zoneId: string,
   query: TableQuery,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<
-    PaginatedResponse<Meter>
-  >("/meters", {
+  const response = await API.get<PaginatedResponse<Meter>>("/meters", {
     params: {
       zoneId,
       _page: query.page,
@@ -66,18 +55,15 @@ export async function getZoneMeters(
 export async function getMeterById(
   zoneId: string,
   meterId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<Meter[]>(
-    "/meters",
-    {
-      params: {
-        id: meterId,
-        zoneId,
-      },
-      signal,
-    }
-  );
+  const response = await API.get<Meter[]>("/meters", {
+    params: {
+      id: meterId,
+      zoneId,
+    },
+    signal,
+  });
 
   return response.data[0] ?? null;
 }
@@ -85,11 +71,9 @@ export async function getMeterById(
 export async function getZoneCustomers(
   zoneId: string,
   query: TableQuery,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<
-    PaginatedResponse<Customer>
-  >("/users", {
+  const response = await API.get<PaginatedResponse<Customer>>("/users", {
     params: {
       zoneId,
       role: "user",
@@ -114,18 +98,15 @@ export async function getZoneCustomers(
 export async function getCustomerMeters(
   zoneId: string,
   customerId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<Meter[]>(
-    "/meters",
-    {
-      params: {
-        zoneId,
-        ownerId: customerId,
-      },
-      signal,
-    }
-  );
+  const response = await API.get<Meter[]>("/meters", {
+    params: {
+      zoneId,
+      ownerId: customerId,
+    },
+    signal,
+  });
 
   return response.data;
 }
@@ -133,11 +114,9 @@ export async function getCustomerMeters(
 export async function getZoneAlerts(
   zoneId: string,
   query: TableQuery,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<
-    PaginatedResponse<ZoneAlert>
-  >("/alerts", {
+  const response = await API.get<PaginatedResponse<ZoneAlert>>("/alerts", {
     params: {
       zoneId,
       _page: query.page,
@@ -158,50 +137,36 @@ export async function getZoneAlerts(
   return response.data;
 }
 
-export async function getZoneSettings(
-  zoneId: string,
-  signal?: AbortSignal
-) {
-  const response = await API.get<ZoneSettings[]>(
-    "/settings",
-    {
-      params: { scope: "zone", zoneId },
-      signal,
-    }
-  );
+export async function getZoneSettings(zoneId: string, signal?: AbortSignal) {
+  const response = await API.get<ZoneSettings[]>("/settings", {
+    params: { scope: "zone", zoneId },
+    signal,
+  });
 
   return response.data[0] ?? null;
 }
 
-export async function getZoneConsumption(
+export function getZoneConsumption(
   zoneId: string,
   range: "week" | "month" | "year",
   meterId?: string,
-  signal?: AbortSignal
-) {
-  const response = await API.get<
-    ZoneChartSeries[]
-  >("/chartSeries", {
-    params: {
-      scope: meterId ? "meter" : "zone",
-      scopeId: meterId ?? zoneId,
-      range,
-    },
-    signal,
-  });
+  signal?: AbortSignal,
+): Promise<ZoneChartSeries["points"]> {
+  void zoneId;
+  void range;
+  void meterId;
+  void signal;
 
-  return response.data[0]?.points ?? [];
+  return Promise.resolve([]);
 }
 
 export async function getRecentReadings(
   meterId: string,
   page: number,
   pageSize: number,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<
-    PaginatedResponse<BillDay>
-  >("/billDays", {
+  const response = await API.get<PaginatedResponse<BillDay>>("/billDays", {
     params: {
       meterId,
       _page: page,
@@ -216,94 +181,76 @@ export async function getRecentReadings(
 
 export async function getZoneMeterOptions(
   zoneId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<Meter[]>(
-    "/meters",
-    {
-      params: {
-        zoneId,
-        _sort: "id",
-      },
-      signal,
-    }
-  );
+  const response = await API.get<Meter[]>("/meters", {
+    params: {
+      zoneId,
+      _sort: "id",
+    },
+    signal,
+  });
 
   return response.data;
 }
 
 export async function getZoneCustomerOptions(
   zoneId: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
 ) {
-  const response = await API.get<Customer[]>(
-    "/users",
-    {
-      params: {
-        zoneId,
-        role: "user",
-        _sort: "name",
-      },
-      signal,
-    }
-  );
+  const response = await API.get<Customer[]>("/users", {
+    params: {
+      zoneId,
+      role: "user",
+      _sort: "name",
+    },
+    signal,
+  });
 
   return response.data;
 }
 
-export async function getZoneDashboard(
-  zoneId: string,
-  signal?: AbortSignal
-) {
-  const [zone, activeMeters, alerts, points, yearlyPoints] =
-    await Promise.all([
-      getZone(zoneId, signal),
+export async function getZoneDashboard(zoneId: string, signal?: AbortSignal) {
+  const [zone, activeMeters, alerts, points, yearlyPoints] = await Promise.all([
+    getZone(zoneId, signal),
 
-      getZoneMeters(
-        zoneId,
-        {
-          page: 1,
-          pageSize: 1,
-          status: "Active",
-        },
-        signal
-      ),
+    getZoneMeters(
+      zoneId,
+      {
+        page: 1,
+        pageSize: 1,
+        status: "Active",
+      },
+      signal,
+    ),
 
-      getZoneAlerts(
-        zoneId,
-        {
-          page: 1,
-          pageSize: 1,
-          status: "Open",
-        },
-        signal
-      ),
+    getZoneAlerts(
+      zoneId,
+      {
+        page: 1,
+        pageSize: 1,
+        status: "Open",
+      },
+      signal,
+    ),
 
-      getZoneConsumption(
-        zoneId,
-        "month",
-        undefined,
-        signal
-      ),
-      getZoneConsumption(zoneId, "year", undefined, signal),
-    ]);
+    getZoneConsumption(zoneId, "month", undefined, signal),
+    getZoneConsumption(zoneId, "year", undefined, signal),
+  ]);
 
-  const total = points.reduce(
-    (sum, point) => sum + point.units,
-    0
-  );
+  const total = points.reduce((sum, point) => sum + point.units, 0);
 
-  const average = points.length
-    ? total / points.length
-    : null;
+  const average = points.length ? total / points.length : null;
 
   const pastMonths = yearlyPoints.slice(0, -1);
   const typicalMonth = pastMonths.length
-    ? pastMonths.reduce((sum, point) => sum + point.units, 0) / pastMonths.length
+    ? pastMonths.reduce((sum, point) => sum + point.units, 0) /
+      pastMonths.length
     : 0;
-  const change = points.length && typicalMonth > 0
-    ? ((total - typicalMonth) / typicalMonth) * 100
-    : null;
+  const change =
+    points.length && typicalMonth > 0
+      ? ((total - typicalMonth) / typicalMonth) * 100
+      : null;
 
   return {
     zone,

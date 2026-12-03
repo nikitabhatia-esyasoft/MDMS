@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 
 import { Zap, Receipt, Wallet, CalendarDays } from "lucide-react";
 
@@ -9,7 +9,7 @@ import {
   Button,
 } from "../../../shared/components";
 
-import { useDemoIdentity } from "../../auth/context/useDemoIdentity";
+import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -35,7 +35,7 @@ import QuickActions from "../components/QuickActions";
 import "../consumer.css";
 
 export default function Dashboard() {
-  const { userId } = useDemoIdentity("user");
+  const { userId } = useIdentity("user");
 
   const [meterId, setMeterId] = useState("");
 
@@ -120,7 +120,7 @@ export default function Dashboard() {
       <div className="stats-grid">
         <StatCard
           label="Monthly consumption"
-          value={latestBill ? formatUnits(latestBill.consumption) : "—"}
+          value={latestBill ? formatUnits(latestBill.consumption) : "â€”"}
           hint="Latest available billing month"
           icon={<Zap size={22} />}
           linkTo="/user/meter-data"
@@ -128,7 +128,7 @@ export default function Dashboard() {
 
         <StatCard
           label="Latest monthly bill"
-          value={latestBill ? formatCurrency(latestBill.amount) : "—"}
+          value={latestBill ? formatCurrency(latestBill.amount) : "â€”"}
           hint={
             latestBill
               ? `Due ${formatDate(latestBill.dueDate)}`
@@ -171,3 +171,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
