@@ -33,13 +33,16 @@ export type NotificationType =
 export interface Zone {
   id: string;
   name: string;
-  adminId: string;
+  adminId: string | null;
   adminName: string;
   location: string;
   pincode: string;
   description: string;
   status: EntityStatus;
   totalMeters: number;
+  activeMeters: number;
+  latitude: number;
+  longitude: number;
 }
 
 export interface User {

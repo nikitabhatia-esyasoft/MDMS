@@ -7,7 +7,9 @@ interface MessageResponse {
 }
 
 const recoveryHttp = axios.create({
-  baseURL: import.meta.env.VITE_PHASE2_API_URL,
+  baseURL:
+  import.meta.env.VITE_PHASE2_API_URL ??
+  "http://localhost:5000/api",
   timeout: 15000,
   allowAbsoluteUrls: false,
   headers: {
