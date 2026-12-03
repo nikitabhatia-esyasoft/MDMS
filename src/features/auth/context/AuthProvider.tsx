@@ -177,6 +177,18 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     return newSession;
   }
 
+  async function refreshSession() {
+    const credential = getCredential();
+
+    if (!credential) return;
+
+    const user = await getCurrentUser();
+
+    if (getCredential() === credential) {
+      setSession(mapSession(user));
+    }
+  }
+
   return (
     <AuthContext.Provider
       value={{
@@ -186,6 +198,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         sessionError,
         login,
         logout,
+        refreshSession,
       }}
     >
       {children}

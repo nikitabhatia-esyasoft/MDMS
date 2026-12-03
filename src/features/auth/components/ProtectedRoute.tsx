@@ -11,7 +11,7 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { isLoggedIn, isLoading } = useAuth();
+  const { session, isLoggedIn, isLoading } = useAuth();
 
   const location = useLocation();
 
@@ -29,6 +29,10 @@ export default function ProtectedRoute({ children }: ProtectedRouteProps) {
         }}
       />
     );
+  }
+
+  if (session?.mustChangePassword && location.pathname !== "/change-password") {
+    return <Navigate to="/change-password" replace />;
   }
 
   return <>{children}</>;

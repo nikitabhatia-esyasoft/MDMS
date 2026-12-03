@@ -147,6 +147,7 @@ export interface EnterpriseSettings {
   dataRetentionMonths: number;
   auditRetentionMonths: number;
   autoLogoutMinutes: number;
+  passwordResetExpiryMinutes: number;
   timezone: string;
   language: string;
   currency: string;

@@ -11,6 +11,8 @@ export interface AuthContextType {
 
   sessionError: string;
 
+  refreshSession: () => Promise<void>;
+
   login: (
     email: string,
     password: string,

@@ -1,171 +1,142 @@
-import {
-  useEffect,
-  useState,
-} from "react";
+import { useState } from "react";
 
-import {
-  Mail,
-  Smartphone,
-  Save,
-} from "lucide-react";
+import { Mail, Smartphone, Save } from "lucide-react";
 
-import {
-  Toggle,
-  Button,
-} from "../../components";
+import { Toggle, Button } from "../../components";
 
-import type {
-  NotificationPreferences,
-} from "../types/profile";
+import type { NotificationPreferences } from "../types/profile";
+
 import { useToast } from "../../toast/useToast";
+import { getApiError } from "../../../services/apiError";
 
-interface ProfileNotificationsProps {
+import { updateNotificationPreferences } from "../../services/settingsService";
+
+interface Props {
   preferences?: NotificationPreferences;
+  onSaved: () => void;
 }
 
-const defaultPreferences:
-  NotificationPreferences = {
+export default function ProfileNotifications({ preferences, onSaved }: Props) {
+  const { showToast } = useToast();
+
+  const initial = preferences ?? {
     email: true,
     sms: false,
   };
 
-export default function ProfileNotifications({
-  preferences,
-}: ProfileNotificationsProps) {
-  const { showToast } = useToast();
+  const [settings, setSettings] = useState<NotificationPreferences>(initial);
 
-  const initialPreferences =
-    preferences ?? defaultPreferences;
+  const [saving, setSaving] = useState(false);
 
-  const [settings, setSettings] =
-    useState<NotificationPreferences>(
-      initialPreferences
-    );
-
-  useEffect(() => {
-
-    async function helper(){
-        await setSettings(
-      preferences ?? defaultPreferences
-    );
-    }
-    helper();
-    
-  }, [preferences]);
+  const [error, setError] = useState("");
 
   const isDirty =
-    settings.email !==
-      initialPreferences.email ||
-    settings.sms !==
-      initialPreferences.sms;
+    settings.email !== initial.email || settings.sms !== initial.sms;
 
-  function updatePreference(
-    key: keyof NotificationPreferences,
-    value: boolean
-  ) {
-    setSettings((previous) => ({
-      ...previous,
-      [key]: value,
-    }));
-  }
+  async function handleSave() {
+    if (saving) return;
 
-  function handleSave() {
-    showToast(
-      "Notification preferences previewed. Changes are not saved in Phase 1.",
-      "success"
-    );
-  }
+    setSaving(true);
+    setError("");
 
-  function handleReset() {
-    setSettings({
-      ...initialPreferences,
-    });
+    try {
+      const result = await updateNotificationPreferences(settings);
+
+      showToast(result.message, "success");
+
+      onSaved();
+    } catch (error) {
+      const message = getApiError(error, "Unable to save preferences.");
+
+      setError(message);
+
+      showToast(message, "error");
+    } finally {
+      setSaving(false);
+    }
   }
 
   return (
     <div className="profile-section">
-
       <div className="profile-section-heading">
         <h2>Notification preferences</h2>
 
-        <p>
-          Choose how you would like to
-          receive account updates.
-        </p>
+        <p>Choose how to receive account updates.</p>
       </div>
 
       <div className="notification-settings">
-
         <div className="notification-setting">
-
           <div className="notification-setting-icon">
             <Mail size={22} />
           </div>
 
           <div className="notification-setting-content">
-
             <Toggle
               label="Email notifications"
-              description="Receive billing updates, account information and important alerts by email."
+              description="Receive billing and account updates by email."
               checked={settings.email}
-              onChange={(value) =>
-                updatePreference("email", value)
+              disabled={saving}
+              onChange={(email) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  email,
+                }))
               }
             />
-
           </div>
-
         </div>
 
         <div className="notification-setting">
-
           <div className="notification-setting-icon">
             <Smartphone size={22} />
           </div>
 
           <div className="notification-setting-content">
-
             <Toggle
               label="SMS notifications"
-              description="Receive payment reminders and important service updates by SMS."
+              description="Receive important service updates by SMS."
               checked={settings.sms}
-              onChange={(value) =>
-                updatePreference("sms", value)
+              disabled={saving}
+              onChange={(sms) =>
+                setSettings((previous) => ({
+                  ...previous,
+                  sms,
+                }))
               }
             />
-
           </div>
-
         </div>
-
       </div>
 
       <div className="profile-note">
-        These preferences are for demonstration
-        only. No emails or SMS messages will
-        be sent.
+        Preferences are saved to your account. SMS delivery requires gateway
+        configuration.
       </div>
 
-      <div className="profile-form-actions">
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
+      <div className="profile-form-actions">
         <Button
           variant="secondary"
-          disabled={!isDirty}
-          onClick={handleReset}
+          disabled={!isDirty || saving}
+          onClick={() => setSettings(initial)}
         >
           Reset
         </Button>
 
         <Button
           disabled={!isDirty}
+          loading={saving}
           icon={<Save size={16} />}
-          onClick={handleSave}
+          onClick={() => void handleSave()}
         >
           Save preferences
         </Button>
-
       </div>
-
     </div>
   );
 }

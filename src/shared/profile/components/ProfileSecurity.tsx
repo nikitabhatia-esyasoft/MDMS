@@ -1,34 +1,29 @@
-import {
-  useForm,
-  useWatch,
-} from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 
-import type {
-  SubmitHandler,
-} from "react-hook-form";
+import { useNavigate } from "react-router-dom";
 
-import {
-  ShieldCheck,
-  CheckCircle2,
-  Circle,
-} from "lucide-react";
+import { useAuth } from "../../../features/auth/context/useAuth";
 
-import {
-  PasswordInput,
-  Button,
-} from "../../components";
+import { changePassword } from "../../services/settingsService";
 
-import type {
-  SecurityFormData,
-} from "../types/profile";
+import { getApiError } from "../../../services/apiError";
 
-import {
-  resetPasswordRules,
-} from "../../../features/auth/utils/validation";
+import type { SubmitHandler } from "react-hook-form";
+
+import { ShieldCheck, CheckCircle2, Circle } from "lucide-react";
+
+import { PasswordInput, Button } from "../../components";
+
+import type { SecurityFormData } from "../types/profile";
+
+import { resetPasswordRules } from "../../../features/auth/utils/validation";
 import { useToast } from "../../toast/useToast";
 
 export default function ProfileSecurity() {
   const { showToast } = useToast();
+  const { logout } = useAuth();
+
+  const navigate = useNavigate();
 
   const {
     register,
@@ -36,16 +31,14 @@ export default function ProfileSecurity() {
     handleSubmit,
     getValues,
     reset,
-    formState: {
-      errors,
-    },
+    setError,
+    formState: { errors, isSubmitting },
   } = useForm<SecurityFormData>({
     defaultValues: {
       currentPassword: "",
       newPassword: "",
       confirmPassword: "",
     },
-
     mode: "onChange",
   });
 
@@ -73,31 +66,39 @@ export default function ProfileSecurity() {
     },
     {
       label: "One special character",
-      valid:
-        /[^A-Za-z0-9\s]/.test(newPassword),
+      valid: /[^A-Za-z0-9\s]/.test(newPassword),
     },
   ];
 
-  const onSubmit: SubmitHandler<
-    SecurityFormData
-  > = () => {
-    reset();
+  const onSubmit: SubmitHandler<SecurityFormData> = async (data) => {
+    try {
+      const result = await changePassword(data);
 
-    showToast(
-      "Password validation successful. No password was changed.",
-      "success"
-    );
+      reset();
+
+      showToast(result.message, "success");
+
+      logout();
+
+      navigate("/login", {
+        replace: true,
+        state: null,
+      });
+    } catch (error) {
+      const message = getApiError(error, "Unable to change password.");
+
+      setError("root", { message });
+
+      showToast(message, "error");
+    }
   };
 
   return (
     <div className="profile-section">
-
       <div className="profile-section-heading">
         <h2>Change password</h2>
 
-        <p>
-          Choose a strong password for your account.
-        </p>
+        <p>Choose a strong password for your account.</p>
       </div>
 
       <form
@@ -105,18 +106,15 @@ export default function ProfileSecurity() {
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
-
         <PasswordInput
           label="Current password"
+          disabled={isSubmitting}
           placeholder="Enter current password"
           autoComplete="current-password"
           required
-          error={
-            errors.currentPassword?.message
-          }
+          error={errors.currentPassword?.message}
           {...register("currentPassword", {
-            required:
-              "Current password is required",
+            required: "Current password is required",
 
             deps: ["newPassword"],
           })}
@@ -124,6 +122,7 @@ export default function ProfileSecurity() {
 
         <PasswordInput
           label="New password"
+          disabled={isSubmitting}
           placeholder="Enter new password"
           autoComplete="new-password"
           required
@@ -135,8 +134,7 @@ export default function ProfileSecurity() {
               ...resetPasswordRules.validate,
 
               different: (value) =>
-                value !==
-                  getValues("currentPassword") ||
+                value !== getValues("currentPassword") ||
                 "New password must be different",
             },
 
@@ -145,71 +143,59 @@ export default function ProfileSecurity() {
         />
 
         <div className="profile-password-rules">
-
           {rules.map((rule) => (
             <div
               key={rule.label}
-              className={
-                `profile-password-rule ${
-                  rule.valid
-                    ? "profile-rule-valid"
-                    : ""
-                }`
-              }
+              className={`profile-password-rule ${
+                rule.valid ? "profile-rule-valid" : ""
+              }`}
             >
-              {rule.valid
-                ? <CheckCircle2 size={16} />
-                : <Circle size={16} />}
+              {rule.valid ? <CheckCircle2 size={16} /> : <Circle size={16} />}
 
               {rule.label}
             </div>
           ))}
-
         </div>
 
         <PasswordInput
           label="Confirm new password"
           placeholder="Confirm new password"
+          disabled={isSubmitting}
           autoComplete="new-password"
           required
-          error={
-            errors.confirmPassword?.message
-          }
+          error={errors.confirmPassword?.message}
           {...register("confirmPassword", {
-            required:
-              "Confirm your new password",
+            required: "Confirm your new password",
 
             validate: (value) =>
-              value ===
-                getValues("newPassword") ||
-              "Passwords do not match",
+              value === getValues("newPassword") || "Passwords do not match",
           })}
         />
 
         <div className="profile-note">
-          Password changes are simulated in
-          Phase 1. Current credentials are not
-          verified.
+          Changing your password invalidates existing sessions. You will need to
+          sign in again.
         </div>
 
-        <div className="profile-form-actions">
+        {errors.root?.message && (
+          <p className="form-error" role="alert">
+            {errors.root.message}
+          </p>
+        )}
 
-          <Button
-            variant="secondary"
-            onClick={() => reset()}
-          >
+        <div className="profile-form-actions">
+          <Button variant="secondary" onClick={() => reset()}>
             Reset
           </Button>
 
           <Button
             type="submit"
+            loading={isSubmitting}
             icon={<ShieldCheck size={18} />}
           >
             Change password
           </Button>
-
         </div>
-
       </form>
     </div>
   );
