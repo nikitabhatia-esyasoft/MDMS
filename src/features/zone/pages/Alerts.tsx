@@ -20,6 +20,7 @@ import { useZoneId } from "../hooks/useZoneId";
 import { getZoneAlerts } from "../services/zoneService";
 
 import type { ZoneAlert } from "../types/zone";
+import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 import "../zone.css";
 
@@ -28,17 +29,45 @@ export default function Alerts() {
 
   const zoneId = zone.zoneId;
 
-  const [severity, setSeverity] = useState("");
+  //const [severity, setSeverity] = useState("");
 
-  const [status, setStatus] = useState("");
+  // const [status, setStatus] = useState("");
 
-  const [page, setPage] = useState(1);
+  // const [page, setPage] = useState(1);
 
-  const [pageSize, setPageSize] = useState(10);
+  // const [pageSize, setPageSize] = useState(10);
 
   const [selected, setSelected] = useState<ZoneAlert | null>(null);
 
   const [resolving, setResolving] = useState<ZoneAlert | null>(null);
+
+  const table = useTableQuery("-createdAt", [
+    "id",
+    "title",
+    "meterId",
+    "severity",
+    "status",
+    "createdAt",
+  ]);
+
+  const {
+    page,
+    pageSize,
+    search,
+    debouncedSearch,
+    sort,
+    setPage,
+    setPageSize,
+    setSearch,
+  } = table;
+
+  const severity = table.getFilter("severity");
+
+  const status = table.getFilter("status");
+
+  const setSeverity = (value: string) => table.setFilter("severity", value);
+
+  const setStatus = (value: string) => table.setFilter("status", value);
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
@@ -49,10 +78,12 @@ export default function Alerts() {
           pageSize,
           severity,
           status,
+          search: debouncedSearch,
+          sort,
         },
         signal,
       ),
-    [zoneId, page, pageSize, severity, status],
+    [zoneId, page, pageSize, severity, status, debouncedSearch, sort],
   );
 
   const query = useFetch(fetcher, Boolean(zoneId));
@@ -62,29 +93,34 @@ export default function Alerts() {
       id: "title",
       accessor: "title" as const,
       header: "Alert",
+      sortable: true,
     },
     {
       id: "meterId",
       accessor: "meterId" as const,
       header: "Meter",
+      sortable: true,
     },
     {
       id: "severity",
       accessor: "severity" as const,
       header: "Severity",
       render: (alert: ZoneAlert) => <StatusBadge status={alert.severity} />,
+      sortable: true,
     },
     {
       id: "status",
       accessor: "status" as const,
       header: "Status",
       render: (alert: ZoneAlert) => <StatusBadge status={alert.status} />,
+      sortable: true,
     },
     {
       id: "createdAt",
       accessor: "createdAt" as const,
       header: "Date",
       render: (alert: ZoneAlert) => formatDate(alert.createdAt),
+      sortable: true,
     },
     {
       id: "actions",
@@ -137,10 +173,7 @@ export default function Alerts() {
               { label: "Medium", value: "Medium" },
               { label: "Low", value: "Low" },
             ]}
-            onChange={(event) => {
-              setSeverity(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setSeverity(event.target.value)}
           />
 
           <Select
@@ -151,10 +184,7 @@ export default function Alerts() {
               { label: "Open", value: "Open" },
               { label: "Resolved", value: "Resolved" },
             ]}
-            onChange={(event) => {
-              setStatus(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => setStatus(event.target.value)}
           />
         </div>
 
@@ -167,11 +197,13 @@ export default function Alerts() {
           page={page}
           pageSize={pageSize}
           totalItems={query.data?.items ?? 0}
+          search={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Search alert title..."
+          sort={table.sortState}
+          onSortChange={table.setSortState}
           onPageChange={setPage}
-          onPageSizeChange={(size) => {
-            setPageSize(size);
-            setPage(1);
-          }}
+          onPageSizeChange={setPageSize}
         />
       </section>
 
