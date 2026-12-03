@@ -11,7 +11,7 @@ export interface ConsumerMeter {
   ownerId: string;
   zoneId: string;
   status: "Active" | "Deactivated";
-  lastSynced: string;
+  lastSynced: string | null;
   lastReading: number;
 }
 

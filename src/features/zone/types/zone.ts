@@ -1,4 +1,11 @@
-import type { Alert, ChartSeries, Meter, User, Zone, ZoneSettings } from "../../../shared/types/models";
+import type {
+  Alert,
+  ChartSeries,
+  Meter,
+  User,
+  Zone,
+  ZoneSettings,
+} from "../../../shared/types/models";
 
 export type { Meter, Zone, ZoneSettings };
 export type Customer = User;
@@ -10,5 +17,6 @@ export interface MeterFormData {
   ownerId: string;
   address: string;
   tariffCategory: string;
+  tariffRate: string;
   installedDate: string;
 }
