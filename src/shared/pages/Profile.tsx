@@ -190,7 +190,11 @@ export default function Profile() {
               aria-labelledby={`profile-tabs-tab-${activeTab}`}
             >
               {activeTab === "profile" && (
-                <ProfileInformation key={profile.id} profile={profile} />
+                <ProfileInformation
+                  key={profile.id}
+                  profile={profile}
+                  onSaved={() => setRefreshKey((previous) => previous + 1)}
+                />
               )}
 
               {activeTab === "security" && <ProfileSecurity />}
@@ -199,6 +203,7 @@ export default function Profile() {
                 <ProfileNotifications
                   key={profile.id}
                   preferences={profile.notificationPreferences}
+                  onSaved={() => setRefreshKey((previous) => previous + 1)}
                 />
               )}
             </div>

@@ -1,7 +1,6 @@
-import {
-  useCallback,
-  useState,
-} from "react";
+import { useCallback, useState } from "react";
+
+import type { FormEvent } from "react";
 
 import {
   PageHeader,
@@ -12,164 +11,185 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
-import { useFetch } from
-  "../../../shared/hooks/useFetch";
+import { useFetch } from "../../../shared/hooks/useFetch";
+import { useToast } from "../../../shared/toast/useToast";
 
-import { useZoneId } from
-  "../hooks/useZoneId";
+import { getApiError } from "../../../services/apiError";
 
-import { getZoneSettings } from
-  "../services/zoneService";
+import { updateZoneSettings } from "../../../shared/services/settingsService";
 
-import type {
-  ZoneSettings,
-} from "../types/zone";
+import { useZoneId } from "../hooks/useZoneId";
+
+import { getZoneSettings } from "../services/zoneService";
+
+import type { ZoneSettings } from "../types/zone";
 
 import "../zone.css";
 
 function SettingsForm({
   initial,
+  onSaved,
 }: {
   initial: ZoneSettings;
+  onSaved: () => void;
 }) {
-  const [settings, setSettings] =
-    useState<ZoneSettings>(initial);
-  const [validated, setValidated] = useState(false);
+  const { showToast } = useToast();
 
-  function update<K extends keyof ZoneSettings>(
-    key: K,
-    value: ZoneSettings[K]
-  ) {
-    setValidated(false);
-    setSettings(previous => ({
-      ...previous,
-      [key]: value,
-    }));
+  const [email, setEmail] = useState(initial.emailNotifications);
+
+  const [sms, setSms] = useState(initial.smsNotifications);
+
+  const [saving, setSaving] = useState(false);
+
+  const [error, setError] = useState("");
+
+  async function save(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (saving) return;
+
+    const form = new FormData(event.currentTarget);
+
+    const payload = {
+      highConsumptionThreshold: Number(form.get("highConsumptionThreshold")),
+      lowConsumptionThreshold: Number(form.get("lowConsumptionThreshold")),
+      abnormalReadingFrequency: Number(form.get("abnormalReadingFrequency")),
+      inactiveMeterDays: Number(form.get("inactiveMeterDays")),
+      emailNotifications: email,
+      smsNotifications: sms,
+    };
+
+    setError("");
+
+    if (payload.highConsumptionThreshold <= payload.lowConsumptionThreshold) {
+      setError("High threshold must exceed low threshold.");
+
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result = await updateZoneSettings(payload);
+
+      showToast(result.message, "success");
+
+      onSaved();
+    } catch (error) {
+      const message = getApiError(error, "Unable to save zone settings.");
+
+      setError(message);
+
+      showToast(message, "error");
+    } finally {
+      setSaving(false);
+    }
   }
 
-  const invalidThreshold =
-    settings.lowConsumptionThreshold < 0 ||
-    settings.highConsumptionThreshold <=
-      settings.lowConsumptionThreshold;
-
   return (
-    <form className="zone-page" onSubmit={event => {
-      event.preventDefault();
-      if (!invalidThreshold) setValidated(true);
-    }}>
+    <form
+      className="zone-page"
+      onSubmit={save}
+      onReset={() => {
+        setEmail(initial.emailNotifications);
+        setSms(initial.smsNotifications);
+        setError("");
+      }}
+    >
+      <fieldset
+        disabled={saving}
+        className="zone-page"
+        style={{
+          border: 0,
+          padding: 0,
+          margin: 0,
+          minWidth: 0,
+        }}
+      >
+        <section className="zone-panel">
+          <h2>Consumption thresholds</h2>
 
-      <section className="zone-panel">
+          <div className="zone-filters">
+            <Input
+              label="High consumption threshold (kWh)"
+              name="highConsumptionThreshold"
+              type="number"
+              required
+              min={0}
+              max={1000000000}
+              step="0.0001"
+              defaultValue={initial.highConsumptionThreshold}
+            />
 
-        <h2>Consumption thresholds</h2>
+            <Input
+              label="Low consumption threshold (kWh)"
+              name="lowConsumptionThreshold"
+              type="number"
+              required
+              min={0}
+              max={1000000000}
+              step="0.0001"
+              defaultValue={initial.lowConsumptionThreshold}
+            />
 
-        <div className="zone-filters">
+            <Input
+              label="Abnormal reading frequency"
+              name="abnormalReadingFrequency"
+              type="number"
+              required
+              min={1}
+              max={100000}
+              step={1}
+              defaultValue={initial.abnormalReadingFrequency}
+            />
 
-          <Input
-            label="High consumption threshold (kWh)"
-            type="number"
-            required
-            min={0}
-            value={settings.highConsumptionThreshold}
-            onChange={event =>
-              update(
-                "highConsumptionThreshold",
-                Number(event.target.value)
-              )
-            }
-            error={
-              invalidThreshold
-                ? "High threshold must exceed low threshold"
-                : undefined
-            }
+            <Input
+              label="Inactive meter duration (days)"
+              name="inactiveMeterDays"
+              type="number"
+              required
+              min={1}
+              max={3650}
+              step={1}
+              defaultValue={initial.inactiveMeterDays}
+            />
+          </div>
+        </section>
+
+        <section className="zone-panel">
+          <h2>Notification preferences</h2>
+
+          <Toggle
+            label="Email notifications"
+            checked={email}
+            onChange={setEmail}
+            disabled={saving}
           />
 
-          <Input
-            label="Low consumption threshold (kWh)"
-            type="number"
-            required
-            min={0}
-            value={settings.lowConsumptionThreshold}
-            onChange={event =>
-              update(
-                "lowConsumptionThreshold",
-                Number(event.target.value)
-              )
-            }
+          <Toggle
+            label="SMS notifications"
+            checked={sms}
+            onChange={setSms}
+            disabled={saving}
           />
+        </section>
+      </fieldset>
 
-          <Input
-            label="Abnormal reading frequency"
-            type="number"
-            required
-            min={1}
-            value={settings.abnormalReadingFrequency}
-            onChange={event =>
-              update(
-                "abnormalReadingFrequency",
-                Number(event.target.value)
-              )
-            }
-          />
-
-          <Input
-            label="Inactive meter duration (days)"
-            type="number"
-            required
-            min={1}
-            value={settings.inactiveMeterDays}
-            onChange={event =>
-              update(
-                "inactiveMeterDays",
-                Number(event.target.value)
-              )
-            }
-          />
-
-        </div>
-
-      </section>
-
-      <section className="zone-panel">
-
-        <h2>Notification preferences</h2>
-
-        <Toggle
-          label="Email notifications"
-          description="Receive operational alerts by email"
-          checked={settings.emailNotifications}
-          onChange={checked =>
-            update("emailNotifications", checked)
-          }
-        />
-
-        <Toggle
-          label="SMS notifications"
-          description="Receive operational alerts by SMS"
-          checked={settings.smsNotifications}
-          onChange={checked =>
-            update("smsNotifications", checked)
-          }
-        />
-
-      </section>
+      {error && (
+        <p className="form-error" role="alert">
+          {error}
+        </p>
+      )}
 
       <div className="zone-actions">
-
-        <Button
-          variant="secondary"
-          onClick={() => { setSettings(initial); setValidated(false); }}
-        >
+        <Button type="reset" variant="secondary" disabled={saving}>
           Reset
         </Button>
 
-        <Button type="submit" disabled={invalidThreshold}>
-          Validate settings
+        <Button type="submit" loading={saving}>
+          Save settings
         </Button>
-
       </div>
-
-      {validated && <div className="zone-note" role="status">Thresholds and notification preferences validated for this demo.</div>}
-
     </form>
   );
 }
@@ -178,15 +198,11 @@ export default function Settings() {
   const zone = useZoneId();
 
   const fetcher = useCallback(
-    (signal: AbortSignal) =>
-      getZoneSettings(zone.zoneId, signal),
-    [zone.zoneId]
+    (signal: AbortSignal) => getZoneSettings(zone.zoneId, signal),
+    [zone.zoneId],
   );
 
-  const query = useFetch(
-    fetcher,
-    Boolean(zone.zoneId)
-  );
+  const query = useFetch(fetcher, Boolean(zone.zoneId));
 
   if (zone.loading || query.loading) {
     return <Skeleton count={4} height={90} />;
@@ -197,13 +213,13 @@ export default function Settings() {
       <EmptyState
         title="Settings unavailable"
         description={zone.error || query.error}
+        action={<Button onClick={query.refresh}>Retry</Button>}
       />
     );
   }
 
   return (
     <div className="zone-page">
-
       <PageHeader
         title="Zone Settings"
         subtitle="Configure operational thresholds and notification preferences."
@@ -212,8 +228,8 @@ export default function Settings() {
       <SettingsForm
         key={query.data.id}
         initial={query.data}
+        onSaved={query.refresh}
       />
-
     </div>
   );
 }

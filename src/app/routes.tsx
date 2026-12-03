@@ -7,6 +7,10 @@ import ProtectedRoute from "../features/auth/components/ProtectedRoute";
 
 import RoleGuard from "../features/auth/components/RoleGuard";
 
+const ChangeTemporaryPassword = lazy(
+  () => import("../features/auth/pages/ChangeTemporaryPassword"),
+);
+
 const ForgotPassword = lazy(
   () => import("../features/auth/pages/ForgotPassword"),
 );
@@ -104,6 +108,14 @@ const router = createBrowserRouter([
       {
         path: "/reset-password/:token",
         element: <ResetPassword />,
+      },
+      {
+        path: "/change-password",
+        element: (
+          <ProtectedRoute>
+            <ChangeTemporaryPassword />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "/maintenance",

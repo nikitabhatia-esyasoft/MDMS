@@ -1,87 +1,110 @@
-import { useEffect } from "react";
+import { useForm, useWatch } from "react-hook-form";
+import { Save, RotateCcw } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-import { useForm } from "react-hook-form";
+import { Input, Button, PasswordInput } from "../../components";
 
-import type {
-  SubmitHandler,
-} from "react-hook-form";
+import type { ProfileData, ProfileFormData } from "../types/profile";
 
-import {
-  Save,
-  RotateCcw,
-} from "lucide-react";
-
-import {
-  Input,
-  Button,
-} from "../../components";
-
-import type {
-  ProfileData,
-  ProfileFormData,
-} from "../types/profile";
-
-import {
-  emailRules,
-} from "../../../features/auth/utils/validation";
+import { emailRules } from "../../../features/auth/utils/validation";
+import { useAuth } from "../../../features/auth/context/useAuth";
 import { useToast } from "../../toast/useToast";
+import { getApiError } from "../../../services/apiError";
+import { updateProfile } from "../../services/settingsService";
 
-interface ProfileInformationProps {
+interface Props {
   profile: ProfileData;
+  onSaved: () => void;
 }
 
-function getFormValues(
-  profile: ProfileData
-): ProfileFormData {
-  return {
+type FormData = ProfileFormData & {
+  currentPassword: string;
+};
+
+export default function ProfileInformation({ profile, onSaved }: Props) {
+  const { showToast } = useToast();
+
+  const { logout, refreshSession } = useAuth();
+
+  const navigate = useNavigate();
+
+  const initial: FormData = {
     name: profile.name,
     email: profile.email,
     phone: profile.phone ?? "",
+    currentPassword: "",
   };
-}
-
-export default function ProfileInformation({
-  profile,
-}: ProfileInformationProps) {
-  const { showToast } = useToast();
 
   const {
     register,
+    control,
     handleSubmit,
     reset,
-    formState: {
-      errors,
-      isDirty,
-    },
-  } = useForm<ProfileFormData>({
-    defaultValues: getFormValues(profile),
+    setError,
+    formState: { errors, isDirty, isSubmitting },
+  } = useForm<FormData>({
+    defaultValues: initial,
     mode: "onBlur",
   });
 
-  useEffect(() => {
-    reset(getFormValues(profile));
-  }, [profile, reset]);
+  const email = useWatch({
+    control,
+    name: "email",
+  });
 
-  const onSubmit: SubmitHandler<
-    ProfileFormData
-  > = (data) => {
-    reset(data);
+  const emailChanged =
+    email.trim().toLowerCase() !== profile.email.trim().toLowerCase();
 
-    showToast(
-      "Profile information validated.",
-      "success"
-    );
-  };
+  async function onSubmit(data: FormData) {
+    let result;
+
+    try {
+      result = await updateProfile({
+        name: data.name.trim(),
+        email: data.email.trim().toLowerCase(),
+        phone: data.phone.replace(/[\s-]/g, ""),
+        currentPassword: emailChanged ? data.currentPassword : undefined,
+      });
+    } catch (error) {
+      const message = getApiError(error, "Unable to update profile.");
+
+      setError("root", { message });
+
+      showToast(message, "error");
+
+      return;
+    }
+
+    showToast(result.message, "success");
+
+    if (result.requiresLogin) {
+      logout();
+
+      navigate("/login", {
+        replace: true,
+        state: null,
+      });
+
+      return;
+    }
+
+    try {
+      await refreshSession();
+    } catch {
+      showToast(
+        "Profile saved, but session details could not be refreshed.",
+        "warning",
+      );
+    }
+
+    onSaved();
+  }
 
   return (
     <div className="profile-section">
-
       <div className="profile-section-heading">
         <h2>Personal information</h2>
-
-        <p>
-          Manage your name and contact details.
-        </p>
+        <p>Manage your name and contact details.</p>
       </div>
 
       <form
@@ -89,25 +112,26 @@ export default function ProfileInformation({
         onSubmit={handleSubmit(onSubmit)}
         noValidate
       >
-        <div className="profile-form-grid">
-
+        <fieldset
+          disabled={isSubmitting}
+          className="profile-form-grid"
+          style={{
+            border: 0,
+            padding: 0,
+            margin: 0,
+            minWidth: 0,
+          }}
+        >
           <Input
             label="Full name"
             required
             autoComplete="name"
             error={errors.name?.message}
             {...register("name", {
-              required: "Full name is required",
-
+              required: "Name is required",
+              maxLength: 150,
               validate: (value) =>
-                value.trim().length >= 2 ||
-                "Enter at least 2 characters",
-
-              maxLength: {
-                value: 80,
-                message:
-                  "Name cannot exceed 80 characters",
-              },
+                value.trim().length >= 2 || "Enter at least two characters",
             })}
           />
 
@@ -117,7 +141,10 @@ export default function ProfileInformation({
             required
             autoComplete="email"
             error={errors.email?.message}
-            {...register("email", emailRules)}
+            {...register("email", {
+              ...emailRules,
+              maxLength: 254,
+            })}
           />
 
           <Input
@@ -127,28 +154,16 @@ export default function ProfileInformation({
             autoComplete="tel"
             error={errors.phone?.message}
             {...register("phone", {
-              required:
-                "Phone number is required",
-
+              required: "Phone number is required",
               validate: (value) =>
-                /^\+?[0-9]{10,15}$/.test(
-                  value.replace(/[\s-]/g, "")
-                ) ||
+                /^\+?[0-9]{7,15}$/.test(value.replace(/[\s-]/g, "")) ||
                 "Enter a valid phone number",
             })}
           />
 
-          <Input
-            label="User ID"
-            value={profile.id}
-            readOnly
-          />
+          <Input label="User ID" value={profile.id} readOnly />
 
-          <Input
-            label="Account role"
-            value={profile.role}
-            readOnly
-          />
+          <Input label="Account role" value={profile.role} readOnly />
 
           <Input
             label="Zone ID"
@@ -156,21 +171,41 @@ export default function ProfileInformation({
             readOnly
           />
 
-        </div>
+          {emailChanged && (
+            <PasswordInput
+              label="Confirm current password"
+              autoComplete="current-password"
+              required
+              error={errors.currentPassword?.message}
+              {...register("currentPassword", {
+                validate: (value) =>
+                  !emailChanged ||
+                  Boolean(value) ||
+                  "Confirm your current password",
+              })}
+            />
+          )}
+        </fieldset>
 
-        <div className="profile-note">
-          Changes are for demonstration only.
-          No database records will be modified.
-        </div>
+        {emailChanged && (
+          <div className="profile-note">
+            Changing your email requires signing in again using the new email
+            address.
+          </div>
+        )}
+
+        {errors.root?.message && (
+          <p className="form-error" role="alert">
+            {errors.root.message}
+          </p>
+        )}
 
         <div className="profile-form-actions">
-
           <Button
             variant="secondary"
+            disabled={isSubmitting}
             icon={<RotateCcw size={16} />}
-            onClick={() =>
-              reset(getFormValues(profile))
-            }
+            onClick={() => reset(initial)}
           >
             Reset
           </Button>
@@ -178,14 +213,13 @@ export default function ProfileInformation({
           <Button
             type="submit"
             disabled={!isDirty}
+            loading={isSubmitting}
             icon={<Save size={16} />}
           >
             Save changes
           </Button>
-
         </div>
       </form>
-
     </div>
   );
 }
