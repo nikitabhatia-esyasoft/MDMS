@@ -1,27 +1,14 @@
 import type { Role } from "./role";
 
-export type EntityStatus =
-  | "Active"
-  | "Deactivated";
+export type EntityStatus = "Active" | "Deactivated";
 
-export type BillStatus =
-  | "Paid"
-  | "Pending"
-  | "Overdue";
+export type BillStatus = "Paid" | "Pending" | "Overdue";
 
-export type AlertSeverity =
-  | "Low"
-  | "Medium"
-  | "High"
-  | "Critical";
+export type AlertSeverity = "Low" | "Medium" | "High" | "Critical";
 
-export type AlertStatus =
-  | "Open"
-  | "Resolved";
+export type AlertStatus = "Open" | "Resolved";
 
-export type TariffCategory =
-  | "Residential"
-  | "Commercial";
+export type TariffCategory = "Residential" | "Commercial";
 
 export type NotificationType =
   | "bill_generated"
@@ -68,7 +55,7 @@ export interface Meter {
   tariffCategory: TariffCategory;
   tariffRate: number;
   lastReading: number;
-  lastSynced: string;
+  lastSynced: string | null;
 }
 
 export interface Bill {
@@ -175,7 +162,4 @@ export interface UserSettings {
   smsNotifications: boolean;
 }
 
-export type Settings =
-  | ZoneSettings
-  | EnterpriseSettings
-  | UserSettings;
+export type Settings = ZoneSettings | EnterpriseSettings | UserSettings;

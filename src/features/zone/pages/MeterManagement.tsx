@@ -1,12 +1,6 @@
-import {
-  useCallback,
-  useState,
-} from "react";
+import { useCallback, useState } from "react";
 
-import {
-  useNavigate,
-  useSearchParams,
-} from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 
 import { Plus } from "lucide-react";
 
@@ -15,28 +9,20 @@ import {
   Button,
   Input,
   Select,
-  ConfirmDialog,
   EmptyState,
   Skeleton,
 } from "../../../shared/components";
 
-import { useFetch } from
-  "../../../shared/hooks/useFetch";
+import { useFetch } from "../../../shared/hooks/useFetch";
+import { useDebounce } from "../../../shared/hooks/useDebounce";
 
-import { useDebounce } from
-  "../../../shared/hooks/useDebounce";
+import { useZoneId } from "../hooks/useZoneId";
 
-import { useZoneId } from
-  "../hooks/useZoneId";
+import { getZoneMeters } from "../services/zoneService";
 
-import { getZoneMeters } from
-  "../services/zoneService";
-
-import MeterTable from
-  "../components/MeterTable";
-
-import AddMeterModal from
-  "../components/AddMeterModal";
+import MeterTable from "../components/MeterTable";
+import AddMeterModal from "../components/AddMeterModal";
+import MeterStatusDialog from "../components/MeterStatusDialog";
 
 import type { Meter } from "../types/zone";
 
@@ -49,39 +35,26 @@ export default function MeterManagement() {
 
   const zoneId = zone.zoneId;
 
-  const [params, setParams] =
-    useSearchParams();
+  const [params, setParams] = useSearchParams();
 
-  const [search, setSearch] =
-    useState("");
+  const [search, setSearch] = useState("");
 
-  const [status, setStatus] =
-    useState("");
+  const [status, setStatus] = useState("");
 
-  const [page, setPage] =
-    useState(1);
+  const [page, setPage] = useState(1);
 
-  const [pageSize, setPageSize] =
-    useState(10);
+  const [pageSize, setPageSize] = useState(10);
 
-  const [editMeter, setEditMeter] =
-    useState<Meter | null>(null);
+  const [editMeter, setEditMeter] = useState<Meter | null>(null);
 
-  const [statusMeter, setStatusMeter] =
-    useState<Meter | null>(null);
+  const [statusMeter, setStatusMeter] = useState<Meter | null>(null);
 
-  const [message, setMessage] =
-    useState("");
+  const addOpen = params.get("add") === "true";
 
-  const addOpen =
-    params.get("add") === "true";
-
-  const debouncedSearch =
-    useDebounce(search);
+  const debouncedSearch = useDebounce(search);
 
   function setAddOpen(open: boolean) {
-    const next =
-      new URLSearchParams(params);
+    const next = new URLSearchParams(params);
 
     if (open) {
       next.set("add", "true");
@@ -102,66 +75,46 @@ export default function MeterManagement() {
           search: debouncedSearch,
           status,
         },
-        signal
+        signal,
       ),
-    [
-      zoneId,
-      page,
-      pageSize,
-      debouncedSearch,
-      status,
-    ]
+    [zoneId, page, pageSize, debouncedSearch, status],
   );
 
-  const query = useFetch(
-    fetcher,
-    Boolean(zoneId)
-  );
+  const query = useFetch(fetcher, Boolean(zoneId));
+
+  function refreshMeters() {
+    setPage(1);
+
+    query.refresh();
+  }
 
   if (zone.loading) {
     return <Skeleton count={4} height={80} />;
   }
 
   if (!zoneId) {
-    return (
-      <EmptyState
-        title="Zone unavailable"
-        description={zone.error}
-      />
-    );
+    return <EmptyState title="Zone unavailable" description={zone.error} />;
   }
 
   return (
     <div className="zone-page">
-
       <PageHeader
         title="Meter Management"
         subtitle="Manage meters assigned to your zone."
         actions={
-          <Button
-            icon={<Plus size={18} />}
-            onClick={() => setAddOpen(true)}
-          >
+          <Button icon={<Plus size={18} />} onClick={() => setAddOpen(true)}>
             Add meter
           </Button>
         }
       />
 
-      {message && (
-        <div className="zone-note" role="status">
-          {message}
-        </div>
-      )}
-
       <section className="zone-panel">
-
         <div className="zone-filters">
-
           <Input
             label="Search meters"
             placeholder="Enter meter ID"
             value={search}
-            onChange={event => {
+            onChange={(event) => {
               setSearch(event.target.value);
               setPage(1);
             }}
@@ -184,12 +137,11 @@ export default function MeterManagement() {
                 value: "Deactivated",
               },
             ]}
-            onChange={event => {
+            onChange={(event) => {
               setStatus(event.target.value);
               setPage(1);
             }}
           />
-
         </div>
 
         <MeterTable
@@ -200,56 +152,43 @@ export default function MeterManagement() {
           pageSize={pageSize}
           totalItems={query.data?.items ?? 0}
           onPageChange={setPage}
-          onPageSizeChange={size => {
+          onPageSizeChange={(size) => {
             setPageSize(size);
             setPage(1);
           }}
-          onView={meter =>
-            navigate(`/zone/meters/${meter.id}`)
+          onView={(meter) =>
+            navigate(`/zone/meters/${encodeURIComponent(meter.id)}`)
           }
           onEdit={setEditMeter}
           onStatusChange={setStatusMeter}
         />
-
       </section>
 
-      <AddMeterModal
-        open={addOpen}
-        zoneId={zoneId}
-        onClose={() => setAddOpen(false)}
-        onValidated={() =>
-          setMessage(
-            "New meter details validated for this demo."
-          )
-        }
+      {addOpen && (
+        <AddMeterModal
+          open
+          zoneId={zoneId}
+          onClose={() => setAddOpen(false)}
+          onSaved={refreshMeters}
+        />
+      )}
+
+      {editMeter && (
+        <AddMeterModal
+          key={editMeter.id}
+          open
+          zoneId={zoneId}
+          meter={editMeter}
+          onClose={() => setEditMeter(null)}
+          onSaved={refreshMeters}
+        />
+      )}
+
+      <MeterStatusDialog
+        meter={statusMeter}
+        onClose={() => setStatusMeter(null)}
+        onSaved={refreshMeters}
       />
-
-      <AddMeterModal
-        open={Boolean(editMeter)}
-        zoneId={zoneId}
-        meter={editMeter ?? undefined}
-        onClose={() => setEditMeter(null)}
-        onValidated={() => setMessage("Meter changes validated for this demo.")}
-      />
-
-      <ConfirmDialog
-        open={Boolean(statusMeter)}
-        title={
-          statusMeter?.status === "Active"
-            ? "Deactivate meter"
-            : "Activate meter"
-        }
-        message="Preview the change to the selected meter's status."
-        onCancel={() => setStatusMeter(null)}
-        onConfirm={() => {
-          setStatusMeter(null);
-
-          setMessage(
-            "Meter status change previewed."
-          );
-        }}
-      />
-
     </div>
   );
 }
