@@ -1,4 +1,6 @@
 import { useCallback, useState } from "react";
+import type { FormEvent } from "react";
+
 import {
   Cell,
   Legend,
@@ -7,24 +9,41 @@ import {
   ResponsiveContainer,
   Tooltip,
 } from "recharts";
+
 import {
+  Button,
   ChartCard,
+  ConfirmDialog,
+  Input,
   Modal,
   PageHeader,
   Select,
   StatusBadge,
   Tabs,
 } from "../../../shared/components";
+
 import { useFetch } from "../../../shared/hooks/useFetch";
+import { useToast } from "../../../shared/toast/useToast";
+import { useIdentity } from "../../auth/context/useIdentity";
+
+import { getApiError } from "../../../services/apiError";
+
 import type { ListQuery } from "../../../shared/types/api";
 import type { User } from "../../../shared/types/models";
 import type { Column } from "../../../shared/types/table";
+
 import EnterpriseTable from "../components/EnterpriseTable";
+
 import {
   getEnterpriseUsers,
   getUserStatusHistory,
   getZoneOptions,
 } from "../services/enterpriseService";
+
+import {
+  updateUser,
+  setUserStatus,
+} from "../services/userManagementService";
 
 const roleLabels = {
   enterprise: "Enterprise admin",
@@ -33,13 +52,51 @@ const roleLabels = {
 };
 
 export default function UserManagement() {
-  const [tab, setTab] = useState<"admins" | "consumers">("admins");
-  const [selected, setSelected] = useState<User | null>(null);
-  const [year, setYear] = useState("");
+  const identity = useIdentity("enterprise");
+
+  const { showToast } = useToast();
+
+  const [tab, setTab] =
+    useState<"admins" | "consumers">("admins");
+
+  const [selected, setSelected] =
+    useState<User | null>(null);
+
+  const [editing, setEditing] =
+    useState<User | null>(null);
+
+  const [statusUser, setStatusUser] =
+    useState<User | null>(null);
+
+  const [saving, setSaving] =
+    useState(false);
+
+  const [statusSaving, setStatusSaving] =
+    useState(false);
+
+  const [formError, setFormError] =
+    useState("");
+
+  const [revision, setRevision] =
+    useState(0);
+
+  const [year, setYear] =
+    useState("");
+
+  const [statusFilter, setStatusFilter] =
+    useState("");
+
   const zones = useFetch(getZoneOptions);
+
   const history = useFetch(getUserStatusHistory);
-  const yearValue = year || String(history.data?.[0]?.year ?? "");
-  const snapshot = history.data?.find((row) => String(row.year) === yearValue);
+
+  const yearValue =
+    year || String(history.data?.[0]?.year ?? "");
+
+  const snapshot = history.data?.find(
+    (row) => String(row.year) === yearValue,
+  );
+
   const points = snapshot
     ? [
         {
@@ -54,41 +111,211 @@ export default function UserManagement() {
         },
       ]
     : [];
+
   const load = useCallback(
     (query: ListQuery, signal: AbortSignal) =>
       getEnterpriseUsers(
         {
           ...query,
-          filters:
-            tab === "consumers" ? { role: "user" } : { "role:ne": "user" },
+          filters: {
+            ...query.filters,
+            ...(tab === "consumers"
+              ? { role: "user" }
+              : { "role:ne": "user" }),
+            ...(statusFilter
+              ? { status: statusFilter }
+              : {}),
+          },
         },
         signal,
       ),
-    [tab],
+    [tab, statusFilter],
   );
+
   const zoneName = (row: User) =>
     row.zoneId
-      ? (zones.data?.find((zone) => zone.id === row.zoneId)?.name ?? row.zoneId)
+      ? (
+          zones.data?.find(
+            (zone) => zone.id === row.zoneId,
+          )?.name ?? row.zoneId
+        )
       : "All zones";
+
   const columns: Column<User>[] = [
-    { id: "id", header: "User ID", accessor: "id" },
-    { id: "name", header: "Name", accessor: "name", sortable: true },
-    { id: "email", header: "Email", accessor: "email" },
-    { id: "role", header: "Role", render: (row) => roleLabels[row.role] },
-    { id: "zone", header: "Zone", render: zoneName },
+    {
+      id: "id",
+      header: "User ID",
+      accessor: "id",
+    },
+    {
+      id: "name",
+      header: "Name",
+      accessor: "name",
+      sortable: true,
+    },
+    {
+      id: "email",
+      header: "Email",
+      accessor: "email",
+    },
+    {
+      id: "role",
+      header: "Role",
+      render: (row) => roleLabels[row.role],
+    },
+    {
+      id: "zone",
+      header: "Zone",
+      render: zoneName,
+    },
     {
       id: "status",
       header: "Status",
-      render: (row) => <StatusBadge status={row.status} />,
+      render: (row) => (
+        <StatusBadge status={row.status} />
+      ),
     },
   ];
+
+  function refreshUsers() {
+    setRevision((previous) => previous + 1);
+
+    history.refresh();
+  }
+
+  function openEdit(user: User) {
+    setFormError("");
+
+    setEditing(user);
+  }
+
+  function closeEdit() {
+    if (!saving) {
+      setEditing(null);
+
+      setFormError("");
+    }
+  }
+
+  async function saveUser(
+    event: FormEvent<HTMLFormElement>,
+  ) {
+    event.preventDefault();
+
+    if (!editing || saving) return;
+
+    const data = new FormData(event.currentTarget);
+
+    const name = String(
+      data.get("name") ?? "",
+    ).trim();
+
+    const email = String(
+      data.get("email") ?? "",
+    ).trim().toLowerCase();
+
+    const phone = String(
+      data.get("phone") ?? "",
+    ).trim();
+
+    setFormError("");
+
+    if (name.length < 2 || name.length > 150) {
+      setFormError("Enter a valid name.");
+
+      return;
+    }
+
+    if (
+      email.length > 254 ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    ) {
+      setFormError("Enter a valid email address.");
+
+      return;
+    }
+
+    if (!/^\+?[0-9]{7,15}$/.test(phone)) {
+      setFormError("Enter a valid phone number.");
+
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result = await updateUser(
+        editing.id,
+        {
+          name,
+          email,
+          phone,
+        },
+      );
+
+      showToast(
+        result.message,
+        result.credentialsEmailAccepted === false
+          ? "warning"
+          : "success",
+        8000,
+      );
+
+      setEditing(null);
+
+      refreshUsers();
+    } catch (error) {
+      const message = getApiError(
+        error,
+        "Unable to update user.",
+      );
+
+      setFormError(message);
+
+      showToast(message, "error");
+
+      refreshUsers();
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function confirmStatusChange() {
+    if (!statusUser || statusSaving) return;
+
+    setStatusSaving(true);
+
+    try {
+      const result = await setUserStatus(
+        statusUser.id,
+        statusUser.status !== "Active",
+      );
+
+      showToast(result.message, "success");
+    } catch (error) {
+      showToast(
+        getApiError(
+          error,
+          "Unable to change user status.",
+        ),
+        "error",
+      );
+    } finally {
+      setStatusSaving(false);
+
+      setStatusUser(null);
+
+      refreshUsers();
+    }
+  }
 
   return (
     <div className="enterprise-page">
       <PageHeader
         title="User & Role Management"
-        subtitle="Review administrators, consumers, and account status."
+        subtitle="Manage administrators, consumers and account status."
       />
+
       <ChartCard
         title="Account status"
         emptyMessage="Historical account analytics integration is pending."
@@ -105,15 +332,22 @@ export default function UserManagement() {
             label="Snapshot year"
             value={yearValue}
             disabled={!history.data?.length}
-            options={(history.data ?? []).map((row) => ({
-              label: String(row.year),
-              value: String(row.year),
-            }))}
-            onChange={(event) => setYear(event.target.value)}
+            options={(history.data ?? []).map(
+              (row) => ({
+                label: String(row.year),
+                value: String(row.year),
+              }),
+            )}
+            onChange={(event) =>
+              setYear(event.target.value)
+            }
           />
         }
       >
-        <ResponsiveContainer width="100%" height="100%">
+        <ResponsiveContainer
+          width="100%"
+          height="100%"
+        >
           <PieChart>
             <Pie
               data={points}
@@ -123,52 +357,264 @@ export default function UserManagement() {
               outerRadius="78%"
             >
               {points.map((point) => (
-                <Cell key={point.name} fill={point.color} />
+                <Cell
+                  key={point.name}
+                  fill={point.color}
+                />
               ))}
             </Pie>
+
             <Tooltip />
+
             <Legend />
           </PieChart>
         </ResponsiveContainer>
       </ChartCard>
+
       <Tabs
         idPrefix="enterprise-users"
         activeTab={tab}
         onChange={setTab}
         items={[
-          { label: "Admins", value: "admins" },
-          { label: "Consumers", value: "consumers" },
+          {
+            label: "Admins",
+            value: "admins",
+          },
+          {
+            label: "Consumers",
+            value: "consumers",
+          },
         ]}
       />
+
+      <div className="enterprise-filters">
+        <Select
+          label="Account status"
+          value={statusFilter}
+          options={[
+            {
+              label: "All statuses",
+              value: "",
+            },
+            {
+              label: "Active",
+              value: "Active",
+            },
+            {
+              label: "Deactivated",
+              value: "Deactivated",
+            },
+          ]}
+          onChange={(event) =>
+            setStatusFilter(event.target.value)
+          }
+        />
+      </div>
+
       <div
         role="tabpanel"
         id={`enterprise-users-panel-${tab}`}
         aria-labelledby={`enterprise-users-tab-${tab}`}
       >
         <EnterpriseTable
-          key={tab}
+          key={`${tab}-${statusFilter}-${revision}`}
           load={load}
           columns={columns}
           searchField="name"
-          actions={[{ label: "View user", onClick: setSelected }]}
+          actions={[
+            {
+              label: "View user",
+              onClick: setSelected,
+            },
+            {
+              label: "Edit",
+              hidden: (row) =>
+                row.id === identity.userId,
+              onClick: openEdit,
+            },
+            {
+              label: "Deactivate",
+              danger: true,
+              hidden: (row) =>
+                row.id === identity.userId
+                || row.status !== "Active",
+              onClick: setStatusUser,
+            },
+            {
+              label: "Activate",
+              hidden: (row) =>
+                row.id === identity.userId
+                || row.status === "Active",
+              onClick: setStatusUser,
+            },
+          ]}
         />
       </div>
+
       <Modal
-        open={!!selected}
+        open={Boolean(selected)}
         title={selected?.name ?? "User"}
         onClose={() => setSelected(null)}
       >
         {selected && (
           <div className="enterprise-detail">
             <StatusBadge status={selected.status} />
+
             <p>
-              {selected.id} · {roleLabels[selected.role]} · {zoneName(selected)}
+              {selected.id}
+              {" · "}
+              {roleLabels[selected.role]}
+              {" · "}
+              {zoneName(selected)}
             </p>
-            <p>{selected.email}</p>
-            <p>{selected.phone}</p>
+
+            <p>Email: {selected.email}</p>
+
+            <p>Phone: {selected.phone}</p>
+
+            {selected.role === "user" && (
+              <p>
+                Assigned meters: {selected.meterCount}
+              </p>
+            )}
           </div>
         )}
       </Modal>
+
+      <Modal
+        open={Boolean(editing)}
+        title="Edit user"
+        onClose={closeEdit}
+        closeOnBackdrop={!saving}
+      >
+        {editing && (
+          <form
+            key={editing.id}
+            className="enterprise-detail"
+            onSubmit={saveUser}
+          >
+            <fieldset
+              disabled={saving}
+              className="enterprise-detail"
+              style={{
+                border: 0,
+                padding: 0,
+                margin: 0,
+                minWidth: 0,
+              }}
+            >
+              <Input
+                label="Full name"
+                name="name"
+                required
+                minLength={2}
+                maxLength={150}
+                defaultValue={editing.name}
+              />
+
+              <Input
+                label="Email address"
+                name="email"
+                type="email"
+                required
+                maxLength={254}
+                defaultValue={editing.email}
+              />
+
+              <Input
+                label="Phone number"
+                name="phone"
+                type="tel"
+                required
+                maxLength={16}
+                pattern={"\\+?[0-9]{7,15}"}
+                defaultValue={editing.phone}
+              />
+
+              <Input
+                label="Role"
+                value={roleLabels[editing.role]}
+                readOnly
+              />
+
+              <Input
+                label="Assigned zone"
+                value={zoneName(editing)}
+                readOnly
+              />
+
+              <p className="form-helper">
+                Changing the email address generates
+                a new temporary password and sends
+                credentials to the updated address.
+              </p>
+            </fieldset>
+
+            {formError && (
+              <p
+                className="form-error"
+                role="alert"
+              >
+                {formError}
+              </p>
+            )}
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: 12,
+              }}
+            >
+              <Button
+                variant="secondary"
+                disabled={saving}
+                onClick={closeEdit}
+              >
+                Cancel
+              </Button>
+
+              <Button
+                type="submit"
+                loading={saving}
+              >
+                Save changes
+              </Button>
+            </div>
+          </form>
+        )}
+      </Modal>
+
+      <ConfirmDialog
+        open={Boolean(statusUser)}
+        title={
+          statusUser?.status === "Active"
+            ? "Deactivate user"
+            : "Activate user"
+        }
+        danger={
+          statusUser?.status === "Active"
+        }
+        loading={statusSaving}
+        confirmLabel={
+          statusUser?.status === "Active"
+            ? "Deactivate"
+            : "Activate"
+        }
+        message={
+          statusUser?.status === "Active"
+            ? `Deactivate ${statusUser.name}? This user will no longer be able to sign in. Assigned meters, zones and historical records will be preserved.`
+            : `Activate ${statusUser?.name ?? ""}? This restores their individual account status. Zone restrictions still apply.`
+        }
+        onCancel={() => {
+          if (!statusSaving) {
+            setStatusUser(null);
+          }
+        }}
+        onConfirm={() => {
+          void confirmStatusChange();
+        }}
+      />
     </div>
   );
 }
