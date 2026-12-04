@@ -1,34 +1,22 @@
 ﻿import { useCallback, useState } from "react";
 
-import { Zap, Receipt, Wallet, CalendarDays } from "lucide-react";
-
-import {
-  StatCard,
-  Skeleton,
-  EmptyState,
-  Button,
-} from "../../../shared/components";
+import { Skeleton, EmptyState, Button } from "../../../shared/components";
 
 import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
 import {
-  formatCurrency,
-  formatDate,
-  formatUnits,
-} from "../../../shared/utils/format";
-
-import {
   getConsumer,
   getConsumerMeters,
   getConsumerZone,
-  getConsumerBillSummary,
 } from "../services/consumerService";
 
 import ConsumerWelcome from "../components/ConsumerWelcome";
 
 import ConsumptionChart from "../components/ConsumptionChart";
+
+import CustomerBillStats from "../components/CustomerBillStats";
 
 import QuickActions from "../components/QuickActions";
 
@@ -41,10 +29,9 @@ export default function Dashboard() {
 
   const fetcher = useCallback(
     async (signal: AbortSignal) => {
-      const [consumer, meters, bills] = await Promise.all([
+      const [consumer, meters] = await Promise.all([
         getConsumer(userId, signal),
         getConsumerMeters(userId, signal),
-        getConsumerBillSummary(userId, signal),
       ]);
 
       const zone = await getConsumerZone(consumer.zoneId, signal);
@@ -52,7 +39,6 @@ export default function Dashboard() {
       return {
         consumer,
         meters,
-        bills,
         zone,
       };
     },
@@ -62,12 +48,7 @@ export default function Dashboard() {
   const { data, loading, error, refresh } = useFetch(fetcher, Boolean(userId));
 
   if (!userId) {
-    return (
-      <EmptyState
-        title="Select a consumer account"
-        description="Use the demonstration login to select an account."
-      />
-    );
+    return <EmptyState title="Customer account unavailable" />;
   }
 
   if (loading) {
@@ -91,22 +72,6 @@ export default function Dashboard() {
   const selectedMeter =
     data.meters.find((meter) => meter.id === meterId) ?? data.meters[0];
 
-  const meterBills = data.bills.filter(
-    (bill) => bill.meterId === selectedMeter?.id,
-  );
-
-  const latestBill = meterBills[0];
-
-  const outstanding = meterBills
-    .filter((bill) => bill.status !== "Paid")
-    .reduce((total, bill) => total + bill.amount, 0);
-
-  const lastPayment = meterBills
-    .filter((bill) => bill.status === "Paid" && bill.paidDate)
-    .sort(
-      (a, b) => new Date(b.paidDate!).getTime() - new Date(a.paidDate!).getTime(),
-    )[0];
-
   return (
     <div className="consumer-page">
       <ConsumerWelcome
@@ -117,53 +82,19 @@ export default function Dashboard() {
         onMeterChange={setMeterId}
       />
 
-      <div className="stats-grid">
-        <StatCard
-          label="Monthly consumption"
-          value={latestBill ? formatUnits(latestBill.consumption) : "â€”"}
-          hint="Latest available billing month"
-          icon={<Zap size={22} />}
-          linkTo="/user/meter-data"
-        />
-
-        <StatCard
-          label="Latest monthly bill"
-          value={latestBill ? formatCurrency(latestBill.amount) : "â€”"}
-          hint={
-            latestBill
-              ? `Due ${formatDate(latestBill.dueDate)}`
-              : "No bill available"
-          }
-          icon={<Receipt size={22} />}
-          linkTo="/user/bills"
-        />
-
-        <StatCard
-          label="Outstanding amount"
-          value={formatCurrency(outstanding)}
-          hint="Pending and overdue bills"
-          icon={<Wallet size={22} />}
-          linkTo="/user/bills?status=unpaid"
-        />
-
-        <StatCard
-          label="Last payment"
-          value={formatDate(lastPayment?.paidDate)}
-          hint={
-            lastPayment
-              ? formatCurrency(lastPayment.amount)
-              : "No payment recorded"
-          }
-          icon={<CalendarDays size={22} />}
-        />
-      </div>
-
       {selectedMeter ? (
-        <ConsumptionChart meterId={selectedMeter.id} />
+        <>
+          <CustomerBillStats
+            key={selectedMeter.id}
+            meterId={selectedMeter.id}
+          />
+
+          <ConsumptionChart meterId={selectedMeter.id} />
+        </>
       ) : (
         <EmptyState
           title="No meters assigned"
-          description="Consumption data will appear when a meter is available."
+          description="Consumption and billing data will appear when a meter is assigned."
         />
       )}
 
@@ -171,4 +102,3 @@ export default function Dashboard() {
     </div>
   );
 }
-

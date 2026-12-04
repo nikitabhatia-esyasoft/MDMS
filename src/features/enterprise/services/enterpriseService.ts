@@ -9,6 +9,11 @@ import type {
   EnterpriseSettings,
 } from "../../../shared/types/models";
 
+import {
+  getAdminDashboardStats,
+  getUserStatusSnapshots,
+} from "../../../shared/services/dashboardService";
+
 import type { ListQuery } from "../../../shared/types/api";
 
 import { getConsumptionAnalytics } from "../../../shared/services/consumptionAnalyticsService";
@@ -87,9 +92,7 @@ export interface UserStatusSnapshot {
 export function getUserStatusHistory(
   signal?: AbortSignal,
 ): Promise<UserStatusSnapshot[]> {
-  void signal;
-
-  return Promise.resolve([]);
+  return getUserStatusSnapshots(signal);
 }
 
 export function getZoneAdmins(signal?: AbortSignal) {
@@ -130,16 +133,30 @@ export function getMonthlyZoneUsage(signal?: AbortSignal) {
 }
 
 export async function getEnterpriseDashboard(signal?: AbortSignal) {
-  const [zones, meters, criticalAlerts, usage] = await Promise.all([
-    getEnterpriseZones({ pageSize: 1 }, signal),
-    getEnterpriseMeters({ pageSize: 1 }, signal),
+  const [stats, criticalAlerts, usage] = await Promise.all([
+    getAdminDashboardStats(signal),
+
     getEnterpriseAlerts(
-      { pageSize: 5, filters: { severity: "Critical" } },
+      {
+        pageSize: 5,
+        filters: {
+          severity: "Critical",
+          "status:ne": "Resolved",
+        },
+      },
       signal,
     ),
+
     getZoneUsage("month", signal, true),
   ]);
-  return { zones: zones.items, meters: meters.items, criticalAlerts, usage };
+
+  return {
+    stats,
+    zones: stats.totalZones,
+    meters: stats.totalMeters,
+    criticalAlerts,
+    usage,
+  };
 }
 
 export async function getZoneDetails(zoneId: string, signal?: AbortSignal) {
