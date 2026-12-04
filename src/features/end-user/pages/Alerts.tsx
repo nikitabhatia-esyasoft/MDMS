@@ -1,6 +1,16 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback, useEffect } from "react";
 
-import { Bell, Receipt, Clock, CircleCheck, Zap, Wrench } from "lucide-react";
+import { useSearchParams } from "react-router-dom";
+
+import {
+  Bell,
+  Receipt,
+  Clock,
+  CircleCheck,
+  Zap,
+  Wrench,
+  CheckCheck,
+} from "lucide-react";
 
 import {
   PageHeader,
@@ -10,17 +20,25 @@ import {
   Button,
 } from "../../../shared/components";
 
-import { useIdentity } from "../../auth/context/useIdentity";
-
 import { useFetch } from "../../../shared/hooks/useFetch";
+
+import {
+  useNotificationActions,
+} from "../../../shared/hooks/useNotificationActions";
+
+import {
+  getNotifications,
+  notificationsChanged,
+} from "../../../shared/services/notificationService";
 
 import { formatDate } from "../../../shared/utils/format";
 
-import { getConsumerNotifications } from "../services/consumerService";
-
 import "../consumer.css";
 
-type NotificationTab = "all" | "unread";
+type NotificationTab =
+  | "all"
+  | "unread"
+  | "read";
 
 function getNotificationIcon(type: string) {
   switch (type) {
@@ -45,17 +63,117 @@ function getNotificationIcon(type: string) {
 }
 
 export default function Alerts() {
-  const { userId } = useIdentity("user");
+  const [params, setParams] =
+    useSearchParams();
 
-  const [activeTab, setActiveTab] = useState<NotificationTab>("all");
+  const filter = params.get("filter");
+
+  const activeTab: NotificationTab =
+    filter === "unread"
+      ? "unread"
+      : filter === "read"
+        ? "read"
+        : "all";
+
+  const requestedPage = Number(
+    params.get("page") ?? "1",
+  );
+
+  const page =
+    Number.isInteger(requestedPage) &&
+    requestedPage >= 1 &&
+    requestedPage <= 1000000
+      ? requestedPage
+      : 1;
+
+  const pageSize = 10;
+
+  const {
+    busy,
+    markRead,
+    markAllRead,
+  } = useNotificationActions();
 
   const fetcher = useCallback(
     (signal: AbortSignal) =>
-      getConsumerNotifications(userId, activeTab === "unread", signal),
-    [userId, activeTab],
+      getNotifications(
+        {
+          page,
+          pageSize,
+
+          filters: {
+            read:
+              activeTab === "unread"
+                ? false
+                : activeTab === "read"
+                  ? true
+                  : undefined,
+          },
+        },
+        signal,
+      ),
+    [activeTab, page],
   );
 
-  const { data, loading, error, refresh } = useFetch(fetcher, Boolean(userId));
+  const {
+    data,
+    loading,
+    error,
+    refresh,
+  } = useFetch(fetcher);
+
+  useEffect(() => {
+    window.addEventListener(
+      notificationsChanged,
+      refresh,
+    );
+
+    return () => {
+      window.removeEventListener(
+        notificationsChanged,
+        refresh,
+      );
+    };
+  }, [refresh]);
+
+  function changeTab(value: NotificationTab) {
+    setParams(previous => {
+      const next =
+        new URLSearchParams(previous);
+
+      if (value === "all") {
+        next.delete("filter");
+      } else {
+        next.set("filter", value);
+      }
+
+      next.delete("page");
+
+      return next;
+    });
+  }
+
+  function changePage(value: number) {
+    setParams(previous => {
+      const next =
+        new URLSearchParams(previous);
+
+      if (value <= 1) {
+        next.delete("page");
+      } else {
+        next.set("page", String(value));
+      }
+
+      return next;
+    });
+  }
+
+  const notifications = data?.data ?? [];
+
+  const totalPages = Math.max(
+    1,
+    data?.pages ?? 1,
+  );
 
   return (
     <div className="consumer-page">
@@ -63,9 +181,23 @@ export default function Alerts() {
         title="Notifications"
         subtitle="Stay informed about bills, payments and electricity services."
         actions={
-          <Button variant="secondary" onClick={refresh}>
-            Refresh
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={refresh}
+              disabled={loading || busy}
+            >
+              Refresh
+            </Button>
+
+            <Button
+              icon={<CheckCheck size={18} />}
+              disabled={busy || loading}
+              onClick={() => void markAllRead()}
+            >
+              Mark all as read
+            </Button>
+          </>
         }
       />
 
@@ -80,9 +212,13 @@ export default function Alerts() {
               label: "Unread",
               value: "unread",
             },
+            {
+              label: "Read",
+              value: "read",
+            },
           ]}
           activeTab={activeTab}
-          onChange={setActiveTab}
+          onChange={changeTab}
           idPrefix="consumer-alerts"
         />
 
@@ -98,31 +234,40 @@ export default function Alerts() {
             <EmptyState
               title="Unable to load notifications"
               description={error}
-              action={<Button onClick={refresh}>Try again</Button>}
+              action={
+                <Button onClick={refresh}>
+                  Try again
+                </Button>
+              }
             />
-          ) : !data?.length ? (
+          ) : !notifications.length ? (
             <EmptyState
               icon={<Bell size={36} />}
               title={
                 activeTab === "unread"
-                  ? "You're all caught up"
-                  : "No notifications"
+                  ? "No unread notifications"
+                  : "No notifications found"
               }
               description={
-                activeTab === "unread"
-                  ? "You have no unread notifications."
-                  : "New account updates will appear here."
+                page > 1
+                  ? "Return to an earlier page to view more notifications."
+                  : "No notifications match this filter."
               }
             />
           ) : (
-            data.map((notification) => {
-              const Icon = getNotificationIcon(notification.type);
+            notifications.map(notification => {
+              const Icon =
+                getNotificationIcon(
+                  notification.type,
+                );
 
               return (
                 <article
                   key={notification.id}
                   className={`notification-item ${
-                    !notification.read ? "notification-unread" : ""
+                    notification.read
+                      ? ""
+                      : "notification-unread"
                   }`}
                 >
                   <div className="notification-icon">
@@ -130,28 +275,84 @@ export default function Alerts() {
                   </div>
 
                   <div className="notification-content">
-                    <h3>{notification.title}</h3>
+                    <h3>
+                      {notification.title}
+                    </h3>
 
-                    <p>{notification.message}</p>
+                    <p>
+                      {notification.message}
+                    </p>
 
-                    <time dateTime={notification.createdAt}>
-                      {formatDate(notification.createdAt)}
+                    <time
+                      dateTime={notification.createdAt}
+                    >
+                      {formatDate(
+                        notification.createdAt,
+                      )}
                     </time>
                   </div>
 
                   {!notification.read && (
-                    <span
-                      className="notification-dot"
-                      aria-label="Unread notification"
-                    />
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      disabled={busy}
+                      onClick={() =>
+                        void markRead(
+                          notification.id,
+                        )
+                      }
+                    >
+                      Mark as read
+                    </Button>
                   )}
                 </article>
               );
             })
           )}
         </div>
+
+        {!loading && !error && data && (
+          <div className="notification-pagination">
+            <span>
+              {data.items} notifications
+            </span>
+
+            <div>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page <= 1}
+                onClick={() =>
+                  changePage(
+                    Math.min(
+                      page - 1,
+                      totalPages,
+                    ),
+                  )
+                }
+              >
+                Previous
+              </Button>
+
+              <span>
+                Page {page} of {totalPages}
+              </span>
+
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={page >= totalPages}
+                onClick={() =>
+                  changePage(page + 1)
+                }
+              >
+                Next
+              </Button>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
 }
-

@@ -134,13 +134,8 @@ export default function Alerts() {
           >
             View
           </Button>
-          {alert.status === "Open" && (
-            <Button
-              size="sm"
-              disabled
-              title="Alert resolution integration is pending"
-              onClick={() => setResolving(alert)}
-            >
+          {alert.status !== "Resolved" && (
+            <Button size="sm" onClick={() => setResolving(alert)}>
               Resolve
             </Button>
           )}
@@ -172,6 +167,8 @@ export default function Alerts() {
               { label: "High", value: "High" },
               { label: "Medium", value: "Medium" },
               { label: "Low", value: "Low" },
+              { label: "Warning", value: "Warning" },
+              { label: "Info", value: "Info" },
             ]}
             onChange={(event) => setSeverity(event.target.value)}
           />
@@ -182,6 +179,10 @@ export default function Alerts() {
             options={[
               { label: "All", value: "" },
               { label: "Open", value: "Open" },
+              {
+                label: "Acknowledged",
+                value: "Acknowledged",
+              },
               { label: "Resolved", value: "Resolved" },
             ]}
             onChange={(event) => setStatus(event.target.value)}

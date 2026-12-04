@@ -3,6 +3,7 @@ import ConfirmDialog from "./ConfirmDialog";
 import { resolveAlert } from "../services/alertService";
 import { useToast } from "../toast/useToast";
 import type { Alert } from "../types/models";
+import { getApiError } from "../../services/apiError";
 
 interface Props {
   alert: Alert | null;
@@ -11,7 +12,12 @@ interface Props {
   onResolved: () => void;
 }
 
-export default function ResolveAlertDialog({ alert, zoneId, onCancel, onResolved }: Props) {
+export default function ResolveAlertDialog({
+  alert,
+  zoneId,
+  onCancel,
+  onResolved,
+}: Props) {
   const { showToast } = useToast();
   const [saving, setSaving] = useState(false);
   const pending = useRef(false);
@@ -25,8 +31,8 @@ export default function ResolveAlertDialog({ alert, zoneId, onCancel, onResolved
       await resolveAlert(alert.id, zoneId);
       onResolved();
       showToast("Alert resolved.", "success");
-    } catch {
-      showToast("Unable to resolve the alert. Please try again.", "error");
+    } catch (error) {
+      showToast(getApiError(error, "Unable to resolve the alert."), "error");
     } finally {
       pending.current = false;
       setSaving(false);

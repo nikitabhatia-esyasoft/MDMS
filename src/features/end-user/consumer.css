@@ -334,3 +334,35 @@
     display: table-header-group;
   }
 }
+
+.notification-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.notification-pagination > div {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.notification-content {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+  .notification-item {
+    flex-wrap: wrap;
+  }
+
+  .notification-item .ui-button {
+    margin-left: auto;
+  }
+}

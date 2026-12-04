@@ -16,7 +16,8 @@ export type Status =
   | "Failed"
   | "Resolved"
   | "Unread"
-  | "Read";
+  | "Read"
+  | "Acknowledged";
 
 type StatusVariant = "success" | "warning" | "danger" | "info" | "neutral";
 
@@ -39,6 +40,7 @@ const statusVariants: Record<Status, StatusVariant> = {
   Resolved: "success",
   Unread: "info",
   Read: "neutral",
+  Acknowledged: "info",
 };
 
 interface StatusBadgeProps {

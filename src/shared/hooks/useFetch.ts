@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 export function useFetch<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
@@ -48,9 +48,9 @@ export function useFetch<T>(
     };
   }, [fetcher, enabled, refreshKey]);
 
-  function refresh() {
+  const refresh = useCallback(() => {
     setRefreshKey((previous) => previous + 1);
-  }
+  }, []);
 
   return {
     data,
