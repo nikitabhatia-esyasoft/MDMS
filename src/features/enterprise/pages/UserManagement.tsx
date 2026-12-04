@@ -95,21 +95,27 @@ export default function UserManagement() {
 
   const history = useFetch(getUserStatusHistory);
 
-  const yearValue = year || String(history.data?.[0]?.year ?? "");
+  const snapshots = history.data ?? [];
 
-  const snapshot = history.data?.find((row) => String(row.year) === yearValue);
+  const yearValue = snapshots.some((row) => String(row.year) === year)
+    ? year
+    : String(snapshots[0]?.year ?? "");
+
+  const snapshot = snapshots.find((row) => String(row.year) === yearValue);
+
+  const total = snapshot ? snapshot.active + snapshot.deactivated : 0;
 
   const points = snapshot
     ? [
         {
           name: "Active",
           value: snapshot.active,
-          color: "var(--color-chart-primary)",
+          color: "#22c55e",
         },
         {
           name: "Deactivated",
           value: snapshot.deactivated,
-          color: "var(--color-chart-secondary)",
+          color: "#ef4444",
         },
       ]
     : [];
@@ -293,22 +299,22 @@ export default function UserManagement() {
       />
 
       <ChartCard
-        title="Account status"
-        emptyMessage="Historical account analytics integration is pending."
+        title="Account status by year"
+        emptyMessage="No accounts existed during this period."
         subtitle={
           snapshot
-            ? `${snapshot.active} active · ${snapshot.deactivated} deactivated`
+            ? `${total} accounts · ${snapshot.active} active · ${snapshot.deactivated} deactivated`
             : undefined
         }
         loading={history.loading}
         error={history.error}
-        empty={!snapshot}
+        empty={!snapshot || total === 0}
         actions={
           <Select
             label="Snapshot year"
             value={yearValue}
-            disabled={!history.data?.length}
-            options={(history.data ?? []).map((row) => ({
+            disabled={!snapshots.length}
+            options={snapshots.map((row) => ({
               label: String(row.year),
               value: String(row.year),
             }))}
@@ -322,8 +328,9 @@ export default function UserManagement() {
               data={points}
               dataKey="value"
               nameKey="name"
-              innerRadius="52%"
-              outerRadius="78%"
+              innerRadius="55%"
+              outerRadius="80%"
+              paddingAngle={points.every((point) => point.value > 0) ? 3 : 0}
             >
               {points.map((point) => (
                 <Cell key={point.name} fill={point.color} />

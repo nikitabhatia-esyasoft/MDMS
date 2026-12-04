@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 
-import { Gauge, Zap, Bell, Plus, FileChartColumn } from "lucide-react";
+import { Gauge, Zap, Bell, Plus, FileChartColumn, Users } from "lucide-react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -69,20 +69,29 @@ export default function Dashboard() {
       <div className="stats-grid">
         <StatCard
           label="Active meters"
-          value={data.activeMeters}
+          value={data.stats.activeMeters}
+          hint={`Out of ${data.stats.totalMeters} meters`}
           icon={<Gauge size={22} />}
-          linkTo="/zone/meters"
+          linkTo="/zone/meters?status=Active"
+        />
+
+        <StatCard
+          label="Active customers"
+          value={data.stats.activeCustomers}
+          hint={`Out of ${data.stats.totalCustomers} customers`}
+          icon={<Users size={22} />}
+          linkTo="/zone/users?status=Active"
         />
 
         <StatCard
           label="Average consumption per recorded week"
-          value={data.average === null ? "?" : `${data.average.toFixed(1)} kWh`}
+          value={data.average === null ? "—" : `${data.average.toFixed(1)} kWh`}
           hint={
             data.average === null
               ? "No readings available"
               : data.change === null
-                ? "No previous monthly average"
-                : `${data.change > 0 ? "+" : ""}${data.change.toFixed(1)}% vs. previous month`
+                ? `${data.consumptionMonth} — No previous comparison`
+                : `${data.consumptionMonth} — ${data.change > 0 ? "+" : ""}${data.change.toFixed(1)}% vs. previous month`
           }
           icon={<Zap size={22} />}
           linkTo="/zone/reports"
@@ -90,9 +99,10 @@ export default function Dashboard() {
 
         <StatCard
           label="Open alerts"
-          value={data.openAlerts}
+          value={data.stats.openAlerts}
+          hint={`${data.stats.criticalAlerts} unresolved critical alerts`}
           icon={<Bell size={22} />}
-          linkTo="/zone/alerts"
+          linkTo="/zone/alerts?status=Open"
         />
       </div>
 
