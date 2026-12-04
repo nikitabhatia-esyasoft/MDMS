@@ -146,7 +146,7 @@ export default function UserManagement() {
       id: "id",
       header: "User ID",
       accessor: "id",
-      sortKey: "status",
+      sortKey: "id",
       sortable: true,
     },
     {
@@ -154,20 +154,20 @@ export default function UserManagement() {
       header: "Name",
       accessor: "name",
       sortable: true,
-      sortKey: "status",
+      sortKey: "name",
     },
     {
       id: "email",
       header: "Email",
       accessor: "email",
-      sortKey: "status",
+      sortKey: "email",
       sortable: true,
     },
     {
       id: "role",
       header: "Role",
       render: (row) => roleLabels[row.role],
-      sortKey: "status",
+      sortKey: "role",
       sortable: true,
     },
     {
@@ -179,6 +179,8 @@ export default function UserManagement() {
       id: "status",
       header: "Status",
       render: (row) => <StatusBadge status={row.status} />,
+      sortKey: "status",
+      sortable: true,
     },
   ];
 

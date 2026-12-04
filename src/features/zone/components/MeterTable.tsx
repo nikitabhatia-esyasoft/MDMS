@@ -15,11 +15,7 @@ import { bulkDeactivateMeters } from "../../../shared/services/bulkMeterService"
 
 import type { Meter } from "../../../shared/types/models";
 
-import type {
-  Column,
-  RowAction,
-  SortState,
-} from "../../../shared/types/table";
+import type { Column, RowAction, SortState } from "../../../shared/types/table";
 
 import { formatUnits } from "../../../shared/utils/format";
 
@@ -66,23 +62,18 @@ export default function MeterTable({
 }: MeterTableProps) {
   const { showToast } = useToast();
 
-  const [selectedIds, setSelectedIds] =
-    useState<string[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
 
-  const [confirmIds, setConfirmIds] =
-    useState<string[]>([]);
+  const [confirmIds, setConfirmIds] = useState<string[]>([]);
 
-  const [saving, setSaving] =
-    useState(false);
+  const [saving, setSaving] = useState(false);
 
-  const currentIds = selectedIds.filter(
-    id => data.some(meter => meter.id === id),
+  const currentIds = selectedIds.filter((id) =>
+    data.some((meter) => meter.id === id),
   );
 
   const activeCount = data.filter(
-    meter =>
-      currentIds.includes(meter.id) &&
-      meter.status === "Active",
+    (meter) => currentIds.includes(meter.id) && meter.status === "Active",
   ).length;
 
   async function handleBulkDeactivate() {
@@ -93,12 +84,11 @@ export default function MeterTable({
     setSaving(true);
 
     try {
-      const result =
-        await bulkDeactivateMeters(confirmIds);
+      const result = await bulkDeactivateMeters(confirmIds);
 
       showToast(
         `${result.deactivated} meters deactivated. ` +
-        `${result.alreadyInactive} already inactive.`,
+          `${result.alreadyInactive} already inactive.`,
         "success",
       );
 
@@ -107,13 +97,7 @@ export default function MeterTable({
 
       onBulkDeactivated?.();
     } catch (error) {
-      showToast(
-        getApiError(
-          error,
-          "Unable to deactivate meters.",
-        ),
-        "error",
-      );
+      showToast(getApiError(error, "Unable to deactivate meters."), "error");
     } finally {
       setSaving(false);
     }
@@ -137,9 +121,7 @@ export default function MeterTable({
       header: "Status",
       sortable: true,
       sortKey: "status",
-      render: meter => (
-        <StatusBadge status={meter.status} />
-      ),
+      render: (meter) => <StatusBadge status={meter.status} />,
     },
     {
       id: "lastReading",
@@ -147,8 +129,7 @@ export default function MeterTable({
       sortable: true,
       sortKey: "lastReading",
       align: "right",
-      render: meter =>
-        formatUnits(meter.lastReading),
+      render: (meter) => formatUnits(meter.lastReading),
     },
   ];
 
@@ -157,6 +138,7 @@ export default function MeterTable({
       id: "zone",
       header: "Zone",
       accessor: "zoneName",
+      sortKey: "zoneName",
       sortable: true,
     });
   }
@@ -180,14 +162,12 @@ export default function MeterTable({
       {
         label: "Deactivate",
         danger: true,
-        hidden: meter =>
-          meter.status !== "Active",
+        hidden: (meter) => meter.status !== "Active",
         onClick: onStatusChange,
       },
       {
         label: "Activate",
-        hidden: meter =>
-          meter.status === "Active",
+        hidden: (meter) => meter.status === "Active",
         onClick: onStatusChange,
       },
     );
@@ -206,15 +186,8 @@ export default function MeterTable({
         >
           <Button
             variant="danger"
-            disabled={
-              activeCount === 0 ||
-              loading ||
-              Boolean(error) ||
-              saving
-            }
-            onClick={() =>
-              setConfirmIds([...currentIds])
-            }
+            disabled={activeCount === 0 || loading || Boolean(error) || saving}
+            onClick={() => setConfirmIds([...currentIds])}
           >
             Deactivate selected ({activeCount})
           </Button>
@@ -235,7 +208,7 @@ export default function MeterTable({
         data={data}
         columns={columns}
         actions={actions}
-        getRowId={meter => meter.id}
+        getRowId={(meter) => meter.id}
         loading={loading}
         error={error}
         page={page}
@@ -247,7 +220,7 @@ export default function MeterTable({
         onPageSizeChange={onPageSizeChange}
         selectable={Boolean(onBulkDeactivated)}
         selectedIds={currentIds}
-        onSelectionChange={ids => {
+        onSelectionChange={(ids) => {
           if (!saving) {
             setSelectedIds(ids);
           }
@@ -271,9 +244,7 @@ export default function MeterTable({
             setConfirmIds([]);
           }
         }}
-        onConfirm={() =>
-          void handleBulkDeactivate()
-        }
+        onConfirm={() => void handleBulkDeactivate()}
       />
     </>
   );
