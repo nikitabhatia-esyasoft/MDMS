@@ -6,6 +6,7 @@ import { useFetch } from "../../../shared/hooks/useFetch";
 
 import type { Meter } from "../../../shared/types/models";
 import { useTableQuery } from "../../../shared/hooks/useTableQuery";
+import ExportCsvButton from "../../../shared/components/ExportCsvButton";
 
 import {
   formatDate,
@@ -152,6 +153,21 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
           />
         )}
       </div>
+      <div style={{ margin: "16px 0" }}>
+        <ExportCsvButton
+          resource="meters"
+          query={{
+            search: debouncedSearch,
+            searchField: "id",
+            filters: {
+              zoneId: selectedZoneId || undefined,
+              status: status || undefined,
+            },
+            sort: table.sortState,
+          }}
+          disabled={query.loading || search !== debouncedSearch}
+        />
+      </div>
 
       <MeterTable
         data={query.data?.data ?? []}
@@ -168,6 +184,19 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
         onSortChange={table.setSortState}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
+        key={JSON.stringify([
+          zoneId,
+          page,
+          pageSize,
+          search,
+          status,
+          sort,
+          table.getFilter("zoneId"),
+        ])}
+        onBulkDeactivated={() => {
+          setPage(1);
+          query.refresh();
+        }}
       />
 
       <Modal
