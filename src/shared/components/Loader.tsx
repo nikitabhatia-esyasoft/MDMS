@@ -1,3 +1,4 @@
+import { useUiText } from "../i18n/useUiText";
 interface LoaderProps {
   size?: "sm" | "md" | "lg";
   message?: string;
@@ -9,6 +10,7 @@ function Loader({
   message = "Loading...",
   fullPage = false,
 }: LoaderProps) {
+  const tr = useUiText();
   return (
     <div
       className={`loader-container ${fullPage ? "loader-full-page" : ""}`}
@@ -16,7 +18,7 @@ function Loader({
     >
       <div className={`loader-spinner loader-${size}`} aria-hidden="true" />
 
-      <span>{message}</span>
+      <span>{tr(message)}</span>
     </div>
   );
 }

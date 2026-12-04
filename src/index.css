@@ -68,3 +68,34 @@ textarea:focus-visible {
     scroll-behavior: auto !important;
   }
 }
+
+html[lang="hi"] body {
+  font-family: "Nirmala UI", "Noto Sans Devanagari", Mangal, sans-serif;
+}
+
+html[lang="hi"] button,
+html[lang="hi"] input,
+html[lang="hi"] select,
+html[lang="hi"] textarea {
+  font-family: inherit;
+}
+
+html[lang="hi"] .sidebar-label {
+  line-height: 1.5;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+html[lang="hi"] .sidebar-role {
+  line-height: 1.5;
+}
+
+html[lang="hi"] .ui-button {
+  line-height: 1.5;
+}
+
+.language-select {
+  min-width: 85px;
+  max-width: 120px;
+  cursor: pointer;
+}

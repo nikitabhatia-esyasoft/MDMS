@@ -10,6 +10,8 @@ import {
   CheckCheck,
 } from "lucide-react";
 
+import { useUiText } from "../i18n/useUiText";
+
 import { Link } from "react-router-dom";
 
 import { Button } from "../components";
@@ -35,7 +37,7 @@ export default function NotificationBell({
   role: Role;
 }) {
   const [open, setOpen] = useState(false);
-
+  const tr = useUiText();
   const containerRef =
     useRef<HTMLDivElement>(null);
 
@@ -156,7 +158,7 @@ export default function NotificationBell({
         >
           <div className="notification-dropdown-header">
             <div>
-              <h3>Notifications</h3>
+              <h3>{tr("Notifications")}</h3>
 
               <small>
                 {count === undefined
@@ -176,7 +178,7 @@ export default function NotificationBell({
               }
               onClick={() => void markAllRead()}
             >
-              Mark all as read
+             {tr("Mark all as read")}
             </Button>
           </div>
 
@@ -202,7 +204,7 @@ export default function NotificationBell({
               </div>
             ) : !data?.notifications.length ? (
               <p className="notification-dropdown-message">
-                No notifications available.
+                {tr("No notifications")}
               </p>
             ) : (
               data.notifications.map(notification => (
@@ -257,8 +259,8 @@ export default function NotificationBell({
             onClick={() => setOpen(false)}
           >
             {role === "user"
-              ? "View all notifications"
-              : "View operational alerts"}
+              ? tr("View all notifications")
+              : tr("View operational alerts")}
           </Link>
         </section>
       )}

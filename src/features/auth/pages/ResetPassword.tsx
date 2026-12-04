@@ -2,6 +2,8 @@ import { useState } from "react";
 
 import { useForm, useWatch } from "react-hook-form";
 
+import { useUiText } from "../../../shared/i18n/useUiText";
+
 import type { SubmitHandler } from "react-hook-form";
 
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -25,6 +27,8 @@ import { resetPasswordRules } from "../utils/validation";
 import { resetPassword } from "../services/passwordRecoveryService";
 
 export default function ResetPassword() {
+  const tr = useUiText();
+
   const navigate = useNavigate();
 
   const { logout } = useAuth();
@@ -151,7 +155,7 @@ export default function ResetPassword() {
             >
               {rule.valid ? <CheckCircle2 size={16} /> : <Circle size={16} />}
 
-              {rule.label}
+              {tr(rule.label)}
             </div>
           ))}
         </div>
@@ -176,7 +180,7 @@ export default function ResetPassword() {
             <p className="form-error">{serverError}</p>
 
             <Link to="/forgot-password" className="auth-link">
-              Request a new reset link
+              {tr("Request another link")}
             </Link>
           </div>
         )}

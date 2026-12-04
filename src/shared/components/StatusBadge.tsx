@@ -1,3 +1,5 @@
+import { useUiText } from "../i18n/useUiText";
+
 export type Status =
   | "Active"
   | "Inactive"
@@ -47,13 +49,20 @@ interface StatusBadgeProps {
   status: Status;
 }
 
-function StatusBadge({ status }: StatusBadgeProps) {
+function StatusBadge({
+  status,
+}: StatusBadgeProps) {
+  const tr = useUiText();
+
   const variant = statusVariants[status];
 
   return (
-    <span className={`status-badge status-${variant}`}>
+    <span
+      className={`status-badge status-${variant}`}
+    >
       <span className="status-dot" />
-      {status}
+
+      {tr(status)}
     </span>
   );
 }

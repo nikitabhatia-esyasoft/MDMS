@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUiText } from "../../../shared/i18n/useUiText";
 
 import { useForm } from "react-hook-form";
 
@@ -23,6 +24,7 @@ import { emailRules } from "../utils/validation";
 import { forgotPassword } from "../services/passwordRecoveryService";
 
 export default function ForgotPassword() {
+  const tr = useUiText();
   const navigate = useNavigate();
 
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
@@ -120,7 +122,7 @@ export default function ForgotPassword() {
               })
             }
           >
-            Back to login
+            {tr("Back to login")}
           </Button>
 
           <Button
@@ -164,7 +166,7 @@ export default function ForgotPassword() {
 
         {serverError && (
           <p className="form-error" role="alert">
-            {serverError}
+            {tr(serverError)}
           </p>
         )}
 

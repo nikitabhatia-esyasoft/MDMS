@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import type { ComponentPropsWithRef } from "react";
+import { useUiText } from "../i18n/useUiText";
 interface InputProps extends ComponentPropsWithRef<"input"> {
   label?: string;
   error?: string;
@@ -16,6 +17,7 @@ function Input({
   className = "",
   ...props
 }: InputProps) {
+  const tr = useUiText();
   const generatedId = useId();
 
   const inputId = id ?? generatedId;
@@ -26,7 +28,7 @@ function Input({
     <div className="form-field">
       {label && (
         <label htmlFor={inputId} className="form-label">
-          {label}
+          {tr(label)}
 
           {required && <span className="required-mark"> *</span>}
         </label>
@@ -34,6 +36,7 @@ function Input({
 
       <input
         {...props}
+        placeholder={props.placeholder ? tr(props.placeholder) : undefined}
         id={inputId}
         required={required}
         aria-invalid={Boolean(error)}
@@ -46,7 +49,7 @@ function Input({
           id={descriptionId}
           className={error ? "form-error" : "form-helper"}
         >
-          {error || helperText}
+          {tr(error || helperText || "")}
         </span>
       )}
     </div>

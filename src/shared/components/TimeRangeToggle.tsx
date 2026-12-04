@@ -1,3 +1,5 @@
+import { useUiText } from "../i18n/useUiText";
+
 export type TimeRange =
   | "day"
   | "week"
@@ -27,11 +29,13 @@ function TimeRangeToggle({
     "year",
   ],
 }: TimeRangeToggleProps) {
+  const tr = useUiText();
+
   return (
     <div
       className="time-range-toggle"
       role="group"
-      aria-label="Chart time range"
+      aria-label={tr("Chart time range")}
     >
       {options.map((option) => (
         <button
@@ -45,7 +49,7 @@ function TimeRangeToggle({
           }`}
           onClick={() => onChange(option)}
         >
-          {rangeLabels[option]}
+          {tr(rangeLabels[option])}
         </button>
       ))}
     </div>

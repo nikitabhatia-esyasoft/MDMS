@@ -3,6 +3,7 @@ import {
   useId,
   useRef,
 } from "react";
+import { useUiText } from "../i18n/useUiText";
 
 import type { ReactNode } from "react";
 
@@ -37,6 +38,7 @@ function Modal({
   size = "md",
   closeOnBackdrop = true,
 }: ModalProps) {
+  const tr = useUiText();
   const dialogRef =
     useRef<HTMLDialogElement>(null);
 
@@ -91,12 +93,12 @@ function Modal({
         <div className="modal-header">
           <div>
             <h2 id={titleId}>
-              {title}
+              {tr(title)}
             </h2>
 
             {description && (
               <p id={descriptionId}>
-                {description}
+                {tr(description)}
               </p>
             )}
           </div>

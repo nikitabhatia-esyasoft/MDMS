@@ -1,6 +1,7 @@
 import { useId } from "react";
 
 import type { SelectHTMLAttributes } from "react";
+import { useUiText } from "../i18n/useUiText";
 
 export interface SelectOption {
   label: string;
@@ -25,6 +26,7 @@ function Select({
   className = "",
   ...props
 }: SelectProps) {
+  const tr = useUiText();
   const generatedId = useId();
 
   const selectId = id ?? generatedId;
@@ -33,7 +35,7 @@ function Select({
     <div className="form-field">
       {label && (
         <label htmlFor={selectId} className="form-label">
-          {label}
+          {tr(label)}
           {required && <span className="required-mark"> *</span>}
         </label>
       )}
@@ -48,7 +50,7 @@ function Select({
       >
         {placeholder && (
           <option value="" disabled>
-            {placeholder}
+            {tr(placeholder)}
           </option>
         )}
 
@@ -58,14 +60,14 @@ function Select({
             value={option.value}
             disabled={option.disabled}
           >
-            {option.label}
+            {tr(option.label)}
           </option>
         ))}
       </select>
 
       {error && (
         <span id={`${selectId}-error`} className="form-error">
-          {error}
+          {tr(error)}
         </span>
       )}
     </div>

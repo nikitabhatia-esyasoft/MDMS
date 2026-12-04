@@ -1,28 +1,16 @@
-import {
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+import { useUiText } from "../i18n/useUiText";
 
 import type { ReactNode } from "react";
 
 import { createPortal } from "react-dom";
 
-import {
-  CircleCheck,
-  CircleAlert,
-  TriangleAlert,
-  Info,
-  X,
-} from "lucide-react";
+import { CircleCheck, CircleAlert, TriangleAlert, Info, X } from "lucide-react";
 
 import { ToastContext } from "./ToastContext";
 
-import type {
-  ToastItem,
-  ToastType,
-} from "./ToastContext";
+import type { ToastItem, ToastType } from "./ToastContext";
 
 interface ToastProviderProps {
   children: ReactNode;
@@ -35,41 +23,28 @@ const toastIcons = {
   info: Info,
 };
 
-function ToastProvider({
-  children,
-}: ToastProviderProps) {
-  const [toasts, setToasts] =
-    useState<ToastItem[]>([]);
+function ToastProvider({ children }: ToastProviderProps) {
+  const tr = useUiText();
 
-  const timersRef = useRef<
-    Map<string, ReturnType<typeof setTimeout>>
-  >(new Map());
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
 
-  const removeToast = useCallback(
-    (id: string) => {
-      setToasts((previous) =>
-        previous.filter(
-          (toast) => toast.id !== id
-        )
-      );
-
-      const timer =
-        timersRef.current.get(id);
-
-      if (timer !== undefined) {
-        clearTimeout(timer);
-        timersRef.current.delete(id);
-      }
-    },
-    []
+  const timersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map(),
   );
 
+  const removeToast = useCallback((id: string) => {
+    setToasts((previous) => previous.filter((toast) => toast.id !== id));
+
+    const timer = timersRef.current.get(id);
+
+    if (timer !== undefined) {
+      clearTimeout(timer);
+      timersRef.current.delete(id);
+    }
+  }, []);
+
   const showToast = useCallback(
-    (
-      message: string,
-      type: ToastType = "info",
-      duration = 4000
-    ) => {
+    (message: string, type: ToastType = "info", duration = 4000) => {
       const id = crypto.randomUUID();
 
       const toast: ToastItem = {
@@ -78,23 +53,17 @@ function ToastProvider({
         type,
       };
 
-      setToasts((previous) => [
-        ...previous,
-        toast,
-      ]);
+      setToasts((previous) => [...previous, toast]);
 
       if (duration > 0) {
         const timer = setTimeout(() => {
           removeToast(id);
         }, duration);
 
-        timersRef.current.set(
-          id,
-          timer
-        );
+        timersRef.current.set(id, timer);
       }
     },
-    [removeToast]
+    [removeToast],
   );
 
   useEffect(() => {
@@ -121,34 +90,22 @@ function ToastProvider({
       {createPortal(
         <div className="toast-container">
           {toasts.map((toast) => {
-            const Icon =
-              toastIcons[toast.type];
+            const Icon = toastIcons[toast.type];
 
             return (
               <div
                 key={toast.id}
                 className={`toast-item toast-${toast.type}`}
-                role={
-                  toast.type === "error"
-                    ? "alert"
-                    : "status"
-                }
+                role={toast.type === "error" ? "alert" : "status"}
               >
-                <Icon
-                  size={22}
-                  className="toast-icon"
-                />
+                <Icon size={22} className="toast-icon" />
 
-                <span className="toast-message">
-                  {toast.message}
-                </span>
+                <span className="toast-message">{tr(toast.message)}</span>
 
                 <button
                   type="button"
                   className="toast-close"
-                  onClick={() =>
-                    removeToast(toast.id)
-                  }
+                  onClick={() => removeToast(toast.id)}
                   aria-label="Dismiss notification"
                 >
                   <X size={17} />
@@ -157,7 +114,7 @@ function ToastProvider({
             );
           })}
         </div>,
-        document.body
+        document.body,
       )}
     </ToastContext.Provider>
   );

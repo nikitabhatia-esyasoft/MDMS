@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { useForm } from "react-hook-form";
+import { useUiText } from "../../../shared/i18n/useUiText";
 
 import type { SubmitHandler } from "react-hook-form";
 
@@ -28,6 +29,7 @@ import { getLoginDestination } from "../utils/loginDestination";
 import { getApiError } from "../../../services/apiError";
 
 export default function Login() {
+  const tr = useUiText();
   const navigate = useNavigate();
 
   const location = useLocation();
@@ -117,17 +119,17 @@ export default function Login() {
               disabled={isSubmitting}
               {...register("rememberMe")}
             />
-            Remember me
+            {tr("Remember me")}
           </label>
 
           <Link className="auth-link" to="/forgot-password">
-            Forgot password?
+            {tr("Forgot password?")}
           </Link>
         </div>
 
         {(serverError || sessionError) && (
           <div className="auth-error" role="alert">
-            {serverError || sessionError}
+            {tr(serverError || sessionError)}
           </div>
         )}
 

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
-
+import { useTranslation } from "react-i18next";
 interface PaginationProps {
   page: number;
   pageSize: number;
@@ -15,6 +15,7 @@ function Pagination({
   onPageChange,
   onPageSizeChange,
 }: PaginationProps) {
+  const { t } = useTranslation();
   const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
 
   const start = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
@@ -35,7 +36,11 @@ function Pagination({
   return (
     <div className="pagination">
       <span className="pagination-info">
-        Showing {start}–{end} of {totalItems}
+        {t("Showing {{start}}–{{end}} of {{total}}", {
+          start,
+          end,
+          total: totalItems,
+        })}
       </span>
 
       <div className="pagination-controls">
@@ -43,13 +48,16 @@ function Pagination({
           <select
             className="pagination-size"
             value={pageSize}
-            aria-label="Rows per page"
+            aria-label={t("Rows per page")}
             onChange={(event) => onPageSizeChange(Number(event.target.value))}
           >
-            <option value={5}>5 / page</option>
-            <option value={10}>10 / page</option>
-            <option value={20}>20 / page</option>
-            <option value={50}>50 / page</option>
+            {[5, 10, 20, 50].map((size) => (
+              <option key={size} value={size}>
+                {t("{{size}} / page", {
+                  size,
+                })}
+              </option>
+            ))}
           </select>
         )}
 
@@ -57,7 +65,7 @@ function Pagination({
           type="button"
           className="pagination-button"
           disabled={page <= 1}
-          aria-label="Previous page"
+          aria-label={t("Previous page")}
           onClick={() => onPageChange(page - 1)}
         >
           <ChevronLeft size={18} />
@@ -81,7 +89,7 @@ function Pagination({
           type="button"
           className="pagination-button"
           disabled={page >= totalPages}
-          aria-label="Next page"
+          aria-label={t("Next page")}
           onClick={() => onPageChange(page + 1)}
         >
           <ChevronRight size={18} />

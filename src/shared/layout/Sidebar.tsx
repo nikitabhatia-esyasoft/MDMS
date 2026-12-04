@@ -1,6 +1,10 @@
 import { NavLink } from "react-router-dom";
+
 import { menuConfig } from "../routes/menuConfig";
+
 import type { Role } from "../types/role";
+
+import { useUiText } from "../i18n/useUiText";
 
 interface SidebarProps {
   role: Role;
@@ -13,18 +17,25 @@ function Sidebar({
   collapsed,
   onNavigate,
 }: SidebarProps) {
+  const tr = useUiText();
+
   const items = menuConfig[role];
+
+  const roleTitle =
+    role === "user"
+      ? "Consumer Portal"
+      : role === "zone"
+        ? "Zone Administration"
+        : "Enterprise Administration";
 
   return (
     <aside
-      className={`sidebar ${collapsed ? "collapsed" : ""}`}
+      className={`sidebar ${
+        collapsed ? "collapsed" : ""
+      }`}
     >
       <div className="sidebar-role">
-        {role === "user"
-          ? "Consumer Portal"
-          : role === "zone"
-            ? "Zone Administration"
-            : "Enterprise Administration"}
+        {tr(roleTitle)}
       </div>
 
       <nav className="sidebar-nav">
@@ -35,17 +46,19 @@ function Sidebar({
             <NavLink
               key={item.path}
               to={item.path}
-              title={item.label}
-              aria-label={item.label}
+              title={tr(item.label)}
+              aria-label={tr(item.label)}
               onClick={onNavigate}
               className={({ isActive }) =>
-                `sidebar-link ${isActive ? "active" : ""}`
+                `sidebar-link ${
+                  isActive ? "active" : ""
+                }`
               }
             >
               <Icon size={20} />
 
               <span className="sidebar-label">
-                {item.label}
+                {tr(item.label)}
               </span>
             </NavLink>
           );

@@ -8,16 +8,13 @@ import {
   EllipsisVertical,
 } from "lucide-react";
 
-import type {
-  Column,
-  RowAction,
-  SortState,
-} from "../types/table";
+import type { Column, RowAction, SortState } from "../types/table";
 
 import Input from "./Input";
 import Pagination from "./Pagination";
 import Loader from "./Loader";
 import EmptyState from "./EmptyState";
+import { useUiText } from "../i18n/useUiText";
 
 interface DataTableProps<T extends object> {
   data: T[];
@@ -83,31 +80,24 @@ function DataTable<T extends object>({
   emptyTitle = "No records found",
   emptyDescription = "Try changing your search or filters.",
 }: DataTableProps<T>) {
-  const [openActionId, setOpenActionId] =
-    useState<string | null>(null);
+  const tr = useUiText();
+  const [openActionId, setOpenActionId] = useState<string | null>(null);
 
   const tableRef = useRef<HTMLDivElement>(null);
 
-  const selectAllRef =
-    useRef<HTMLInputElement>(null);
+  const selectAllRef = useRef<HTMLInputElement>(null);
 
   const currentIds = data.map(getRowId);
 
   const allSelected =
-    currentIds.length > 0 &&
-    currentIds.every((id) =>
-      selectedIds.includes(id)
-    );
+    currentIds.length > 0 && currentIds.every((id) => selectedIds.includes(id));
 
   const someSelected =
-    currentIds.some((id) =>
-      selectedIds.includes(id)
-    ) && !allSelected;
+    currentIds.some((id) => selectedIds.includes(id)) && !allSelected;
 
   useEffect(() => {
     if (selectAllRef.current) {
-      selectAllRef.current.indeterminate =
-        someSelected;
+      selectAllRef.current.indeterminate = someSelected;
     }
   }, [someSelected, loading, error, data.length]);
 
@@ -127,26 +117,14 @@ function DataTable<T extends object>({
       }
     }
 
-    document.addEventListener(
-      "click",
-      handleOutsideClick
-    );
+    document.addEventListener("click", handleOutsideClick);
 
-    document.addEventListener(
-      "keydown",
-      handleKeyDown
-    );
+    document.addEventListener("keydown", handleKeyDown);
 
     return () => {
-      document.removeEventListener(
-        "click",
-        handleOutsideClick
-      );
+      document.removeEventListener("click", handleOutsideClick);
 
-      document.removeEventListener(
-        "keydown",
-        handleKeyDown
-      );
+      document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
 
@@ -155,15 +133,10 @@ function DataTable<T extends object>({
       return;
     }
 
-    const key =
-      column.sortKey ??
-      String(column.accessor ?? column.id);
+    const key = column.sortKey ?? String(column.accessor ?? column.id);
 
     const direction =
-      sort?.key === key &&
-      sort.direction === "asc"
-        ? "desc"
-        : "asc";
+      sort?.key === key && sort.direction === "asc" ? "desc" : "asc";
 
     onSortChange({
       key,
@@ -175,16 +148,9 @@ function DataTable<T extends object>({
     if (!onSelectionChange) return;
 
     if (selectedIds.includes(id)) {
-      onSelectionChange(
-        selectedIds.filter(
-          (selectedId) => selectedId !== id
-        )
-      );
+      onSelectionChange(selectedIds.filter((selectedId) => selectedId !== id));
     } else {
-      onSelectionChange([
-        ...selectedIds,
-        id,
-      ]);
+      onSelectionChange([...selectedIds, id]);
     }
   }
 
@@ -192,25 +158,13 @@ function DataTable<T extends object>({
     if (!onSelectionChange) return;
 
     if (allSelected) {
-      onSelectionChange(
-        selectedIds.filter(
-          (id) => !currentIds.includes(id)
-        )
-      );
+      onSelectionChange(selectedIds.filter((id) => !currentIds.includes(id)));
     } else {
-      onSelectionChange([
-        ...new Set([
-          ...selectedIds,
-          ...currentIds,
-        ]),
-      ]);
+      onSelectionChange([...new Set([...selectedIds, ...currentIds])]);
     }
   }
 
-  function renderCell(
-    row: T,
-    column: Column<T>
-  ) {
+  function renderCell(row: T, column: Column<T>) {
     if (column.render) {
       return column.render(row);
     }
@@ -218,26 +172,18 @@ function DataTable<T extends object>({
     if (column.accessor !== undefined) {
       const value = row[column.accessor];
 
-      return value == null
-        ? "—"
-        : String(value);
+      return value == null ? "—" : String(value);
     }
 
     return "—";
   }
 
   return (
-    <div
-      className="data-table-card"
-      ref={tableRef}
-    >
+    <div className="data-table-card" ref={tableRef}>
       <div className="table-toolbar">
         {onSearchChange && (
           <div className="table-search">
-            <Search
-              size={18}
-              className="table-search-icon"
-            />
+            <Search size={18} className="table-search-icon" />
 
             <Input
               aria-label="Search records"
@@ -252,26 +198,19 @@ function DataTable<T extends object>({
           </div>
         )}
 
-        {selectable &&
-          selectedIds.length > 0 && (
-            <span className="table-selection-count">
-              {selectedIds.length} selected
-            </span>
-          )}
+        {selectable && selectedIds.length > 0 && (
+          <span className="table-selection-count">
+            {selectedIds.length} selected
+          </span>
+        )}
       </div>
 
       {loading ? (
         <Loader message="Loading records..." />
       ) : error ? (
-        <EmptyState
-          title="Unable to load records"
-          description={error}
-        />
+        <EmptyState title="Unable to load records" description={error} />
       ) : data.length === 0 ? (
-        <EmptyState
-          title={emptyTitle}
-          description={emptyDescription}
-        />
+        <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
         <div className="table-scroll">
           <table className="data-table">
@@ -291,13 +230,9 @@ function DataTable<T extends object>({
 
                 {columns.map((column) => {
                   const key =
-                    column.sortKey ??
-                    String(
-                      column.accessor ?? column.id
-                    );
+                    column.sortKey ?? String(column.accessor ?? column.id);
 
-                  const isSorted =
-                    sort?.key === key;
+                  const isSorted = sort?.key === key;
 
                   return (
                     <th
@@ -305,8 +240,7 @@ function DataTable<T extends object>({
                       scope="col"
                       style={{
                         width: column.width,
-                        textAlign:
-                          column.align ?? "left",
+                        textAlign: column.align ?? "left",
                       }}
                       aria-sort={
                         column.sortable
@@ -318,8 +252,7 @@ function DataTable<T extends object>({
                           : undefined
                       }
                     >
-                      {column.sortable &&
-                      onSortChange ? (
+                      {column.sortable && onSortChange ? (
                         <button
                           type="button"
                           className="table-sort-button"
@@ -328,7 +261,7 @@ function DataTable<T extends object>({
                             handleSort(column);
                           }}
                         >
-                          {column.header}
+                          {tr(column.header)}
 
                           {isSorted ? (
                             sort.direction === "asc" ? (
@@ -341,17 +274,13 @@ function DataTable<T extends object>({
                           )}
                         </button>
                       ) : (
-                        column.header
+                        tr(column.header)
                       )}
                     </th>
                   );
                 })}
 
-                {actions.length > 0 && (
-                  <th scope="col">
-                    Actions
-                  </th>
-                )}
+                {actions.length > 0 && <th scope="col">{tr("Actions")}</th>}
               </tr>
             </thead>
 
@@ -359,18 +288,15 @@ function DataTable<T extends object>({
               {data.map((row) => {
                 const id = getRowId(row);
 
-                const visibleActions =
-                  actions.filter(
-                    (action) =>
-                      !action.hidden?.(row)
-                  );
+                const visibleActions = actions.filter(
+                  (action) => !action.hidden?.(row),
+                );
 
                 return (
                   <tr
                     key={id}
                     className={
-                      selectable &&
-                      selectedIds.includes(id)
+                      selectable && selectedIds.includes(id)
                         ? "table-row-selected"
                         : ""
                     }
@@ -379,12 +305,8 @@ function DataTable<T extends object>({
                       <td className="table-checkbox-cell">
                         <input
                           type="checkbox"
-                          checked={
-                            selectedIds.includes(id)
-                          }
-                          onChange={() =>
-                            toggleRow(id)
-                          }
+                          checked={selectedIds.includes(id)}
+                          onChange={() => toggleRow(id)}
                           aria-label={`Select row ${id}`}
                         />
                       </td>
@@ -394,8 +316,7 @@ function DataTable<T extends object>({
                       <td
                         key={column.id}
                         style={{
-                          textAlign:
-                            column.align ?? "left",
+                          textAlign: column.align ?? "left",
                         }}
                       >
                         {renderCell(row, column)}
@@ -410,55 +331,36 @@ function DataTable<T extends object>({
                               type="button"
                               className="table-action-trigger"
                               aria-label={`Actions for ${id}`}
-                              aria-expanded={
-                                openActionId === id
-                              }
+                              aria-expanded={openActionId === id}
                               onClick={() =>
-                                setOpenActionId(
-                                  (previous) =>
-                                    previous === id
-                                      ? null
-                                      : id
+                                setOpenActionId((previous) =>
+                                  previous === id ? null : id,
                                 )
                               }
                             >
-                              <EllipsisVertical
-                                size={18}
-                              />
+                              <EllipsisVertical size={18} />
                             </button>
 
                             {openActionId === id && (
                               <div className="table-action-menu">
-                                {visibleActions.map(
-                                  (action) => (
-                                    <button
-                                      key={action.label}
-                                      type="button"
-                                      disabled={
-                                        action.disabled?.(
-                                          row
-                                        )
-                                      }
-                                      className={
-                                        action.danger
-                                          ? "table-action-danger"
-                                          : ""
-                                      }
-                                      onClick={() => {
-                                        setOpenActionId(
-                                          null
-                                        );
+                                {visibleActions.map((action) => (
+                                  <button
+                                    key={action.label}
+                                    type="button"
+                                    disabled={action.disabled?.(row)}
+                                    className={
+                                      action.danger ? "table-action-danger" : ""
+                                    }
+                                    onClick={() => {
+                                      setOpenActionId(null);
 
-                                        action.onClick(
-                                          row
-                                        );
-                                      }}
-                                    >
-                                      {action.icon}
-                                      {action.label}
-                                    </button>
-                                  )
-                                )}
+                                      action.onClick(row);
+                                    }}
+                                  >
+                                    {action.icon}
+                                    {tr(action.label)}
+                                  </button>
+                                ))}
                               </div>
                             )}
                           </div>

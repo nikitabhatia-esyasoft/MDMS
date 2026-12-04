@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useUiText } from "../i18n/useUiText";
 
 interface UtilityPageProps {
   code?: string;
@@ -15,6 +16,7 @@ export default function UtilityPage({
   icon,
   actions,
 }: UtilityPageProps) {
+  const tr = useUiText();
   return (
     <main className="utility-page">
       <div className="utility-content">
@@ -29,9 +31,9 @@ export default function UtilityPage({
           </div>
         )}
 
-        <h1>{title}</h1>
+        <h1>{tr(title)}</h1>
 
-        <p>{description}</p>
+        <p>{tr(description)}</p>
 
         {actions && (
           <div className="utility-actions">

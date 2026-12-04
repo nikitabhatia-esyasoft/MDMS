@@ -1,10 +1,23 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type {
+  ButtonHTMLAttributes,
+  ReactNode,
+} from "react";
 
-type ButtonVariant = "primary" | "secondary" | "danger" | "ghost";
+import { useUiText } from "../i18n/useUiText";
 
-type ButtonSize = "sm" | "md" | "lg";
+type ButtonVariant =
+  | "primary"
+  | "secondary"
+  | "danger"
+  | "ghost";
 
-interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+type ButtonSize =
+  | "sm"
+  | "md"
+  | "lg";
+
+interface ButtonProps
+  extends ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
@@ -22,6 +35,8 @@ function Button({
   type = "button",
   ...props
 }: ButtonProps) {
+  const tr = useUiText();
+
   return (
     <button
       {...props}
@@ -30,9 +45,15 @@ function Button({
       aria-busy={loading}
       className={`ui-button button-${variant} button-${size} ${className}`}
     >
-      {loading ? <span className="button-spinner" /> : icon}
+      {loading
+        ? <span className="button-spinner" />
+        : icon}
 
-      {loading ? "Loading..." : children}
+      {loading
+        ? tr("Loading...")
+        : typeof children === "string"
+          ? tr(children)
+          : children}
     </button>
   );
 }
