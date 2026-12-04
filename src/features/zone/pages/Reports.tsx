@@ -19,6 +19,8 @@ import {
   EmptyState,
 } from "../../../shared/components";
 
+import ConsumptionTrend from "../../../shared/components/ConsumptionTrend";
+
 import DocumentDownloadButton from "../../../shared/components/DocumentDownloadButton";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
@@ -298,6 +300,13 @@ export default function Reports() {
               </LineChart>
             </ResponsiveContainer>
           </ChartCard>
+
+          <ConsumptionTrend
+            title="Selected meters — period analysis"
+            zoneId={zoneId}
+            meterIds={report.meterIds}
+            date={report.to}
+          />
 
           <section className="zone-panel">
             <h2>Consumption summary</h2>

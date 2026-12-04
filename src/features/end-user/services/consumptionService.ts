@@ -1,4 +1,6 @@
-import { getReadingComparison } from "../../../shared/utils/dateRange";
+import {
+  getConsumptionAnalytics,
+} from "../../../shared/services/consumptionAnalyticsService";
 import type { ReadingRange } from "../../../shared/utils/dateRange";
 
 import { getCollection, getList } from "../../../services/api";
@@ -8,16 +10,25 @@ import type { Meter, BillDay } from "../../../shared/types/models";
 import type { ListQuery } from "../../../shared/types/api";
 
 import type { ConsumptionRange, ConsumptionPoint } from "../types/consumption";
-export function getConsumptionSeries(
+export async function getConsumptionSeries(
   meterId: string,
   range: ConsumptionRange,
   signal?: AbortSignal,
 ): Promise<ConsumptionPoint[]> {
-  void meterId;
-  void range;
-  void signal;
+  const result = await getConsumptionAnalytics(
+    {
+      range,
+      meterIds: [meterId],
+    },
+    signal,
+  );
 
-  return Promise.resolve([]);
+  return result.points.map(point => ({
+    label: point.label,
+    units: point.units,
+    previousUnits:
+      point.previousUnits ?? undefined,
+  }));
 }
 
 export function getUserMeters(userId: string, signal?: AbortSignal) {
@@ -52,16 +63,15 @@ export async function getLatestReadingDate(
   meterId: string,
   signal?: AbortSignal,
 ) {
-  const page = await getList<BillDay>(
-    "/billDays",
+  const result = await getConsumptionAnalytics(
     {
-      filters: { meterId },
-      pageSize: 1,
-      sort: { key: "date", direction: "desc" },
+      range: "day",
+      meterIds: [meterId],
     },
     signal,
   );
-  return page.data[0]?.date;
+
+  return result.referenceDate;
 }
 
 export async function getReadingComparisonSeries(
@@ -70,28 +80,32 @@ export async function getReadingComparisonSeries(
   date: string,
   signal?: AbortSignal,
 ) {
-  const periods = getReadingComparison(range, date);
-  const load = ({ from, to }: { from: string; to: string }) =>
-    getCollection<BillDay>(
-      "/billDays",
-      { meterId, "date:gte": from, "date:lte": to, _sort: "date" },
-      signal,
-    );
-  const [current, previous] = await Promise.all([
-    load(periods.current),
-    load(periods.previous),
-  ]);
-  const dayOffset = (value: string, start: string) =>
-    (Date.parse(value) - Date.parse(start)) / 86400000;
-  const prior = new Map(
-    previous.map((row) => [
-      dayOffset(row.date, periods.previous.from),
-      row.consumption,
-    ]),
+  const result = await getConsumptionAnalytics(
+    {
+      range,
+      date,
+      meterIds: [meterId],
+    },
+    signal,
   );
-  return current.map((row) => ({
-    label: row.date.slice(5),
-    units: row.consumption,
-    previousUnits: prior.get(dayOffset(row.date, periods.current.from)),
+
+  const hasData = result.points.some(
+    point =>
+      point.readingCount > 0 ||
+      point.previousReadingCount > 0,
+  );
+
+  if (!hasData) return [];
+
+  return result.points.map(point => ({
+    label: point.label,
+
+    units: point.readingCount > 0
+      ? point.units
+      : null,
+
+    previousUnits: point.previousReadingCount > 0
+      ? point.previousUnits
+      : null,
   }));
 }

@@ -11,6 +11,8 @@ import type {
 
 import type { ListQuery } from "../../../shared/types/api";
 
+import { getConsumptionAnalytics } from "../../../shared/services/consumptionAnalyticsService";
+
 export function getEnterpriseZones(
   query: ListQuery = {},
   signal?: AbortSignal,
@@ -72,10 +74,9 @@ export function getEnterpriseSettings(signal?: AbortSignal) {
 }
 export interface ZoneUsage {
   zone: string;
-  current: number;
+  current: number | null;
   previous: number | null;
 }
-
 export interface UserStatusSnapshot {
   id: string;
   year: number;
@@ -95,16 +96,33 @@ export function getZoneAdmins(signal?: AbortSignal) {
   return getCollection<User>("/users", { role: "zone", _sort: "name" }, signal);
 }
 
-export function getZoneUsage(
-  range: "week" | "month" | "year",
+export async function getZoneUsage(
+  range: "day" | "week" | "month" | "year",
   signal?: AbortSignal,
   average = false,
 ): Promise<ZoneUsage[]> {
-  void range;
-  void signal;
-  void average;
+  const result = await getConsumptionAnalytics(
+    {
+      range,
+    },
+    signal,
+  );
 
-  return Promise.resolve([]);
+  return result.zones.map(zone => ({
+    zone: zone.zoneName,
+
+    current:
+      zone.readingCount === 0
+        ? null
+        : average
+          ? zone.current / zone.recordedBuckets
+          : zone.current,
+
+    previous:
+      average
+        ? null
+        : zone.previous,
+  }));
 }
 
 export function getMonthlyZoneUsage(signal?: AbortSignal) {
