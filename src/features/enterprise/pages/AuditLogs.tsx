@@ -18,6 +18,7 @@ import type { Column } from "../../../shared/types/table";
 import EnterpriseTable from "../components/EnterpriseTable";
 
 import { getAuditLogs } from "../services/enterpriseService";
+import ExportCsvButton from "../../../shared/components/ExportCsvButton";
 
 const columns: Column<AuditLog>[] = [
   {
@@ -55,35 +56,49 @@ const columns: Column<AuditLog>[] = [
   },
 ];
 
+function getAuditFilters(status: string, date: string) {
+  const start = new Date(`${date}T00:00:00Z`);
+
+  const validDate =
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(start.getTime());
+
+  const end = new Date(start.getTime() + 86400000);
+
+  return {
+    status: status || undefined,
+
+    "timestamp:gte": validDate ? start.toISOString() : undefined,
+
+    "timestamp:lt": validDate ? end.toISOString() : undefined,
+  };
+}
+
 export default function AuditLogs() {
-  const table = useTableQuery();
+  const table = useTableQuery("-timestamp", [
+    "id",
+    "timestamp",
+    "userName",
+    "action",
+    "resource",
+    "status",
+  ]);
 
   const status = table.getFilter("status");
 
   const date = table.getFilter("date");
 
   const load = useCallback(
-    (query: ListQuery, signal: AbortSignal) => {
-      const start = new Date(`${date}T00:00:00Z`);
-
-      const validDate =
-        /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(start.getTime());
-
-      const end = new Date(start.getTime() + 86400000);
-
-      return getAuditLogs(
+    (query: ListQuery, signal: AbortSignal) =>
+      getAuditLogs(
         {
           ...query,
           filters: {
             ...query.filters,
-            status: status || undefined,
-            "timestamp:gte": validDate ? start.toISOString() : undefined,
-            "timestamp:lt": validDate ? end.toISOString() : undefined,
+            ...getAuditFilters(status, date),
           },
         },
         signal,
-      );
-    },
+      ),
     [status, date],
   );
 
@@ -92,6 +107,18 @@ export default function AuditLogs() {
       <PageHeader
         title="Audit Logs"
         subtitle="Review recorded actions and their outcomes."
+        actions={
+          <ExportCsvButton
+            resource="audit-logs"
+            query={{
+              search: table.debouncedSearch,
+              searchField: "userName",
+              sort: table.sortState,
+              filters: getAuditFilters(status, date),
+            }}
+            disabled={table.search !== table.debouncedSearch}
+          />
+        }
       />
 
       <div className="enterprise-filters">

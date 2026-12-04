@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import CsvImportButton from "../components/CsvImportButton";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTableQuery } from "../../../shared/hooks/useTableQuery";
-
+import ExportCsvButton from "../../../shared/components/ExportCsvButton";
 import { Plus } from "lucide-react";
 
 import {
@@ -126,7 +126,22 @@ export default function MeterManagement() {
         subtitle="Manage meters assigned to your zone."
         actions={
           <>
+            <ExportCsvButton
+              resource="meters"
+              query={{
+                search: debouncedSearch,
+                searchField: "id",
+                filters: {
+                  zoneId,
+                  status: status || undefined,
+                },
+                sort: table.sortState,
+              }}
+              disabled={query.loading || search !== debouncedSearch}
+            />
+
             <CsvImportButton kind="meters" onImported={query.refresh} />
+
             <Button icon={<Plus size={18} />} onClick={() => setAddOpen(true)}>
               Add meter
             </Button>
@@ -180,6 +195,11 @@ export default function MeterManagement() {
           onPageSizeChange={setPageSize}
           sort={table.sortState}
           onSortChange={table.setSortState}
+          key={JSON.stringify([zoneId, page, pageSize, search, status, sort])}
+          onBulkDeactivated={() => {
+            setPage(1);
+            query.refresh();
+          }}
         />
       </section>
 

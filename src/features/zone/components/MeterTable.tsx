@@ -1,24 +1,50 @@
-import { DataTable, StatusBadge } from "../../../shared/components";
+import { useState } from "react";
+
+import {
+  Button,
+  ConfirmDialog,
+  DataTable,
+  StatusBadge,
+} from "../../../shared/components";
+
+import { useToast } from "../../../shared/toast/useToast";
+
+import { getApiError } from "../../../services/apiError";
+
+import { bulkDeactivateMeters } from "../../../shared/services/bulkMeterService";
+
 import type { Meter } from "../../../shared/types/models";
-import type { Column, RowAction } from "../../../shared/types/table";
+
+import type {
+  Column,
+  RowAction,
+  SortState,
+} from "../../../shared/types/table";
+
 import { formatUnits } from "../../../shared/utils/format";
-import type { SortState } from "../../../shared/types/table";
 
 interface MeterTableProps {
   data: Meter[];
   loading: boolean;
   error?: string;
+
   page: number;
   pageSize: number;
   totalItems: number;
+
   showZone?: boolean;
+
+  sort?: SortState;
+  onSortChange?: (sort: SortState) => void;
+
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
+
   onView: (meter: Meter) => void;
   onEdit?: (meter: Meter) => void;
   onStatusChange?: (meter: Meter) => void;
-  sort?: SortState;
-  onSortChange?: (sort: SortState) => void;
+
+  onBulkDeactivated?: () => void;
 }
 
 export default function MeterTable({
@@ -29,14 +55,70 @@ export default function MeterTable({
   pageSize,
   totalItems,
   showZone,
+  sort,
+  onSortChange,
   onPageChange,
   onPageSizeChange,
   onView,
   onEdit,
   onStatusChange,
-  sort,
-  onSortChange,
+  onBulkDeactivated,
 }: MeterTableProps) {
+  const { showToast } = useToast();
+
+  const [selectedIds, setSelectedIds] =
+    useState<string[]>([]);
+
+  const [confirmIds, setConfirmIds] =
+    useState<string[]>([]);
+
+  const [saving, setSaving] =
+    useState(false);
+
+  const currentIds = selectedIds.filter(
+    id => data.some(meter => meter.id === id),
+  );
+
+  const activeCount = data.filter(
+    meter =>
+      currentIds.includes(meter.id) &&
+      meter.status === "Active",
+  ).length;
+
+  async function handleBulkDeactivate() {
+    if (saving || confirmIds.length === 0) {
+      return;
+    }
+
+    setSaving(true);
+
+    try {
+      const result =
+        await bulkDeactivateMeters(confirmIds);
+
+      showToast(
+        `${result.deactivated} meters deactivated. ` +
+        `${result.alreadyInactive} already inactive.`,
+        "success",
+      );
+
+      setSelectedIds([]);
+      setConfirmIds([]);
+
+      onBulkDeactivated?.();
+    } catch (error) {
+      showToast(
+        getApiError(
+          error,
+          "Unable to deactivate meters.",
+        ),
+        "error",
+      );
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const columns: Column<Meter>[] = [
     {
       id: "id",
@@ -55,7 +137,9 @@ export default function MeterTable({
       header: "Status",
       sortable: true,
       sortKey: "status",
-      render: (meter) => <StatusBadge status={meter.status} />,
+      render: meter => (
+        <StatusBadge status={meter.status} />
+      ),
     },
     {
       id: "lastReading",
@@ -63,7 +147,8 @@ export default function MeterTable({
       sortable: true,
       sortKey: "lastReading",
       align: "right",
-      render: (meter) => formatUnits(meter.lastReading),
+      render: meter =>
+        formatUnits(meter.lastReading),
     },
   ];
 
@@ -77,39 +162,119 @@ export default function MeterTable({
   }
 
   const actions: RowAction<Meter>[] = [
-    { label: "View details", onClick: onView },
+    {
+      label: "View details",
+      onClick: onView,
+    },
   ];
-  if (onEdit) actions.push({ label: "Edit", onClick: onEdit });
-  if (onStatusChange)
+
+  if (onEdit) {
+    actions.push({
+      label: "Edit",
+      onClick: onEdit,
+    });
+  }
+
+  if (onStatusChange) {
     actions.push(
       {
         label: "Deactivate",
         danger: true,
-        hidden: (meter) => meter.status !== "Active",
+        hidden: meter =>
+          meter.status !== "Active",
         onClick: onStatusChange,
       },
       {
         label: "Activate",
-        hidden: (meter) => meter.status === "Active",
+        hidden: meter =>
+          meter.status === "Active",
         onClick: onStatusChange,
       },
     );
+  }
 
   return (
-    <DataTable<Meter>
-      data={data}
-      columns={columns}
-      actions={actions}
-      getRowId={(meter) => meter.id}
-      loading={loading}
-      error={error}
-      page={page}
-      pageSize={pageSize}
-      totalItems={totalItems}
-      onPageChange={onPageChange}
-      onPageSizeChange={onPageSizeChange}
-      sort={sort}
-      onSortChange={onSortChange}
-    />
+    <>
+      {onBulkDeactivated && (
+        <div
+          style={{
+            display: "flex",
+            gap: 12,
+            alignItems: "center",
+            marginBottom: 16,
+          }}
+        >
+          <Button
+            variant="danger"
+            disabled={
+              activeCount === 0 ||
+              loading ||
+              Boolean(error) ||
+              saving
+            }
+            onClick={() =>
+              setConfirmIds([...currentIds])
+            }
+          >
+            Deactivate selected ({activeCount})
+          </Button>
+
+          {currentIds.length > 0 && (
+            <Button
+              variant="ghost"
+              disabled={saving}
+              onClick={() => setSelectedIds([])}
+            >
+              Clear selection
+            </Button>
+          )}
+        </div>
+      )}
+
+      <DataTable<Meter>
+        data={data}
+        columns={columns}
+        actions={actions}
+        getRowId={meter => meter.id}
+        loading={loading}
+        error={error}
+        page={page}
+        pageSize={pageSize}
+        totalItems={totalItems}
+        sort={sort}
+        onSortChange={onSortChange}
+        onPageChange={onPageChange}
+        onPageSizeChange={onPageSizeChange}
+        selectable={Boolean(onBulkDeactivated)}
+        selectedIds={currentIds}
+        onSelectionChange={ids => {
+          if (!saving) {
+            setSelectedIds(ids);
+          }
+        }}
+      />
+
+      <ConfirmDialog
+        open={confirmIds.length > 0}
+        title="Deactivate selected meters"
+        message={
+          `Deactivate the active meters among ` +
+          `${confirmIds.length} selected records? ` +
+          `Already inactive meters will be skipped. ` +
+          `Historical readings and bills will be preserved.`
+        }
+        confirmLabel="Deactivate meters"
+        danger
+        loading={saving}
+        onCancel={() => {
+          if (!saving) {
+            setConfirmIds([]);
+          }
+        }}
+        onConfirm={() =>
+          void handleBulkDeactivate()
+        }
+      />
+    </>
   );
 }
