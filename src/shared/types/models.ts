@@ -4,9 +4,15 @@ export type EntityStatus = "Active" | "Deactivated";
 
 export type BillStatus = "Paid" | "Pending" | "Overdue";
 
-export type AlertSeverity = "Low" | "Medium" | "High" | "Critical";
+export type AlertSeverity =
+  | "Low"
+  | "Medium"
+  | "High"
+  | "Critical"
+  | "Info"
+  | "Warning";
 
-export type AlertStatus = "Open" | "Resolved";
+export type AlertStatus = "Open" | "Acknowledged" | "Resolved";
 
 export type TariffCategory = "Residential" | "Commercial";
 
@@ -15,7 +21,11 @@ export type NotificationType =
   | "payment_due"
   | "payment_received"
   | "high_consumption"
-  | "maintenance";
+  | "maintenance"
+  | "general"
+  | "bill"
+  | "alert"
+  | "account";
 
 export interface Zone {
   id: string;

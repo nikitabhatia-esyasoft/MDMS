@@ -101,10 +101,12 @@ export default function Alerts() {
           value={severity}
           options={[
             { label: "All severities", value: "" },
-            ...["Critical", "High", "Medium", "Low"].map((value) => ({
-              label: value,
-              value,
-            })),
+            ...["Critical", "High", "Medium", "Low", "Warning", "Info"].map(
+              (value) => ({
+                label: value,
+                value,
+              }),
+            ),
           ]}
           onChange={(event) => setSeverity(event.target.value)}
         />
@@ -113,7 +115,10 @@ export default function Alerts() {
           value={status}
           options={[
             { label: "All statuses", value: "" },
-            ...["Open", "Resolved"].map((value) => ({ label: value, value })),
+            ...["Open", "Acknowledged", "Resolved"].map((value) => ({
+              label: value,
+              value,
+            })),
           ]}
           onChange={(event) => setStatus(event.target.value)}
         />
@@ -128,7 +133,7 @@ export default function Alerts() {
           { label: "View alert", onClick: setSelected },
           {
             label: "Resolve",
-            hidden: () => true,
+            hidden: (row) => row.status === "Resolved",
             onClick: setResolving,
           },
         ]}

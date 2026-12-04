@@ -449,3 +449,110 @@
   color: var(--color-text-muted);
   overflow-wrap: anywhere;
 }
+
+.notification-container {
+  position: relative;
+}
+
+.notification-dropdown {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+  width: 390px;
+  max-width: calc(100vw - 24px);
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-md);
+  z-index: 60;
+  overflow: hidden;
+}
+
+.notification-dropdown-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notification-dropdown-header h3 {
+  font-size: 16px;
+  margin: 0 0 4px;
+}
+
+.notification-dropdown-header small {
+  color: var(--color-text-muted);
+}
+
+.notification-dropdown-list {
+  max-height: 380px;
+  overflow-y: auto;
+}
+
+.notification-dropdown-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.notification-dropdown-unread {
+  background: var(--color-info-bg);
+  border-left: 3px solid var(--color-primary);
+}
+
+.notification-dropdown-content {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notification-dropdown-content strong {
+  font-size: 14px;
+}
+
+.notification-dropdown-content p {
+  margin: 5px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-text-secondary);
+}
+
+.notification-dropdown-content time {
+  font-size: 11px;
+  color: var(--color-text-muted);
+}
+
+.notification-dropdown-message {
+  padding: 24px 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
+.notification-dropdown-footer {
+  display: block;
+  padding: 14px;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary);
+}
+
+.notification-dropdown-footer:hover {
+  background: var(--color-surface-hover);
+}
+
+@media (max-width: 600px) {
+  .notification-dropdown {
+    position: fixed;
+    top: 64px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+  }
+}

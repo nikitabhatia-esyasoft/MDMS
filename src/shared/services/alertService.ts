@@ -1,8 +1,27 @@
-export const alertsChanged = "mdms:alerts-changed";
+import API from "../../services/http";
 
-export function resolveAlert(alertId: string, zoneId?: string): Promise<void> {
-  void alertId;
+import {
+  notificationsChanged,
+} from "./notificationService";
+
+export const alertsChanged =
+  "mdms:alerts-changed";
+
+export async function resolveAlert(
+  alertId: string,
+  zoneId?: string,
+): Promise<void> {
   void zoneId;
 
-  return Promise.reject(new Error("Alert resolution is not available yet."));
+  await API.patch(
+    `/alerts/${encodeURIComponent(alertId)}/resolve`,
+  );
+
+  window.dispatchEvent(
+    new Event(alertsChanged),
+  );
+
+  window.dispatchEvent(
+    new Event(notificationsChanged),
+  );
 }
