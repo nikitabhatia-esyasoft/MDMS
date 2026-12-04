@@ -15,6 +15,7 @@ import { useFetch } from "../../../shared/hooks/useFetch";
 
 import { formatDate } from "../../../shared/utils/format";
 import ZoneUsageChart from "../components/ZoneUsageChart";
+import ZoneMap from "../components/ZoneMap";
 
 import { getEnterpriseDashboard } from "../services/enterpriseService";
 import ConsumptionTrend from "../../../shared/components/ConsumptionTrend";
@@ -124,6 +125,7 @@ export default function Dashboard() {
       </div>
 
       <ConsumptionTrend title="Enterprise consumption trend" />
+      <ZoneMap />
     </div>
   );
 }
