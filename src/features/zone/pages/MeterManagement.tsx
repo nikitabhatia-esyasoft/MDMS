@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-
+import CsvImportButton from "../components/CsvImportButton";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
@@ -125,9 +125,12 @@ export default function MeterManagement() {
         title="Meter Management"
         subtitle="Manage meters assigned to your zone."
         actions={
-          <Button icon={<Plus size={18} />} onClick={() => setAddOpen(true)}>
-            Add meter
-          </Button>
+          <>
+            <CsvImportButton kind="meters" onImported={query.refresh} />
+            <Button icon={<Plus size={18} />} onClick={() => setAddOpen(true)}>
+              Add meter
+            </Button>
+          </>
         }
       />
 

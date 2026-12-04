@@ -1,5 +1,6 @@
 import { useCallback, useState } from "react";
 import type { FormEvent } from "react";
+import CsvImportButton from "../components/CsvImportButton";
 
 import {
   PageHeader,
@@ -284,9 +285,12 @@ export default function UserManagement() {
         title="Customer Management"
         subtitle="Create and manage customers in your assigned zone."
         actions={
-          <Button disabled={!zoneId} onClick={() => openForm("add")}>
-            Add customer
-          </Button>
+          <>
+            <CsvImportButton kind="customers" onImported={query.refresh} />
+            <Button disabled={!zoneId} onClick={() => openForm("add")}>
+              Add customer
+            </Button>
+          </>
         }
       />
 
@@ -298,7 +302,6 @@ export default function UserManagement() {
             value={search}
             onChange={(event) => {
               setSearch(event.target.value);
-              setPage(1);
             }}
           />
 
@@ -318,7 +321,6 @@ export default function UserManagement() {
             ]}
             onChange={(event) => {
               setStatus(event.target.value);
-              setPage(1);
             }}
           />
         </div>
