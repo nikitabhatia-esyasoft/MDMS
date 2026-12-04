@@ -33,8 +33,12 @@ export default function ZoneUsageChart({
       height={320}
       loading={loading}
       error={error}
-      empty={!data?.length}
-      emptyMessage="Consumption analytics integration is pending."
+      empty={
+        !data?.some(
+          (row) => row.current !== null || (compare && row.previous !== null),
+        )
+      }
+      emptyMessage="No consumption readings are available for this period."
     >
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data ?? []} margin={{ top: 12, right: 12 }}>

@@ -11,6 +11,10 @@ import type {
 
 import type { PaginatedResponse, BillDay } from "../../end-user/types/consumer";
 
+import {
+  getConsumptionAnalytics,
+} from "../../../shared/services/consumptionAnalyticsService";
+
 export interface TableQuery {
   page: number;
   pageSize: number;
@@ -158,18 +162,27 @@ export async function getZoneSettings(zoneId: string, signal?: AbortSignal) {
   return response.data[0] ?? null;
 }
 
-export function getZoneConsumption(
+export async function getZoneConsumption(
   zoneId: string,
-  range: "week" | "month" | "year",
+  range: "day" | "week" | "month" | "year",
   meterId?: string,
   signal?: AbortSignal,
 ): Promise<ZoneChartSeries["points"]> {
-  void zoneId;
-  void range;
-  void meterId;
-  void signal;
+  const result = await getConsumptionAnalytics(
+    {
+      range,
+      zoneId,
+      meterIds: meterId ? [meterId] : [],
+    },
+    signal,
+  );
 
-  return Promise.resolve([]);
+  return result.points.map(point => ({
+    label: point.label,
+    units: point.units,
+    previousUnits:
+      point.previousUnits ?? undefined,
+  }));
 }
 
 export async function getRecentReadings(
@@ -222,8 +235,16 @@ export async function getZoneCustomerOptions(
   return response.data;
 }
 
-export async function getZoneDashboard(zoneId: string, signal?: AbortSignal) {
-  const [zone, activeMeters, alerts, points, yearlyPoints] = await Promise.all([
+export async function getZoneDashboard(
+  zoneId: string,
+  signal?: AbortSignal,
+) {
+  const [
+    zone,
+    activeMeters,
+    alerts,
+    analytics,
+  ] = await Promise.all([
     getZone(zoneId, signal),
 
     getZoneMeters(
@@ -246,22 +267,50 @@ export async function getZoneDashboard(zoneId: string, signal?: AbortSignal) {
       signal,
     ),
 
-    getZoneConsumption(zoneId, "month", undefined, signal),
-    getZoneConsumption(zoneId, "year", undefined, signal),
+    getConsumptionAnalytics(
+      {
+        range: "month",
+        zoneId,
+      },
+      signal,
+    ),
   ]);
 
-  const total = points.reduce((sum, point) => sum + point.units, 0);
+  const current = analytics.points.filter(
+    point => point.readingCount > 0,
+  );
 
-  const average = points.length ? total / points.length : null;
+  const previous = analytics.points.filter(
+    point => point.previousReadingCount > 0,
+  );
 
-  const pastMonths = yearlyPoints.slice(0, -1);
-  const typicalMonth = pastMonths.length
-    ? pastMonths.reduce((sum, point) => sum + point.units, 0) /
-      pastMonths.length
-    : 0;
+  const total = current.reduce(
+    (sum, point) => sum + point.units,
+    0,
+  );
+
+  const previousTotal = previous.reduce(
+    (sum, point) =>
+      sum + (point.previousUnits ?? 0),
+    0,
+  );
+
+  const average = current.length
+    ? total / current.length
+    : null;
+
+  const previousAverage = previous.length
+    ? previousTotal / previous.length
+    : null;
+
   const change =
-    points.length && typicalMonth > 0
-      ? ((total - typicalMonth) / typicalMonth) * 100
+    average !== null &&
+    previousAverage !== null &&
+    previousAverage > 0
+      ? (
+          (average - previousAverage) /
+          previousAverage
+        ) * 100
       : null;
 
   return {

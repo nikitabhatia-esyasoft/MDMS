@@ -213,12 +213,13 @@ export default function MeterData() {
               { label: "Day", value: "day" },
               { label: "Week", value: "week" },
               { label: "Month", value: "month" },
+              { label: "Year", value: "year" },
             ]}
             onChange={(event) => table.setFilter("range", event.target.value)}
           />
 
           <Input
-            label="Readings ending on"
+            label="Reference date"
             type="date"
             value={referenceDate}
             disabled={!selectedId}
@@ -238,7 +239,7 @@ export default function MeterData() {
         <>
           <ChartCard
             title="Consumption comparison"
-            subtitle="Compare daily usage for the selected dates against the previous period."
+            subtitle="Compare consumption against the previous equivalent period."
             height={320}
             loading={latest.loading || chartQuery.loading}
             error={latest.error || chartQuery.error}
@@ -278,6 +279,8 @@ export default function MeterData() {
                   name="Current period"
                   stroke="var(--color-chart-primary)"
                   strokeWidth={2}
+                  connectNulls={false}
+                  isAnimationActive={false}
                 />
 
                 <Line
@@ -287,6 +290,8 @@ export default function MeterData() {
                   stroke="var(--color-chart-secondary)"
                   strokeWidth={2}
                   strokeDasharray="5 5"
+                  connectNulls={false}
+                  isAnimationActive={false}
                 />
               </LineChart>
             </ResponsiveContainer>
