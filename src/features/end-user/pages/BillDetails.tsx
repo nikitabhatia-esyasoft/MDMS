@@ -2,7 +2,11 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 
-import { Printer, Download, ArrowLeft } from "lucide-react";
+import { Printer, ArrowLeft } from "lucide-react";
+
+import DocumentDownloadButton from "../../../shared/components/DocumentDownloadButton";
+
+import { downloadBillPdf } from "../../../shared/services/reportService";
 
 import {
   PageHeader,
@@ -179,10 +183,10 @@ export default function BillDetails() {
         subtitle={`Bill ID: ${bill.id}`}
         actions={
           <div className="table-actions no-print">
-            <Button variant="secondary" icon={<Download size={16} />} disabled>
-              Download PDF
-            </Button>
-
+            <DocumentDownloadButton
+              label="Download PDF"
+              download={() => downloadBillPdf(billId)}
+            />
             <Button
               variant="secondary"
               icon={<Printer size={16} />}

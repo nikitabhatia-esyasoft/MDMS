@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-
+import DocumentDownloadButton from "../../../shared/components/DocumentDownloadButton";
+import { downloadAuditPdf } from "../../../shared/services/reportService";
 import {
   Input,
   PageHeader,
@@ -108,16 +109,31 @@ export default function AuditLogs() {
         title="Audit Logs"
         subtitle="Review recorded actions and their outcomes."
         actions={
-          <ExportCsvButton
-            resource="audit-logs"
-            query={{
-              search: table.debouncedSearch,
-              searchField: "userName",
-              sort: table.sortState,
-              filters: getAuditFilters(status, date),
-            }}
-            disabled={table.search !== table.debouncedSearch}
-          />
+          <div className="table-actions">
+            <ExportCsvButton
+              resource="audit-logs"
+              query={{
+                search: table.debouncedSearch,
+                searchField: "userName",
+                sort: table.sortState,
+                filters: getAuditFilters(status, date),
+              }}
+              disabled={table.search !== table.debouncedSearch}
+            />
+
+            <DocumentDownloadButton
+              label="Download PDF"
+              disabled={table.search !== table.debouncedSearch}
+              download={() =>
+                downloadAuditPdf({
+                  search: table.debouncedSearch,
+                  searchField: "userName",
+                  sort: table.sortState,
+                  filters: getAuditFilters(status, date),
+                })
+              }
+            />
+          </div>
         }
       />
 
