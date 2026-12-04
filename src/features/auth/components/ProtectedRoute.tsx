@@ -11,12 +11,16 @@ interface ProtectedRouteProps {
 }
 
 export default function ProtectedRoute({ children }: ProtectedRouteProps) {
-  const { session, isLoggedIn, isLoading } = useAuth();
+  const { session, isLoggedIn, isLoading, sessionExpired } = useAuth();
 
   const location = useLocation();
 
   if (isLoading) {
     return <Loader fullPage message="Restoring your session..." />;
+  }
+
+  if (!isLoggedIn && sessionExpired) {
+    return <Navigate to="/session-expired" replace />;
   }
 
   if (!isLoggedIn) {

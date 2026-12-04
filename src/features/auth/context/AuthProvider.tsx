@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 
+import { useSessionMonitor } from "../hooks/useSessionMonitor";
+
+import { revokeSession } from "../services/sessionService";
+
 import type { ReactNode } from "react";
 
 import { AuthContext } from "./AuthContext";
@@ -13,6 +17,7 @@ import {
   getCredential,
   saveCredential,
   UNAUTHORIZED_EVENT,
+  getAccessToken,
 } from "../utils/sessionStorage";
 
 import { getApiError } from "../../../services/apiError";
@@ -55,19 +60,45 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
   const [sessionError, setSessionError] = useState("");
 
+  const [sessionExpired, setSessionExpired] = useState(false);
+
   const logout = useCallback(() => {
+    const accessToken = getAccessToken();
+
     clearCredential();
 
     setSession(null);
+
     setSessionError("");
+
+    setSessionExpired(false);
+
+    setIsLoading(false);
+
+    if (accessToken) {
+      void revokeSession(accessToken).catch(() => {
+        console.warn("Server logout could not be confirmed.");
+      });
+    }
+  }, []);
+
+  const expireSession = useCallback(() => {
+    clearCredential();
+
+    setSession(null);
+
+    setSessionExpired(true);
+
+    setSessionError("Your session has expired. Please sign in again.");
+
     setIsLoading(false);
   }, []);
 
+  useSessionMonitor(session ? getAccessToken() : null, expireSession);
+
   useEffect(() => {
     function handleUnauthorized() {
-      logout();
-
-      setSessionError("Your session is no longer valid. Please sign in again.");
+      expireSession();
     }
 
     window.addEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
@@ -78,6 +109,12 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
     async function restoreSession() {
       if (!storedCredential) {
+        return;
+      }
+
+      if (Date.parse(storedCredential.expiresAt) <= Date.now()) {
+        expireSession();
+
         return;
       }
 
@@ -118,7 +155,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
 
       window.removeEventListener(UNAUTHORIZED_EVENT, handleUnauthorized);
     };
-  }, [logout]);
+  }, [logout, expireSession]);
 
   useEffect(() => {
     if (!session) {
@@ -136,9 +173,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     const timer = window.setTimeout(
       () => {
         if (getCredential() === currentCredential) {
-          logout();
-
-          setSessionError("Your session has expired. Please sign in again.");
+          expireSession();
         }
       },
       Math.max(0, remaining),
@@ -147,7 +182,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [session, logout]);
+  }, [session, expireSession]);
 
   async function login(
     email: string,
@@ -155,6 +190,8 @@ export default function AuthProvider({ children }: AuthProviderProps) {
     rememberMe: boolean,
   ): Promise<AuthSession> {
     setSessionError("");
+
+    setSessionExpired(false);
 
     const response = await loginUser({
       email: email.trim(),
@@ -199,6 +236,7 @@ export default function AuthProvider({ children }: AuthProviderProps) {
         login,
         logout,
         refreshSession,
+        sessionExpired,
       }}
     >
       {children}

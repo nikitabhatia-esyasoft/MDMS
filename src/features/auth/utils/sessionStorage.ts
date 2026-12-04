@@ -15,7 +15,7 @@ function isCredential(value: unknown): value is StoredCredential {
     typeof data.accessToken === "string" &&
     data.accessToken.length > 0 &&
     typeof data.expiresAt === "string" &&
-    Date.parse(data.expiresAt) > Date.now()
+    Number.isFinite(Date.parse(data.expiresAt))
   );
 }
 
@@ -60,17 +60,32 @@ export function getAccessToken(): string | null {
 }
 
 export function clearCredential(): void {
+  const previousToken = credential?.accessToken;
+
   credential = null;
 
   try {
-    localStorage.removeItem(STORAGE_KEY);
-    sessionStorage.removeItem(STORAGE_KEY);
+    for (const storage of [localStorage, sessionStorage]) {
+      const raw = storage.getItem(STORAGE_KEY);
 
-    localStorage.removeItem("mdms-session");
-    sessionStorage.removeItem("mdms-session");
+      if (raw && previousToken) {
+        try {
+          const stored = JSON.parse(raw);
+
+          if (stored.accessToken === previousToken) {
+            storage.removeItem(STORAGE_KEY);
+          }
+        } catch {
+          storage.removeItem(STORAGE_KEY);
+        }
+      }
+
+      storage.removeItem("mdms-session");
+    }
+
     sessionStorage.removeItem("mdms-role");
   } catch {
-    // The in-memory credential is already cleared.
+    // In-memory authentication is already cleared.
   }
 }
 
@@ -78,7 +93,7 @@ export function saveCredential(
   value: StoredCredential,
   rememberMe: boolean,
 ): void {
-  if (!isCredential(value)) {
+  if (!isCredential(value) || Date.parse(value.expiresAt) <= Date.now()) {
     throw new Error("The server returned an invalid session.");
   }
 
@@ -87,6 +102,9 @@ export function saveCredential(
   credential = value;
 
   try {
+    localStorage.removeItem(STORAGE_KEY);
+
+    sessionStorage.removeItem(STORAGE_KEY);
     const storage = rememberMe ? localStorage : sessionStorage;
 
     storage.setItem(STORAGE_KEY, JSON.stringify(value));

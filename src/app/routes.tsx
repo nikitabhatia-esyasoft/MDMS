@@ -88,6 +88,8 @@ const Maintenance = lazy(() => import("../shared/pages/Maintenance"));
 
 const AccessDenied = lazy(() => import("../shared/pages/AccessDenied"));
 
+const SessionExpired = lazy(() => import("../shared/pages/SessionExpired"));
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -125,7 +127,10 @@ const router = createBrowserRouter([
         path: "/access-denied",
         element: <AccessDenied />,
       },
-
+      {
+        path: "/session-expired",
+        element: <SessionExpired />,
+      },
       {
         element: (
           <ProtectedRoute>
