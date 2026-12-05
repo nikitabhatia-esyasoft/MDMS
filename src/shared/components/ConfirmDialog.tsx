@@ -1,4 +1,5 @@
 import { AlertTriangle } from "lucide-react";
+import { useUiText } from "../i18n/useUiText";
 
 import Modal from "./Modal";
 import Button from "./Button";
@@ -39,6 +40,7 @@ function ConfirmDialog({
       onCancel();
     }
   }
+  const tr = useUiText();
 
   return (
     <Modal
@@ -80,7 +82,7 @@ function ConfirmDialog({
           <AlertTriangle size={28} />
         </div>
 
-        <p>{message}</p>
+        <p>{tr(message)}</p>
       </div>
     </Modal>
   );

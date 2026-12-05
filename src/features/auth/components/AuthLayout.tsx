@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import LanguageSelect from "../../../shared/i18n/LanguageSelect";
+
+import { useUiText } from "../../../shared/i18n/useUiText";
 
 import {
   Zap,
@@ -23,6 +26,7 @@ export default function AuthLayout({
   children,
 }: AuthLayoutProps) {
   const { theme, toggleTheme } = useTheme();
+  const tr = useUiText();
 
   return (
     <div className="auth-layout">
@@ -34,56 +38,56 @@ export default function AuthLayout({
 
           <div>
             <strong>MDMS</strong>
-            <span>Energy Management</span>
+            <span>{tr("Energy Management")}</span>
           </div>
         </div>
 
         <div className="auth-brand-content">
           <h1>
-            Smarter energy.
+            {tr("Smarter energy.")}
             <br />
-            Better decisions.
+            {tr("Better decisions.")}
           </h1>
 
           <p>
-            Monitor electricity consumption, manage meters and simplify energy
-            operations.
+            {tr(
+              "Monitor electricity consumption, manage meters and simplify energy operations.",
+            )}
           </p>
 
           <div className="auth-features">
             <div>
               <Gauge size={22} />
-              Meter monitoring
+              {tr("Meter monitoring")}
             </div>
 
             <div>
               <ChartNoAxesCombined size={22} />
-              Consumption analytics
+              {tr("Consumption analytics")}
             </div>
 
             <div>
               <ShieldCheck size={22} />
-              Centralized management
+              {tr("Centralized management")}
             </div>
           </div>
         </div>
 
-        <footer>
-          Meter Data Management System
-          <br />
-          Phase 2
-        </footer>
+        <footer>{tr("Meter Data Management System")}</footer>
       </aside>
 
       <main className="auth-main">
         <div className="auth-toolbar">
+          <LanguageSelect />
           <button
             type="button"
             className="auth-theme-button"
             onClick={toggleTheme}
-            aria-label={
-              theme === "light" ? "Switch to dark mode" : "Switch to light mode"
-            }
+            aria-label={tr(
+              theme === "light"
+                ? "Switch to dark mode"
+                : "Switch to light mode",
+            )}
           >
             {theme === "light" ? <Moon size={21} /> : <Sun size={21} />}
           </button>
@@ -96,16 +100,16 @@ export default function AuthLayout({
           </div>
 
           <div className="auth-heading">
-            <h1>{title}</h1>
+            <h1>{tr(title)}</h1>
 
-            {subtitle && <p>{subtitle}</p>}
+            {subtitle && <p>{tr(subtitle)}</p>}
           </div>
 
           {children}
         </div>
 
         <footer className="auth-footer">
-          © 2026 MDMS. All rights reserved.
+          {tr("© 2026 MDMS. All rights reserved.")}
         </footer>
       </main>
     </div>

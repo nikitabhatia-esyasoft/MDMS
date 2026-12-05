@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useUiText } from "../i18n/useUiText";
 
 import { Inbox } from "lucide-react";
 
@@ -15,13 +16,14 @@ function EmptyState({
   icon = <Inbox size={36} />,
   action,
 }: EmptyStateProps) {
+  const tr = useUiText();
   return (
     <div className="empty-state">
       <div className="empty-state-icon">{icon}</div>
 
-      <h3>{title}</h3>
+      <h3>{tr(title)}</h3>
 
-      <p>{description}</p>
+      <p>{tr(description)}</p>
 
       {action && <div className="empty-state-action">{action}</div>}
     </div>

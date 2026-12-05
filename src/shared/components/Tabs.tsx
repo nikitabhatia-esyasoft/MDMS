@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { useUiText } from "../i18n/useUiText";
 
 import type { KeyboardEvent } from "react";
 
@@ -20,6 +21,7 @@ function Tabs<T extends string>({
   onChange,
   idPrefix,
 }: TabsProps<T>) {
+  const tr = useUiText();
   const generatedId = useId();
 
   const prefix = idPrefix ?? generatedId;
@@ -68,7 +70,7 @@ function Tabs<T extends string>({
           onClick={() => onChange(item.value)}
           onKeyDown={(event) => handleKeyDown(event, index)}
         >
-          {item.label}
+          {tr(item.label)}
         </button>
       ))}
     </div>

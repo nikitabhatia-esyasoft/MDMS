@@ -2,6 +2,8 @@ import { Bell, Gauge, MapPin, Users } from "lucide-react";
 
 import { Link } from "react-router-dom";
 
+import { useUiText } from "../../../shared/i18n/useUiText";
+
 import {
   EmptyState,
   PageHeader,
@@ -21,6 +23,7 @@ import { getEnterpriseDashboard } from "../services/enterpriseService";
 import ConsumptionTrend from "../../../shared/components/ConsumptionTrend";
 
 export default function Dashboard() {
+  const tr = useUiText();
   const query = useFetch(getEnterpriseDashboard);
 
   if (query.loading) {
@@ -95,7 +98,7 @@ export default function Dashboard() {
 
         <section className="enterprise-panel">
           <div className="enterprise-heading">
-            <h2>Recent critical alerts</h2>
+            <h2>{tr("Recent critical alerts")}</h2>
 
             <Link to="/enterprise/alerts?severity=Critical">View alerts</Link>
           </div>

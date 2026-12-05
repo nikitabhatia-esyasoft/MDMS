@@ -6,6 +6,7 @@ import type { TimeRange } from "./TimeRangeToggle";
 
 import Loader from "./Loader";
 import EmptyState from "./EmptyState";
+import { useUiText } from "../i18n/useUiText";
 
 interface ChartCardProps {
   title: string;
@@ -40,13 +41,14 @@ function ChartCard({
   actions,
   children,
 }: ChartCardProps) {
+  const tr = useUiText();
   return (
     <section className="chart-card">
       <div className="chart-card-header">
         <div>
-          <h2>{title}</h2>
+          <h2>{tr(title)}</h2>
 
-          {subtitle && <p>{subtitle}</p>}
+          {subtitle && <p>{tr(subtitle)}</p>}
         </div>
 
         <div className="chart-card-actions">

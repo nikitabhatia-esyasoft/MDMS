@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "../../features/auth/context/useAuth";
+import LanguageSelect from "../i18n/LanguageSelect";
+
+import { useUiText } from "../i18n/useUiText";
 
 import {
   Menu,
@@ -30,7 +33,8 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
   const { session, logout } = useAuth();
   const [profileOpen, setProfileOpen] = useState(false);
 
-  const [language, setLanguage] = useState("en");
+  //const [language, setLanguage] = useState("en");
+  const tr = useUiText();
 
   const { theme, toggleTheme } = useTheme();
 
@@ -86,7 +90,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           type="button"
           className="icon-button"
           onClick={onToggleSidebar}
-          aria-label="Toggle sidebar"
+          aria-label={tr("Toggle sidebar")}
         >
           <Menu size={22} />
         </button>
@@ -107,15 +111,15 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           type="button"
           className="icon-button"
           onClick={toggleTheme}
-          aria-label={
-            theme === "light" ? "Switch to dark mode" : "Switch to light mode"
-          }
-          title={theme === "light" ? "Dark mode" : "Light mode"}
+          aria-label={tr(
+            theme === "light" ? "Switch to dark mode" : "Switch to light mode",
+          )}
+          title={tr(theme === "light" ? "Dark mode" : "Light mode")}
         >
           {theme === "light" ? <Moon size={21} /> : <Sun size={21} />}
         </button>
 
-        <select
+        {/* <select
           className="language-select"
           aria-label="Language"
           value={language}
@@ -124,13 +128,14 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           <option value="en">EN</option>
           <option value="hi">HI</option>
           <option value="kn">KN</option>
-        </select>
+        </select> */}
+        <LanguageSelect />
 
         <div className="profile-container" ref={profileRef}>
           <button
             type="button"
             className="profile-button"
-            aria-label="Profile menu"
+            aria-label={tr("Profile menu")}
             aria-expanded={profileOpen}
             onClick={() => setProfileOpen((previous) => !previous)}
           >
@@ -150,7 +155,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
                 onClick={() => setProfileOpen(false)}
               >
                 <User size={17} />
-                Profile
+                {tr("Profile")}
               </Link>
 
               <Link
@@ -158,7 +163,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
                 onClick={() => setProfileOpen(false)}
               >
                 <Settings size={17} />
-                Settings
+                {tr("Settings")}
               </Link>
 
               <Link
@@ -171,7 +176,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
 
               <button type="button" onClick={handleLogout}>
                 <LogOut size={17} />
-                Logout
+                {tr("Logout")}
               </button>
             </div>
           )}

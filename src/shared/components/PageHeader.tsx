@@ -1,21 +1,35 @@
 import type { ReactNode } from "react";
 
+import { useUiText } from "../i18n/useUiText";
+
 interface PageHeaderProps {
   title: string;
   subtitle?: string;
   actions?: ReactNode;
 }
 
-function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
+function PageHeader({
+  title,
+  subtitle,
+  actions,
+}: PageHeaderProps) {
+  const tr = useUiText();
+
   return (
     <div className="page-header">
       <div className="page-header-content">
-        <h1>{title}</h1>
+        <h1>{tr(title)}</h1>
 
-        {subtitle && <p>{subtitle}</p>}
+        {subtitle && (
+          <p>{tr(subtitle)}</p>
+        )}
       </div>
 
-      {actions && <div className="page-header-actions">{actions}</div>}
+      {actions && (
+        <div className="page-header-actions">
+          {actions}
+        </div>
+      )}
     </div>
   );
 }

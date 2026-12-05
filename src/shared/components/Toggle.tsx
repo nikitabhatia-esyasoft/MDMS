@@ -1,3 +1,5 @@
+import { useUiText } from "../i18n/useUiText";
+
 interface ToggleProps {
   label: string;
   description?: string;
@@ -13,18 +15,19 @@ function Toggle({
   onChange,
   disabled = false,
 }: ToggleProps) {
+  const tr= useUiText();
   return (
     <div className="toggle-field">
       <div className="toggle-content">
-        <span className="toggle-label">{label}</span>
+        <span className="toggle-label">{tr(label)}</span>
 
-        {description && <p>{description}</p>}
+        {description && <p>{tr(description)}</p>}
       </div>
 
       <button
         type="button"
         role="switch"
-        aria-label={label}
+        aria-label={tr(label)}
         aria-checked={checked}
         disabled={disabled}
         className={`toggle-switch ${checked ? "toggle-checked" : ""}`}
