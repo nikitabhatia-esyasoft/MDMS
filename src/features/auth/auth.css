@@ -393,3 +393,9 @@
   color: inherit;
   font: inherit;
 }
+
+.auth-theme-button:disabled,
+.auth-toolbar .language-select:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

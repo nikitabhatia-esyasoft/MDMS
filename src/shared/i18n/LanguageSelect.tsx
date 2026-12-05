@@ -1,18 +1,15 @@
-import {
-  useTranslation,
-} from "react-i18next";
+import { useTranslation } from "react-i18next";
 
-import type {
-  AppLanguage,
-} from "./index";
+import { useTheme } from "../theme/useTheme";
 
 export default function LanguageSelect() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
-  const language: AppLanguage =
-    i18n.resolvedLanguage === "hi"
-      ? "hi"
-      : "en";
+  const {
+    language,
+    setLanguage,
+    preferencesBusy,
+  } = useTheme();
 
   function changeLanguage(
     value: string,
@@ -24,7 +21,7 @@ export default function LanguageSelect() {
       return;
     }
 
-    void i18n.changeLanguage(value);
+    setLanguage(value);
   }
 
   return (
@@ -32,6 +29,7 @@ export default function LanguageSelect() {
       className="language-select"
       aria-label={t("Language")}
       value={language}
+      disabled={preferencesBusy}
       onChange={(event) =>
         changeLanguage(
           event.target.value,

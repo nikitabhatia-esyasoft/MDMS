@@ -22,16 +22,25 @@ import "./features/auth/auth.css";
 import "./features/enterprise/enterprise.css";
 import "./shared/i18n";
 
-createRoot(document.getElementById("root")!).render(
+createRoot(
+  document.getElementById("root")!,
+).render(
   <StrictMode>
-    <ThemeProvider>
-      <AuthProvider>
-        <ToastProvider>
-          <Suspense fallback={<Loader fullPage message="Loading MDMS..." />}>
+    <AuthProvider>
+      <ToastProvider>
+        <ThemeProvider>
+          <Suspense
+            fallback={
+              <Loader
+                fullPage
+                message="Loading MDMS..."
+              />
+            }
+          >
             <RouterProvider router={router} />
           </Suspense>
-        </ToastProvider>
-      </AuthProvider>
-    </ThemeProvider>
+        </ThemeProvider>
+      </ToastProvider>
+    </AuthProvider>
   </StrictMode>,
 );

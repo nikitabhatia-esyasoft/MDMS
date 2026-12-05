@@ -36,7 +36,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
   //const [language, setLanguage] = useState("en");
   const tr = useUiText();
 
-  const { theme, toggleTheme } = useTheme();
+  const { theme, toggleTheme, preferencesBusy } = useTheme();
 
   const profileRef = useRef<HTMLDivElement>(null);
 
@@ -111,6 +111,7 @@ function Header({ role, onToggleSidebar }: HeaderProps) {
           type="button"
           className="icon-button"
           onClick={toggleTheme}
+          disabled={preferencesBusy}
           aria-label={tr(
             theme === "light" ? "Switch to dark mode" : "Switch to light mode",
           )}

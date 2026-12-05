@@ -63,15 +63,6 @@ document.documentElement.lang =
 
 i18n.on("languageChanged", (language) => {
   document.documentElement.lang = language;
-
-  try {
-    localStorage.setItem(
-      STORAGE_KEY,
-      language,
-    );
-  } catch {
-    // Language switching still works.
-  }
 });
 
 export default i18n;

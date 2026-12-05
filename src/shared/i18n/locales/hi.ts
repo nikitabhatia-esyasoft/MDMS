@@ -383,8 +383,20 @@ const hi: Record<string, string> = {
 
   "Dismiss notification": "सूचना हटाएँ",
 
-  "Select reporting period":
-  "रिपोर्ट की अवधि चुनें",
+  "Select reporting period": "रिपोर्ट की अवधि चुनें",
+
+  "Unable to load preferences. Refresh the page to retry.":
+    "प्राथमिकताएँ लोड नहीं हो सकीं। पुनः प्रयास करने के लिए पृष्ठ रीफ़्रेश करें।",
+
+  "Unable to save preferences.": "प्राथमिकताएँ सहेजी नहीं जा सकीं।",
+
+  Theme: "थीम",
+
+  System: "सिस्टम",
+
+  Appearance: "दिखावट",
+
+  "Personal preferences": "व्यक्तिगत प्राथमिकताएँ",
 };
 
 export default hi;
