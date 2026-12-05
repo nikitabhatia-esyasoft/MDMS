@@ -223,3 +223,45 @@
     flex: 1;
   }
 }
+
+.sms-test-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  margin-top: 24px;
+  padding: 20px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+}
+
+.sms-test-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.sms-test-heading > svg {
+  flex-shrink: 0;
+  color: var(--color-primary);
+}
+
+.sms-test-heading h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.sms-test-heading p {
+  margin: 6px 0 0;
+  color: var(--color-text-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sms-test-feedback {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+  overflow-wrap: anywhere;
+}

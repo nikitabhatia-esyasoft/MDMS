@@ -2,6 +2,10 @@ import { useState } from "react";
 
 import { Mail, Smartphone, Save } from "lucide-react";
 
+import { useTranslation } from "react-i18next";
+
+import SmsTestButton from "./SmsTestButton";
+
 import { Toggle, Button } from "../../components";
 
 import type { NotificationPreferences } from "../types/profile";
@@ -29,6 +33,8 @@ export default function ProfileNotifications({ preferences, onSaved }: Props) {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState("");
+
+  const { t } = useTranslation();
 
   const isDirty =
     settings.email !== initial.email || settings.sms !== initial.sms;
@@ -109,8 +115,9 @@ export default function ProfileNotifications({ preferences, onSaved }: Props) {
       </div>
 
       <div className="profile-note">
-        Preferences are saved to your account. SMS delivery requires gateway
-        configuration.
+        {t(
+          "SMS notifications require an enabled gateway and an approved mobile number.",
+        )}
       </div>
 
       {error && (
@@ -137,6 +144,7 @@ export default function ProfileNotifications({ preferences, onSaved }: Props) {
           Save preferences
         </Button>
       </div>
+      <SmsTestButton />
     </div>
   );
 }
