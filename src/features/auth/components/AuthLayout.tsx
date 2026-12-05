@@ -25,7 +25,11 @@ export default function AuthLayout({
   subtitle,
   children,
 }: AuthLayoutProps) {
-  const { theme, toggleTheme } = useTheme();
+  const {
+  theme,
+  toggleTheme,
+  preferencesBusy,
+} = useTheme();
   const tr = useUiText();
 
   return (
@@ -83,6 +87,7 @@ export default function AuthLayout({
             type="button"
             className="auth-theme-button"
             onClick={toggleTheme}
+            disabled={preferencesBusy}
             aria-label={tr(
               theme === "light"
                 ? "Switch to dark mode"

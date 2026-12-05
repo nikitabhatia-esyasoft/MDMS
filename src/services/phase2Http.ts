@@ -21,12 +21,11 @@ const phase2API = axios.create({
 
 phase2API.interceptors.request.use((config) => {
   const token = getAccessToken();
-
   if (config.url === "/auth/login") {
     config.headers.delete("Authorization");
-  } else if (token) {
+  } else if (token && !config.headers.has("Authorization")) {
     config.headers.set("Authorization", `Bearer ${token}`);
-  }
+  } 
 
   return config;
 });
