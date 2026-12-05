@@ -422,6 +422,58 @@ const hi: Record<string, string> = {
 
   "Hover or select a cell to view consumption details.":
     "खपत का विवरण देखने के लिए किसी सेल पर जाएँ या उसे चुनें।",
+
+  "Test SMS delivery": "एसएमएस वितरण का परीक्षण",
+
+  "Send test SMS": "परीक्षण एसएमएस भेजें",
+
+  "Enable and save SMS notifications, then send a test message to your registered mobile number.":
+    "एसएमएस सूचनाएँ सक्षम करके सहेजें, फिर अपने पंजीकृत मोबाइल नंबर पर परीक्षण संदेश भेजें।",
+
+  "SMS notifications require an enabled gateway and an approved mobile number.":
+    "एसएमएस सूचनाओं के लिए सक्रिय गेटवे और अनुमोदित मोबाइल नंबर आवश्यक हैं।",
+
+  "SMS gateway is disabled.": "एसएमएस गेटवे निष्क्रिय है।",
+
+  "SMS gateway is not configured.": "एसएमएस गेटवे कॉन्फ़िगर नहीं है।",
+
+  "SMS test recipient is not configured.":
+    "परीक्षण एसएमएस प्राप्तकर्ता कॉन्फ़िगर नहीं है।",
+
+  "Account is not eligible for SMS.": "यह खाता एसएमएस के लिए पात्र नहीं है।",
+
+  "Enable and save SMS notifications first.":
+    "पहले एसएमएस सूचनाएँ सक्षम करके सहेजें।",
+
+  "Update your profile with a valid Indian mobile number.":
+    "अपनी प्रोफ़ाइल में एक वैध भारतीय मोबाइल नंबर दर्ज करें।",
+
+  "This phone number is not approved for SMS testing.":
+    "यह मोबाइल नंबर एसएमएस परीक्षण के लिए अनुमोदित नहीं है।",
+
+  "Wait one minute before requesting another SMS.":
+    "दूसरा एसएमएस भेजने से पहले एक मिनट प्रतीक्षा करें।",
+
+  "MDMS daily SMS limit reached.": "MDMS की दैनिक एसएमएस सीमा पूरी हो गई है।",
+
+  "SMS gateway message limit reached.":
+    "एसएमएस गेटवे की संदेश सीमा पूरी हो गई है।",
+
+  "SMS gateway authentication failed.": "एसएमएस गेटवे प्रमाणीकरण विफल रहा।",
+
+  "SMS gateway rejected the request.":
+    "एसएमएस गेटवे ने अनुरोध अस्वीकार कर दिया।",
+
+  "SMS queued successfully. Check your phone.":
+    "एसएमएस कतार में जोड़ दिया गया है। अपना मोबाइल देखें।",
+
+  "SMS acceptance could not be confirmed.":
+    "एसएमएस अनुरोध की स्वीकृति की पुष्टि नहीं हो सकी।",
+
+  "SMS delivery log could not be updated.":
+    "एसएमएस वितरण लॉग अपडेट नहीं हो सका।",
+
+  "Unable to request test SMS.": "परीक्षण एसएमएस का अनुरोध नहीं किया जा सका।",
 };
 
 export default hi;
