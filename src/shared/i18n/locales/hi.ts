@@ -397,6 +397,31 @@ const hi: Record<string, string> = {
   Appearance: "दिखावट",
 
   "Personal preferences": "व्यक्तिगत प्राथमिकताएँ",
+
+  "Zone consumption heatmap": "क्षेत्रवार खपत हीटमैप",
+
+  "Total consumption": "कुल खपत",
+
+  Total: "कुल",
+
+  "Highest consuming zone": "सबसे अधिक खपत वाला क्षेत्र",
+
+  "Zones with readings": "रीडिंग वाले क्षेत्र",
+
+  "No readings": "कोई रीडिंग नहीं",
+
+  Readings: "रीडिंग",
+
+  "Zero consumption": "शून्य खपत",
+
+  "Loading heatmap...": "हीटमैप लोड हो रहा है...",
+
+  "Unable to load heatmap": "हीटमैप लोड नहीं हो सका",
+
+  "No zones available": "कोई क्षेत्र उपलब्ध नहीं है",
+
+  "Hover or select a cell to view consumption details.":
+    "खपत का विवरण देखने के लिए किसी सेल पर जाएँ या उसे चुनें।",
 };
 
 export default hi;

@@ -4,6 +4,8 @@ import { Link } from "react-router-dom";
 
 import { useUiText } from "../../../shared/i18n/useUiText";
 
+import ZoneConsumptionHeatmap from "../components/ZoneConsumptionHeatmap";
+
 import {
   EmptyState,
   PageHeader,
@@ -129,6 +131,7 @@ export default function Dashboard() {
 
       <ConsumptionTrend title="Enterprise consumption trend" />
       <ZoneMap />
+      <ZoneConsumptionHeatmap />
     </div>
   );
 }
