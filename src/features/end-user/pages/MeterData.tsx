@@ -1,4 +1,4 @@
-﻿import { useCallback } from "react";
+import { useCallback } from "react";
 import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 
 import { getList } from "../../../services/api";
@@ -27,7 +27,12 @@ import { useIdentity } from "../../auth/context/useIdentity";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
-import { getReadingDateRange } from "../../../shared/utils/dateRange";
+import {
+  dateInIndia,
+  formatReadingPeriod,
+  getReadingComparison,
+  isReadingDate,
+} from "../../../shared/utils/dateRange";
 
 import type { ReadingRange } from "../../../shared/utils/dateRange";
 
@@ -80,15 +85,13 @@ export default function MeterData() {
   const rawRange = table.getFilter("range");
 
   const range: ReadingRange =
-    rawRange === "day" || rawRange === "month" ? rawRange : "week";
+    rawRange === "day" || rawRange === "month" || rawRange === "year"
+      ? rawRange
+      : "week";
 
   const rawDate = table.getFilter("date");
 
-  const date =
-    /^\d{4}-\d{2}-\d{2}$/.test(rawDate) &&
-    Number.isFinite(Date.parse(`${rawDate}T00:00:00Z`))
-      ? rawDate
-      : "";
+  const date = isReadingDate(rawDate) ? rawDate : "";
 
   const meterFetcher = useCallback(
     (signal: AbortSignal) => getConsumerMeters(userId, signal),
@@ -109,9 +112,10 @@ export default function MeterData() {
   );
   const latest = useFetch(latestFetcher, Boolean(selectedId));
   const referenceDate = date || latest.data || "";
-  const { from, to } = referenceDate
-    ? getReadingDateRange(range, referenceDate)
-    : { from: "", to: "" };
+  const periods = referenceDate ? getReadingComparison(range, referenceDate) : null;
+  const { from, to } = periods?.current ?? { from: "", to: "" };
+  const currentPeriod = periods ? formatReadingPeriod(periods.current) : "";
+  const previousPeriod = periods ? formatReadingPeriod(periods.previous) : "";
 
   const chartFetcher = useCallback(
     (signal: AbortSignal) =>
@@ -221,9 +225,14 @@ export default function MeterData() {
           <Input
             label="Reference date"
             type="date"
+            min="1900-01-01"
+            max={dateInIndia()}
             value={referenceDate}
             disabled={!selectedId}
-            onChange={(event) => table.setFilter("date", event.target.value)}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (!value || isReadingDate(value)) table.setFilter("date", value);
+            }}
           />
         </div>
       </section>
@@ -239,13 +248,13 @@ export default function MeterData() {
         <>
           <ChartCard
             title="Consumption comparison"
-            subtitle="Compare consumption against the previous equivalent period."
+            subtitle={currentPeriod ? currentPeriod + " (IST)" : undefined}
             height={320}
             loading={latest.loading || chartQuery.loading}
             error={latest.error || chartQuery.error}
             empty={!chartQuery.data?.length}
           >
-            <ResponsiveContainer width="100%" height={320}>
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart
                 data={chartQuery.data ?? []}
                 margin={{ top: 12, right: 12 }}
@@ -276,7 +285,7 @@ export default function MeterData() {
                 <Line
                   type="monotone"
                   dataKey="units"
-                  name="Current period"
+                  name={currentPeriod}
                   stroke="var(--color-chart-primary)"
                   strokeWidth={2}
                   connectNulls={false}
@@ -286,7 +295,7 @@ export default function MeterData() {
                 <Line
                   type="monotone"
                   dataKey="previousUnits"
-                  name="Previous period"
+                  name={previousPeriod}
                   stroke="var(--color-chart-secondary)"
                   strokeWidth={2}
                   strokeDasharray="5 5"

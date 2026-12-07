@@ -60,11 +60,25 @@ function addDays(date: string, days: number) {
 
 export function getReadingComparison(range: ReadingRange, referenceDate: string) {
   const current = getReadingDateRange(range, referenceDate);
-  if (range === "month") {
-    const endOfPreviousMonth = addDays(current.from, -1);
-    const days = Math.min(Number(current.to.slice(-2)), Number(endOfPreviousMonth.slice(-2)));
-    return { current, previous: { from: `${endOfPreviousMonth.slice(0, 7)}-01`, to: `${endOfPreviousMonth.slice(0, 7)}-${String(days).padStart(2, "0")}` } };
+  const previousReference =
+    range === "week" ? addDays(referenceDate, -7) : addDays(current.from, -1);
+  const previous = getReadingDateRange(range, previousReference);
+  return { current, previous };
+}
+
+export function dateInIndia() {
+  return new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+}
+
+export function isReadingDate(date: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < "1900-01-01" || date > dateInIndia()) {
+    return false;
   }
-  const offset = range === "week" ? -7 : -1;
-  return { current, previous: { from: addDays(current.from, offset), to: addDays(current.to, offset) } };
+
+  const value = new Date(date);
+  return Number.isFinite(value.getTime()) && value.toISOString().slice(0, 10) === date;
+}
+
+export function formatReadingPeriod({ from, to }: { from: string; to: string }) {
+  return from === to ? from : from + " to " + to;
 }

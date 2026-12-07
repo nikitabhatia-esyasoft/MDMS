@@ -226,7 +226,8 @@ function HeatmapContent({
       )}
 
       <div
-        className="heatmap-scroll"
+        className="heatmap-scroll table-scroll"
+        role="region"
         tabIndex={0}
         aria-label={t(
           "Zone consumption heatmap",

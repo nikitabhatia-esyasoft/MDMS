@@ -1,4 +1,4 @@
-﻿import { useCallback } from "react";
+import { useCallback } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -133,7 +133,7 @@ export default function Bills() {
   }
 
   return (
-    <div className="consumer-page">
+    <div className="consumer-page table-workspace">
       <PageHeader
         title="My Bills"
         subtitle="View your complete electricity billing history."
@@ -144,7 +144,7 @@ export default function Bills() {
         }
       />
 
-      <section className="consumer-panel">
+      <section className="consumer-panel table-workspace-content">
         <div className="consumer-filters">
           <Input
             label="Search billing month"

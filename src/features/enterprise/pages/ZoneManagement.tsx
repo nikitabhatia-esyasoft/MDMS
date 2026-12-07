@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -18,6 +18,8 @@ import { useToast } from "../../../shared/toast/useToast";
 import { getApiError } from "../../../services/apiError";
 
 import EnterpriseTable from "../components/EnterpriseTable";
+import ZoneLocationPicker from "../components/ZoneLocationPicker";
+import type { ZoneLocationAddress } from "../components/ZoneLocationPicker";
 
 import { getEnterpriseZones } from "../services/enterpriseService";
 
@@ -28,6 +30,18 @@ import {
 } from "../services/zoneManagementService";
 
 import type { ZoneDetailsInput } from "../services/zoneManagementService";
+
+interface ZoneLocationFields extends ZoneLocationAddress {
+  latitude: string;
+  longitude: string;
+}
+
+const emptyLocation: ZoneLocationFields = {
+  location: "",
+  pincode: "",
+  latitude: "",
+  longitude: "",
+};
 
 const columns: Column<Zone>[] = [
   {
@@ -82,10 +96,25 @@ export default function ZoneManagement() {
   const [statusSaving, setStatusSaving] = useState(false);
 
   const [formError, setFormError] = useState("");
+  const [locationFields, setLocationFields] = useState(emptyLocation);
+  const manualLocationVersion = useRef(0);
 
   const [revision, setRevision] = useState(0);
 
   const selectedZone = form && form !== "add" ? form : null;
+
+  const latitude = Number(locationFields.latitude);
+  const longitude = Number(locationFields.longitude);
+  const position =
+    locationFields.latitude && locationFields.longitude &&
+    Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180
+      ? { lat: latitude, lng: longitude }
+      : null;
+
+  function updateLocationField(name: keyof ZoneLocationFields, value: string) {
+    manualLocationVersion.current++;
+    setLocationFields((current) => ({ ...current, [name]: value }));
+  }
 
   function refreshTable() {
     setRevision((previous) => previous + 1);
@@ -93,6 +122,12 @@ export default function ZoneManagement() {
 
   function openForm(value: Zone | "add") {
     setFormError("");
+    setLocationFields(value === "add" ? emptyLocation : {
+      location: value.location ?? "",
+      pincode: value.pincode ?? "",
+      latitude: String(value.latitude ?? ""),
+      longitude: String(value.longitude ?? ""),
+    });
     setForm(value);
   }
 
@@ -153,6 +188,7 @@ export default function ZoneManagement() {
       return;
     }
 
+    manualLocationVersion.current++;
     setSaving(true);
 
     try {
@@ -218,7 +254,7 @@ export default function ZoneManagement() {
   }
 
   return (
-    <div className="enterprise-page">
+    <div className="enterprise-page table-workspace">
       <PageHeader
         title="Zone Management"
         subtitle="Manage service zones and their administrators."
@@ -289,13 +325,30 @@ export default function ZoneManagement() {
                 defaultValue={selectedZone?.name}
               />
 
+              <ZoneLocationPicker
+                position={position}
+                disabled={saving}
+                getManualEditVersion={() => manualLocationVersion.current}
+                onPositionChange={({ lat, lng }) => {
+                  setLocationFields({
+                    ...emptyLocation,
+                    latitude: String(lat),
+                    longitude: String(lng),
+                  });
+                }}
+                onAddressChange={(address) => {
+                  setLocationFields((current) => ({ ...current, ...address }));
+                }}
+              />
+
               <div className="enterprise-fields">
                 <Input
                   label="Location"
                   name="location"
                   required
                   maxLength={250}
-                  defaultValue={selectedZone?.location}
+                  value={locationFields.location}
+                  onChange={(event) => updateLocationField("location", event.target.value)}
                 />
 
                 <Input
@@ -305,7 +358,8 @@ export default function ZoneManagement() {
                   pattern="[0-9]{6}"
                   inputMode="numeric"
                   maxLength={6}
-                  defaultValue={selectedZone?.pincode}
+                  value={locationFields.pincode}
+                  onChange={(event) => updateLocationField("pincode", event.target.value)}
                 />
               </div>
 
@@ -326,7 +380,8 @@ export default function ZoneManagement() {
                   min={-90}
                   max={90}
                   required
-                  defaultValue={selectedZone?.latitude}
+                  value={locationFields.latitude}
+                  onChange={(event) => updateLocationField("latitude", event.target.value)}
                   helperText="Between -90 and 90"
                 />
 
@@ -338,7 +393,8 @@ export default function ZoneManagement() {
                   min={-180}
                   max={180}
                   required
-                  defaultValue={selectedZone?.longitude}
+                  value={locationFields.longitude}
+                  onChange={(event) => updateLocationField("longitude", event.target.value)}
                   helperText="Between -180 and 180"
                 />
               </div>

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Bell, Gauge, MapPin, Users } from "lucide-react";
 
 import { Link } from "react-router-dom";
@@ -12,6 +13,7 @@ import {
   Skeleton,
   StatCard,
   StatusBadge,
+  Tabs,
   Button,
 } from "../../../shared/components";
 
@@ -24,9 +26,26 @@ import ZoneMap from "../components/ZoneMap";
 import { getEnterpriseDashboard } from "../services/enterpriseService";
 import ConsumptionTrend from "../../../shared/components/ConsumptionTrend";
 
+const dashboardTabs = [
+  { label: "Overview", value: "overview" },
+  { label: "Consumption trend", value: "consumption" },
+  { label: "Zone map", value: "map" },
+  { label: "Consumption heatmap", value: "heatmap" },
+] as const;
+
+type DashboardTab = (typeof dashboardTabs)[number]["value"];
+
 export default function Dashboard() {
   const tr = useUiText();
   const query = useFetch(getEnterpriseDashboard);
+  const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
+  const [visitedTabs, setVisitedTabs] = useState<DashboardTab[]>(["overview"]);
+
+  function selectTab(tab: DashboardTab) {
+    setActiveTab(tab);
+    setVisitedTabs((visited) => visited.includes(tab) ? visited : [...visited, tab]);
+  }
+
 
   if (query.loading) {
     return <Skeleton count={4} height={96} />;
@@ -92,46 +111,62 @@ export default function Dashboard() {
         />
       </div>
 
-      <div className="enterprise-overview">
-        <ZoneUsageChart
-          title="Average consumption per recorded week by zone"
-          data={data.usage}
-        />
+      <Tabs items={[...dashboardTabs]} activeTab={activeTab} onChange={selectTab} idPrefix="enterprise-dashboard" />
 
-        <section className="enterprise-panel">
-          <div className="enterprise-heading">
-            <h2>{tr("Recent critical alerts")}</h2>
+      <section role="tabpanel" id="enterprise-dashboard-panel-overview"
+        aria-labelledby="enterprise-dashboard-tab-overview" hidden={activeTab !== "overview"} tabIndex={0}>
+        <div className="enterprise-overview">
+          <ZoneUsageChart
+            title="Average consumption per recorded week by zone"
+            data={data.usage}
+          />
 
-            <Link to="/enterprise/alerts?severity=Critical">View alerts</Link>
-          </div>
+          <section className="enterprise-panel">
+            <div className="enterprise-heading">
+              <h2>{tr("Recent critical alerts")}</h2>
 
-          {data.criticalAlerts.data.length ? (
-            <ul className="enterprise-alerts">
-              {data.criticalAlerts.data.map((alert) => (
-                <li key={alert.id}>
-                  <div>
-                    <strong>{alert.title}</strong>
+              <Link to="/enterprise/alerts?severity=Critical">View alerts</Link>
+            </div>
 
-                    <span>
-                      {alert.zoneName}
-                      {" · "}
-                      {formatDate(alert.createdAt)}
-                    </span>
-                  </div>
+            {data.criticalAlerts.data.length ? (
+              <ul className="enterprise-alerts">
+                {data.criticalAlerts.data.map((alert) => (
+                  <li key={alert.id}>
+                    <div>
+                      <strong>{alert.title}</strong>
 
-                  <StatusBadge status={alert.status} />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <EmptyState title="No unresolved critical alerts" />
-          )}
-        </section>
-      </div>
+                      <span>
+                        {alert.zoneName}
+                        {" · "}
+                        {formatDate(alert.createdAt)}
+                      </span>
+                    </div>
 
-      <ConsumptionTrend title="Enterprise consumption trend" />
-      <ZoneMap />
-      <ZoneConsumptionHeatmap />
+                    <StatusBadge status={alert.status} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState title="No unresolved critical alerts" />
+            )}
+          </section>
+        </div>
+      </section>
+
+      <section role="tabpanel" id="enterprise-dashboard-panel-consumption"
+        aria-labelledby="enterprise-dashboard-tab-consumption" hidden={activeTab !== "consumption"} tabIndex={0}>
+        {visitedTabs.includes("consumption") && <ConsumptionTrend title="Enterprise consumption trend" />}
+      </section>
+
+      <section role="tabpanel" id="enterprise-dashboard-panel-map"
+        aria-labelledby="enterprise-dashboard-tab-map" hidden={activeTab !== "map"} tabIndex={0}>
+        {visitedTabs.includes("map") && <ZoneMap />}
+      </section>
+
+      <section role="tabpanel" id="enterprise-dashboard-panel-heatmap"
+        aria-labelledby="enterprise-dashboard-tab-heatmap" hidden={activeTab !== "heatmap"} tabIndex={0}>
+        {visitedTabs.includes("heatmap") && <ZoneConsumptionHeatmap />}
+      </section>
     </div>
   );
 }

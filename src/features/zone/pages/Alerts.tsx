@@ -145,7 +145,7 @@ export default function Alerts() {
   ];
 
   return (
-    <div className="zone-page">
+    <div className="zone-page table-workspace">
       <PageHeader
         title="Zone Alerts"
         subtitle="Monitor operational issues within your zone."
@@ -156,7 +156,7 @@ export default function Alerts() {
         }
       />
 
-      <section className="zone-panel">
+      <section className="zone-panel table-workspace-content">
         <div className="zone-filters">
           <Select
             label="Severity"

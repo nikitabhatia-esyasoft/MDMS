@@ -280,7 +280,7 @@ export default function UserManagement() {
   }
 
   return (
-    <div className="zone-page">
+    <div className="zone-page table-workspace">
       <PageHeader
         title="Customer Management"
         subtitle="Create and manage customers in your assigned zone."
@@ -294,7 +294,7 @@ export default function UserManagement() {
         }
       />
 
-      <section className="zone-panel">
+      <section className="zone-panel table-workspace-content">
         <div className="zone-filters">
           <Input
             label="Search customer"

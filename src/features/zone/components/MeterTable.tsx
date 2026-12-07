@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 import {
@@ -41,6 +42,9 @@ interface MeterTableProps {
   onStatusChange?: (meter: Meter) => void;
 
   onBulkDeactivated?: () => void;
+  filters?: ReactNode;
+  selectionScope: string;
+  toolbarActions?: ReactNode;
 }
 
 export default function MeterTable({
@@ -59,16 +63,28 @@ export default function MeterTable({
   onEdit,
   onStatusChange,
   onBulkDeactivated,
+  filters,
+  selectionScope,
+  toolbarActions,
 }: MeterTableProps) {
   const { showToast } = useToast();
 
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selection, setSelection] = useState({ scope: selectionScope, ids: [] as string[] });
 
   const [confirmIds, setConfirmIds] = useState<string[]>([]);
 
   const [saving, setSaving] = useState(false);
 
-  const currentIds = selectedIds.filter((id) =>
+  if (selection.scope !== selectionScope) {
+    setSelection({ scope: selectionScope, ids: [] });
+    setConfirmIds([]);
+  }
+
+  function setSelectedIds(ids: string[]) {
+    setSelection({ scope: selectionScope, ids });
+  }
+
+  const currentIds = selection.ids.filter((id) =>
     data.some((meter) => meter.id === id),
   );
 
@@ -175,36 +191,36 @@ export default function MeterTable({
 
   return (
     <>
-      {onBulkDeactivated && (
-        <div
-          style={{
-            display: "flex",
-            gap: 12,
-            alignItems: "center",
-            marginBottom: 16,
-          }}
-        >
-          <Button
-            variant="danger"
-            disabled={activeCount === 0 || loading || Boolean(error) || saving}
-            onClick={() => setConfirmIds([...currentIds])}
-          >
-            Deactivate selected ({activeCount})
-          </Button>
-
-          {currentIds.length > 0 && (
-            <Button
-              variant="ghost"
-              disabled={saving}
-              onClick={() => setSelectedIds([])}
-            >
-              Clear selection
-            </Button>
-          )}
-        </div>
-      )}
-
       <DataTable<Meter>
+        toolbar={(filters || toolbarActions || onBulkDeactivated) && (
+          <div className="meter-table-toolbar">
+            {filters}
+            <div className="meter-table-actions">
+              {toolbarActions}
+              {onBulkDeactivated && (
+                <>
+                  <Button
+                    variant="danger"
+                    disabled={activeCount === 0 || loading || Boolean(error) || saving}
+                    onClick={() => setConfirmIds([...currentIds])}
+                  >
+                    Deactivate selected ({activeCount})
+                  </Button>
+
+                  {currentIds.length > 0 && (
+                    <Button
+                      variant="ghost"
+                      disabled={saving}
+                      onClick={() => setSelectedIds([])}
+                    >
+                      Clear selection
+                    </Button>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
         data={data}
         columns={columns}
         actions={actions}

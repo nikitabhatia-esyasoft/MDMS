@@ -272,10 +272,10 @@ export default function Reports() {
 
           <ChartCard
             title="Daily consumption trend"
-            subtitle={`${report.from} to ${report.to}`}
+            subtitle={report.from + " to " + report.to + " (IST)"}
             empty={!points.length}
           >
-            <ResponsiveContainer width="100%" height={300}>
+            <ResponsiveContainer width="100%" height="100%">
               <LineChart data={points}>
                 <CartesianGrid
                   strokeDasharray="3 3"
@@ -311,39 +311,41 @@ export default function Reports() {
           <section className="zone-panel">
             <h2>Consumption summary</h2>
 
-            <table className="zone-summary-table">
-              <thead>
-                <tr>
-                  <th>Date</th>
-                  <th>Consumption</th>
-                  <th>Hourly readings</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {points.map((point) => (
-                  <tr key={point.date}>
-                    <td>{point.date}</td>
-
-                    <td>{point.units.toFixed(2)} kWh</td>
-
-                    <td>{point.readingCount}</td>
+            <div className="table-scroll" role="region" aria-label="Consumption summary records" tabIndex={0}>
+              <table className="zone-summary-table">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Consumption</th>
+                    <th>Hourly readings</th>
                   </tr>
-                ))}
-              </tbody>
+                </thead>
 
-              <tfoot>
-                <tr>
-                  <th>Total</th>
+                <tbody>
+                  {points.map((point) => (
+                    <tr key={point.date}>
+                      <td>{point.date}</td>
 
-                  <th>{total.toFixed(2)} kWh</th>
+                      <td>{point.units.toFixed(2)} kWh</td>
 
-                  <th>
-                    {points.reduce((sum, point) => sum + point.readingCount, 0)}
-                  </th>
-                </tr>
-              </tfoot>
-            </table>
+                      <td>{point.readingCount}</td>
+                    </tr>
+                  ))}
+                </tbody>
+
+                <tfoot>
+                  <tr>
+                    <th>Total</th>
+
+                    <th>{total.toFixed(2)} kWh</th>
+
+                    <th>
+                      {points.reduce((sum, point) => sum + point.readingCount, 0)}
+                    </th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
 
             {!points.length && (
               <p>
