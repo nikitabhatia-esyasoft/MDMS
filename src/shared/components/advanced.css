@@ -15,8 +15,8 @@
   justify-content: space-between;
   flex-wrap: wrap;
 
-  gap: 16px;
-  padding: 18px;
+  gap: 12px;
+  padding: 12px 14px;
 }
 
 .table-toolbar:empty {
@@ -56,7 +56,83 @@
 
 .table-scroll {
   width: 100%;
+  min-width: 0;
   overflow-x: auto;
+}
+
+.table-scroll:focus-visible {
+  outline-offset: -2px;
+}
+
+
+@media screen and (min-width: 769px) and (min-height: 480px) {
+  .main-content > .table-workspace {
+    display: flex;
+    flex-direction: column;
+    min-block-size: 100%;
+    block-size: 100%;
+    gap: 12px;
+  }
+
+  .table-workspace > .page-header {
+    margin-bottom: 0;
+  }
+
+  .table-workspace > *,
+  .table-workspace-content > *,
+  .table-workspace .data-table-card > :not(.table-scroll) {
+    flex: none;
+  }
+
+  .table-workspace .table-workspace-content:not([hidden]),
+  .table-workspace .data-table-card {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-block-size: min-content;
+    min-inline-size: 0;
+  }
+
+  .table-workspace .table-scroll {
+    flex: 1;
+    block-size: 0;
+    min-block-size: clamp(112px, 21dvh, 160px);
+    contain: size;
+    overflow: auto;
+    scrollbar-gutter: stable;
+  }
+
+  .table-workspace .data-table thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-background);
+  }
+}
+
+.meter-table-toolbar {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  min-width: 0;
+}
+
+.meter-table-fields {
+  display: grid;
+  flex: 1 1 360px;
+  grid-template-columns: repeat(auto-fit, minmax(min(135px, 100%), 1fr));
+  align-items: end;
+  gap: 10px;
+}
+
+.meter-table-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
 }
 
 .data-table {
@@ -73,7 +149,7 @@
 }
 
 .data-table th {
-  padding: 14px 16px;
+  padding: 10px 12px;
 
   font-size: 12px;
   font-weight: 600;
@@ -90,7 +166,7 @@
 }
 
 .data-table td {
-  padding: 15px 16px;
+  padding: 10px 12px;
 
   color: var(--color-text);
 
@@ -171,12 +247,15 @@
 }
 
 .table-action-menu {
+  position: fixed;
+  z-index: 45;
   display: flex;
+  overflow-y: auto;
+  overscroll-behavior: contain;
   flex-direction: column;
 
   min-width: 145px;
 
-  margin-top: 4px;
   padding: 5px;
 
   background: var(--color-surface);
@@ -189,6 +268,7 @@
 
 .table-action-menu button {
   display: flex;
+  flex: none;
   align-items: center;
 
   gap: 8px;
@@ -219,7 +299,7 @@
 .chart-card {
   min-width: 0;
 
-  padding: 22px;
+  padding: 16px;
 
   background: var(--color-surface);
 
@@ -236,7 +316,7 @@
 
   gap: 16px;
 
-  margin-bottom: 24px;
+  margin-bottom: 12px;
 }
 
 .chart-card-header h2 {
@@ -266,6 +346,7 @@
 
 .chart-card-content {
   width: 100%;
+  max-block-size: clamp(210px, 34dvh, 340px);
   min-width: 0;
   overflow: auto;
 }

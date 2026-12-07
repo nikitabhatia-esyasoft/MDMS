@@ -106,70 +106,71 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
   }
 
   return (
-    <div className="enterprise-panel">
-      <div className="enterprise-filters">
-        <Input
-          label="Search meters"
-          placeholder="Enter meter ID"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+    <div className="table-workspace-content">
+      <MeterTable
+        filters={(
+          <div className="meter-table-fields">
+            <Input
+              label="Search meters"
+              placeholder="Enter meter ID"
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+            />
 
-        <Select
-          label="Status"
-          value={status}
-          options={[
-            {
-              label: "All statuses",
-              value: "",
-            },
-            {
-              label: "Active",
-              value: "Active",
-            },
-            {
-              label: "Deactivated",
-              value: "Deactivated",
-            },
-          ]}
-          onChange={(event) => setStatus(event.target.value)}
-        />
+            <Select
+              label="Status"
+              value={status}
+              options={[
+                {
+                  label: "All statuses",
+                  value: "",
+                },
+                {
+                  label: "Active",
+                  value: "Active",
+                },
+                {
+                  label: "Deactivated",
+                  value: "Deactivated",
+                },
+              ]}
+              onChange={(event) => setStatus(event.target.value)}
+            />
 
-        {!zoneId && (
-          <Select
-            label="Zone"
-            value={selectedZoneId}
-            options={[
-              {
-                label: "All zones",
-                value: "",
+            {!zoneId && (
+              <Select
+                label="Zone"
+                value={selectedZoneId}
+                options={[
+                  {
+                    label: "All zones",
+                    value: "",
+                  },
+                  ...(zones.data ?? []).map((zone) => ({
+                    label: zone.name,
+                    value: zone.id,
+                  })),
+                ]}
+                onChange={(event) => table.setFilter("zoneId", event.target.value)}
+              />
+            )}
+          </div>
+        )}
+        toolbarActions={(
+          <ExportCsvButton
+            resource="meters"
+            query={{
+              search: debouncedSearch,
+              searchField: "id",
+              filters: {
+                zoneId: selectedZoneId || undefined,
+                status: status || undefined,
               },
-              ...(zones.data ?? []).map((zone) => ({
-                label: zone.name,
-                value: zone.id,
-              })),
-            ]}
-            onChange={(event) => table.setFilter("zoneId", event.target.value)}
+              sort: table.sortState,
+            }}
+            disabled={query.loading || search !== debouncedSearch}
           />
         )}
-      </div>
-      <div style={{ margin: "16px 0" }}>
-        <ExportCsvButton
-          resource="meters"
-          query={{
-            search: debouncedSearch,
-            searchField: "id",
-            filters: {
-              zoneId: selectedZoneId || undefined,
-              status: status || undefined,
-            },
-            sort: table.sortState,
-          }}
-          disabled={query.loading || search !== debouncedSearch}
-        />
-      </div>
-
-      <MeterTable
         data={query.data?.data ?? []}
         loading={query.loading}
         error={query.error}
@@ -184,7 +185,7 @@ export default function EnterpriseMeters({ zoneId, showZone }: Props) {
         onSortChange={table.setSortState}
         onPageChange={setPage}
         onPageSizeChange={setPageSize}
-        key={JSON.stringify([
+        selectionScope={JSON.stringify([
           zoneId,
           page,
           pageSize,

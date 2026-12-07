@@ -12,6 +12,14 @@ import {
 } from "recharts";
 
 import ChartCard from "./ChartCard";
+import Input from "./Input";
+
+import {
+  dateInIndia,
+  formatReadingPeriod,
+  getReadingComparison,
+  isReadingDate,
+} from "../utils/dateRange";
 
 import { useFetch } from "../hooks/useFetch";
 
@@ -47,6 +55,9 @@ export default function ConsumptionTrend({
   const [localRange, setLocalRange] =
     useState<TimeRange>("week");
 
+  const [selectedDate, setSelectedDate] = useState<string>();
+  const referenceDate = selectedDate ?? date;
+
   const range =
     controlledRange ?? localRange;
 
@@ -60,19 +71,26 @@ export default function ConsumptionTrend({
         {
           range,
           zoneId,
-          date,
+          date: referenceDate,
           meterIds: JSON.parse(
             selectionKey,
           ) as string[],
         },
         signal,
       ),
-    [range, zoneId, date, selectionKey],
+    [range, zoneId, referenceDate, selectionKey],
   );
 
   const query = useFetch(fetcher);
 
-  const points = query.data?.points ?? [];
+  const result = query.data;
+  const points = result?.points ?? [];
+  const currentPeriod = result ? formatReadingPeriod(result) : "";
+  const previousPeriod = result
+    ? formatReadingPeriod(
+        getReadingComparison(result.range, result.referenceDate).previous,
+      )
+    : "";
 
   const chartData = points.map(point => ({
     ...point,
@@ -102,9 +120,22 @@ export default function ConsumptionTrend({
     <ChartCard
       title={title}
       subtitle={
-        query.data
-          ? `${query.data.from} to ${query.data.to} (IST)`
+        currentPeriod
+          ? currentPeriod + " (IST)"
           : "Electricity consumption from meter readings"
+      }
+      actions={
+        <Input
+          label="Reference date"
+          type="date"
+          min="1900-01-01"
+          max={dateInIndia()}
+          value={referenceDate ?? result?.referenceDate ?? ""}
+          onChange={(event) => {
+            const value = event.target.value;
+            if (!value || isReadingDate(value)) setSelectedDate(value || undefined);
+          }}
+        />
       }
       range={range}
       ranges={["day", "week", "month", "year"]}
@@ -151,7 +182,7 @@ export default function ConsumptionTrend({
           <Line
             type="linear"
             dataKey="units"
-            name="Current period"
+            name={currentPeriod}
             unit=" kWh"
             stroke="var(--color-chart-primary)"
             strokeWidth={2}
@@ -163,7 +194,7 @@ export default function ConsumptionTrend({
             <Line
               type="linear"
               dataKey="previousUnits"
-              name="Previous period"
+              name={previousPeriod}
               unit=" kWh"
               stroke="var(--color-chart-secondary)"
               strokeWidth={2}

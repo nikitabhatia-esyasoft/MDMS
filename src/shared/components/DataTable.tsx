@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 import {
   Search,
@@ -28,6 +29,7 @@ interface DataTableProps<T extends object> {
   search?: string;
   onSearchChange?: (value: string) => void;
   searchPlaceholder?: string;
+  toolbar?: ReactNode;
 
   sort?: SortState;
   onSortChange?: (sort: SortState) => void;
@@ -60,6 +62,7 @@ function DataTable<T extends object>({
   search = "",
   onSearchChange,
   searchPlaceholder = "Search...",
+  toolbar,
 
   sort,
   onSortChange,
@@ -83,7 +86,8 @@ function DataTable<T extends object>({
   const tr = useUiText();
   const [openActionId, setOpenActionId] = useState<string | null>(null);
 
-  const tableRef = useRef<HTMLDivElement>(null);
+  const [actionPosition, setActionPosition] = useState<CSSProperties>();
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const selectAllRef = useRef<HTMLInputElement>(null);
 
@@ -117,16 +121,49 @@ function DataTable<T extends object>({
       }
     }
 
+    function closeActionsOnScroll(event: Event) {
+      if (event.target instanceof Element && event.target.closest(".table-action-menu")) return;
+      setOpenActionId(null);
+    }
+
+    const closeActions = () => setOpenActionId(null);
+    window.addEventListener("scroll", closeActionsOnScroll, true);
+    window.addEventListener("resize", closeActions);
+
     document.addEventListener("click", handleOutsideClick);
 
     document.addEventListener("keydown", handleKeyDown);
 
     return () => {
+      window.removeEventListener("scroll", closeActionsOnScroll, true);
+      window.removeEventListener("resize", closeActions);
       document.removeEventListener("click", handleOutsideClick);
 
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  }, [page, pageSize, search, sort?.key, sort?.direction]);
+
+  function toggleActions(id: string, trigger: HTMLButtonElement) {
+    if (openActionId === id) {
+      setOpenActionId(null);
+      return;
+    }
+
+    const rect = trigger.getBoundingClientRect();
+    const roomBelow = window.innerHeight - rect.bottom;
+    const openAbove = roomBelow < 200 && rect.top > roomBelow;
+    setActionPosition({
+      right: Math.max(8, window.innerWidth - rect.right),
+      top: openAbove ? undefined : rect.bottom + 4,
+      bottom: openAbove ? window.innerHeight - rect.top + 4 : undefined,
+      maxHeight: (openAbove ? rect.top : roomBelow) - 12,
+    });
+    setOpenActionId(id);
+  }
 
   function handleSort(column: Column<T>) {
     if (!column.sortable || !onSortChange) {
@@ -179,7 +216,7 @@ function DataTable<T extends object>({
   }
 
   return (
-    <div className="data-table-card" ref={tableRef}>
+    <div className="data-table-card">
       <div className="table-toolbar">
         {onSearchChange && (
           <div className="table-search">
@@ -198,6 +235,8 @@ function DataTable<T extends object>({
           </div>
         )}
 
+        {toolbar}
+
         {selectable && selectedIds.length > 0 && (
           <span className="table-selection-count">
             {selectedIds.length} selected
@@ -212,7 +251,7 @@ function DataTable<T extends object>({
       ) : data.length === 0 ? (
         <EmptyState title={emptyTitle} description={emptyDescription} />
       ) : (
-        <div className="table-scroll">
+        <div className="table-scroll" ref={scrollRef} tabIndex={0} role="region" aria-label={tr("Records")}>
           <table className="data-table">
             <thead>
               <tr>
@@ -332,17 +371,13 @@ function DataTable<T extends object>({
                               className="table-action-trigger"
                               aria-label={`Actions for ${id}`}
                               aria-expanded={openActionId === id}
-                              onClick={() =>
-                                setOpenActionId((previous) =>
-                                  previous === id ? null : id,
-                                )
-                              }
+                              onClick={(event) => toggleActions(id, event.currentTarget)}
                             >
                               <EllipsisVertical size={18} />
                             </button>
 
                             {openActionId === id && (
-                              <div className="table-action-menu">
+                              <div className="table-action-menu" style={actionPosition}>
                                 {visibleActions.map((action) => (
                                   <button
                                     key={action.label}

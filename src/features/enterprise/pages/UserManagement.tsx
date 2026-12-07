@@ -78,17 +78,13 @@ export default function UserManagement() {
 
   const table = useTableQuery();
 
-  const tab: "admins" | "consumers" =
-    table.getFilter("tab") === "consumers" ? "consumers" : "admins";
+  const requestedTab = table.getFilter("tab");
+  const tab = requestedTab === "consumers" || requestedTab === "history" ? requestedTab : "admins";
 
   const statusFilter = table.getFilter("status");
 
-  function setTab(value: "admins" | "consumers") {
+  function setTab(value: "admins" | "consumers" | "history") {
     table.setFilter("tab", value);
-  }
-
-  function setStatusFilter(value: string) {
-    table.setFilter("status", value);
   }
 
   const zones = useFetch(getZoneOptions);
@@ -294,57 +290,12 @@ export default function UserManagement() {
   }
 
   return (
-    <div className="enterprise-page">
+    <div className="enterprise-page table-workspace">
       <PageHeader
         title="User & Role Management"
         subtitle="Manage administrators, consumers and account status."
       />
 
-      <ChartCard
-        title="Account status by year"
-        emptyMessage="No accounts existed during this period."
-        subtitle={
-          snapshot
-            ? `${total} accounts · ${snapshot.active} active · ${snapshot.deactivated} deactivated`
-            : undefined
-        }
-        loading={history.loading}
-        error={history.error}
-        empty={!snapshot || total === 0}
-        actions={
-          <Select
-            label="Snapshot year"
-            value={yearValue}
-            disabled={!snapshots.length}
-            options={snapshots.map((row) => ({
-              label: String(row.year),
-              value: String(row.year),
-            }))}
-            onChange={(event) => setYear(event.target.value)}
-          />
-        }
-      >
-        <ResponsiveContainer width="100%" height="100%">
-          <PieChart>
-            <Pie
-              data={points}
-              dataKey="value"
-              nameKey="name"
-              innerRadius="55%"
-              outerRadius="80%"
-              paddingAngle={points.every((point) => point.value > 0) ? 3 : 0}
-            >
-              {points.map((point) => (
-                <Cell key={point.name} fill={point.color} />
-              ))}
-            </Pie>
-
-            <Tooltip />
-
-            <Legend />
-          </PieChart>
-        </ResponsiveContainer>
-      </ChartCard>
 
       <Tabs
         idPrefix="enterprise-users"
@@ -359,67 +310,112 @@ export default function UserManagement() {
             label: "Consumers",
             value: "consumers",
           },
+          {
+            label: "Account history",
+            value: "history",
+          },
         ]}
       />
 
-      <div className="enterprise-filters">
-        <Select
-          label="Account status"
-          value={statusFilter}
-          options={[
-            {
-              label: "All statuses",
-              value: "",
-            },
-            {
-              label: "Active",
-              value: "Active",
-            },
-            {
-              label: "Deactivated",
-              value: "Deactivated",
-            },
-          ]}
-          onChange={(event) => setStatusFilter(event.target.value)}
-        />
+      <div
+        id="enterprise-users-panel-history"
+        aria-labelledby="enterprise-users-tab-history"
+        role="tabpanel"
+        hidden={tab !== "history"}
+      >
+        {tab === "history" && (
+          <ChartCard
+            title="Account status by year"
+            emptyMessage="No accounts existed during this period."
+            subtitle={
+              snapshot
+                ? `${total} accounts · ${snapshot.active} active · ${snapshot.deactivated} deactivated`
+                : undefined
+            }
+            loading={history.loading}
+            error={history.error}
+            empty={!snapshot || total === 0}
+            actions={
+              <Select
+                label="Snapshot year"
+                value={yearValue}
+                disabled={!snapshots.length}
+                options={snapshots.map((row) => ({
+                  label: String(row.year),
+                  value: String(row.year),
+                }))}
+                onChange={(event) => setYear(event.target.value)}
+              />
+            }
+          >
+            <ResponsiveContainer width="100%" height="100%">
+              <PieChart>
+                <Pie
+                  data={points}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius="55%"
+                  outerRadius="80%"
+                  paddingAngle={points.every((point) => point.value > 0) ? 3 : 0}
+                >
+                  {points.map((point) => (
+                    <Cell key={point.name} fill={point.color} />
+                  ))}
+                </Pie>
+
+                <Tooltip />
+
+                <Legend />
+              </PieChart>
+            </ResponsiveContainer>
+          </ChartCard>
+        )}
       </div>
 
-      <div
-        role="tabpanel"
-        id={`enterprise-users-panel-${tab}`}
-        aria-labelledby={`enterprise-users-tab-${tab}`}
-      >
-        <EnterpriseTable
-          key={`${tab}-${statusFilter}-${revision}`}
-          load={load}
-          columns={columns}
-          searchField="name"
-          actions={[
-            {
-              label: "View user",
-              onClick: setSelected,
-            },
-            {
-              label: "Edit",
-              hidden: (row) => row.id === identity.userId,
-              onClick: openEdit,
-            },
-            {
-              label: "Deactivate",
-              danger: true,
-              hidden: (row) =>
-                row.id === identity.userId || row.status !== "Active",
-              onClick: setStatusUser,
-            },
-            {
-              label: "Activate",
-              hidden: (row) =>
-                row.id === identity.userId || row.status === "Active",
-              onClick: setStatusUser,
-            },
-          ]}
-        />
-      </div>
+      {(["admins", "consumers"] as const).map((role) => (
+        <div
+          key={role}
+          role="tabpanel"
+          className="table-workspace-content"
+          hidden={tab !== role}
+          id={`enterprise-users-panel-${role}`}
+          aria-labelledby={`enterprise-users-tab-${role}`}
+        >
+          {tab === role && (
+              <EnterpriseTable
+                key={`${tab}-${statusFilter}-${revision}`}
+                load={load}
+                columns={columns}
+                searchField="name"
+                statusOptions={["Active", "Deactivated"]}
+                actions={[
+                  {
+                    label: "View user",
+                    onClick: setSelected,
+                  },
+                  {
+                    label: "Edit",
+                    hidden: (row) => row.id === identity.userId,
+                    onClick: openEdit,
+                  },
+                  {
+                    label: "Deactivate",
+                    danger: true,
+                    hidden: (row) =>
+                      row.id === identity.userId || row.status !== "Active",
+                    onClick: setStatusUser,
+                  },
+                  {
+                    label: "Activate",
+                    hidden: (row) =>
+                      row.id === identity.userId || row.status === "Active",
+                    onClick: setStatusUser,
+                  },
+                ]}
+              />
+          )}
+        </div>
+      ))}
 
       <Modal
         open={Boolean(selected)}
