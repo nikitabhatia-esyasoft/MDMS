@@ -113,51 +113,35 @@ export default function EnterpriseTable<
   const query = useFetch(fetcher);
 
   return (
-    <>
-      {statusOptions && (
-        <div className="enterprise-filters">
+    <DataTable
+      data={query.data?.data ?? []}
+      columns={columns}
+      getRowId={row => row.id}
+      loading={query.loading}
+      error={query.error}
+      actions={actions}
+      page={page}
+      pageSize={pageSize}
+      totalItems={query.data?.items ?? 0}
+      onPageChange={setPage}
+      onPageSizeChange={setPageSize}
+      search={search}
+      onSearchChange={searchField ? setSearch : undefined}
+      toolbar={statusOptions && (
+        <div className="enterprise-table-status">
           <Select
-            label="Status"
+            aria-label="Status"
             value={status}
             options={[
-              {
-                label: "All statuses",
-                value: "",
-              },
-              ...statusOptions.map(value => ({
-                label: value,
-                value,
-              })),
+              { label: "All statuses", value: "" },
+              ...statusOptions.map(value => ({ label: value, value })),
             ]}
-            onChange={event =>
-              table.setFilter(
-                "status",
-                event.target.value,
-              )
-            }
+            onChange={event => table.setFilter("status", event.target.value)}
           />
         </div>
       )}
-
-      <DataTable
-        data={query.data?.data ?? []}
-        columns={columns}
-        getRowId={row => row.id}
-        loading={query.loading}
-        error={query.error}
-        actions={actions}
-        page={page}
-        pageSize={pageSize}
-        totalItems={query.data?.items ?? 0}
-        onPageChange={setPage}
-        onPageSizeChange={setPageSize}
-        search={search}
-        onSearchChange={
-          searchField ? setSearch : undefined
-        }
-        sort={sortState}
-        onSortChange={setSortState}
-      />
-    </>
+      sort={sortState}
+      onSortChange={setSortState}
+    />
   );
 }

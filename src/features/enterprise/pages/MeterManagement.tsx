@@ -1,20 +1,59 @@
 import { useState } from "react";
-import { PageHeader, Select } from "../../../shared/components";
-import { useFetch } from "../../../shared/hooks/useFetch";
+
+import { PageHeader, Tabs } from "../../../shared/components";
 import EnterpriseMeters from "../components/EnterpriseMeters";
 import ZoneUsageChart from "../components/ZoneUsageChart";
-import { getMonthlyZoneUsage, getZoneOptions } from "../services/enterpriseService";
+import { useFetch } from "../../../shared/hooks/useFetch";
+import { getMonthlyZoneUsage } from "../services/enterpriseService";
+
+type MeterTab = "meters" | "consumption";
 
 export default function MeterManagement() {
-  const [zone, setZone] = useState("");
-  const zones = useFetch(getZoneOptions);
-  const usage = useFetch(getMonthlyZoneUsage);
-  return <div className="enterprise-page">
-    <PageHeader title="Meter Management" subtitle="Inspect meters and monthly consumption across the network." />
-    <div className="enterprise-filters">
-      <Select label="Zone" value={zone} options={[{ label: "All zones", value: "" }, ...(zones.data ?? []).map(item => ({ label: item.name, value: item.id }))]} onChange={event => setZone(event.target.value)} error={zones.error || undefined} />
+  const [tab, setTab] = useState<MeterTab>("meters");
+  const usage = useFetch(getMonthlyZoneUsage, tab === "consumption");
+
+  return (
+    <div className="enterprise-page table-workspace">
+      <PageHeader
+        title="Meter Management"
+        subtitle="Inspect meters and monthly consumption across the network."
+      />
+
+      <Tabs
+        idPrefix="enterprise-meters"
+        activeTab={tab}
+        onChange={setTab}
+        items={[
+          { label: "Meters", value: "meters" },
+          { label: "Consumption by zone", value: "consumption" },
+        ]}
+      />
+
+      <div
+        id="enterprise-meters-panel-meters"
+        aria-labelledby="enterprise-meters-tab-meters"
+        className="table-workspace-content"
+        role="tabpanel"
+        hidden={tab !== "meters"}
+      >
+        <EnterpriseMeters showZone />
+      </div>
+
+      <div
+        id="enterprise-meters-panel-consumption"
+        aria-labelledby="enterprise-meters-tab-consumption"
+        role="tabpanel"
+        hidden={tab !== "consumption"}
+      >
+        {tab === "consumption" && (
+          <ZoneUsageChart
+            title="Monthly consumption by zone"
+            data={usage.data}
+            loading={usage.loading}
+            error={usage.error}
+          />
+        )}
+      </div>
     </div>
-    <EnterpriseMeters key={zone} zoneId={zone || undefined} showZone />
-    <ZoneUsageChart title="Monthly consumption by zone" data={usage.data} loading={usage.loading} error={usage.error} />
-  </div>;
+  );
 }

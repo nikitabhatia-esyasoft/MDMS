@@ -104,7 +104,7 @@ export default function AuditLogs() {
   );
 
   return (
-    <div className="enterprise-page">
+    <div className="enterprise-page table-workspace">
       <PageHeader
         title="Audit Logs"
         subtitle="Review recorded actions and their outcomes."

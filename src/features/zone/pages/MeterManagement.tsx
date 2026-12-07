@@ -120,7 +120,7 @@ export default function MeterManagement() {
   }
 
   return (
-    <div className="zone-page">
+    <div className="zone-page table-workspace">
       <PageHeader
         title="Meter Management"
         subtitle="Manage meters assigned to your zone."
@@ -149,37 +149,38 @@ export default function MeterManagement() {
         }
       />
 
-      <section className="zone-panel">
-        <div className="zone-filters">
-          <Input
-            label="Search meters"
-            placeholder="Enter meter ID"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-          />
-
-          <Select
-            label="Status"
-            value={status}
-            options={[
-              {
-                label: "All statuses",
-                value: "",
-              },
-              {
-                label: "Active",
-                value: "Active",
-              },
-              {
-                label: "Deactivated",
-                value: "Deactivated",
-              },
-            ]}
-            onChange={(event) => setStatus(event.target.value)}
-          />
-        </div>
-
+      <section className="table-workspace-content">
         <MeterTable
+          filters={(
+            <div className="meter-table-fields">
+              <Input
+                label="Search meters"
+                placeholder="Enter meter ID"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+              />
+
+              <Select
+                label="Status"
+                value={status}
+                options={[
+                  {
+                    label: "All statuses",
+                    value: "",
+                  },
+                  {
+                    label: "Active",
+                    value: "Active",
+                  },
+                  {
+                    label: "Deactivated",
+                    value: "Deactivated",
+                  },
+                ]}
+                onChange={(event) => setStatus(event.target.value)}
+              />
+            </div>
+          )}
           data={query.data?.data ?? []}
           loading={query.loading}
           error={query.error}
@@ -195,7 +196,7 @@ export default function MeterManagement() {
           onPageSizeChange={setPageSize}
           sort={table.sortState}
           onSortChange={table.setSortState}
-          key={JSON.stringify([zoneId, page, pageSize, search, status, sort])}
+          selectionScope={JSON.stringify([zoneId, page, pageSize, search, status, sort])}
           onBulkDeactivated={() => {
             setPage(1);
             query.refresh();

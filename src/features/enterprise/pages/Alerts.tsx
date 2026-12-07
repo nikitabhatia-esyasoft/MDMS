@@ -77,7 +77,7 @@ export default function Alerts() {
   );
 
   return (
-    <div className="enterprise-page">
+    <div className="enterprise-page table-workspace">
       <PageHeader
         title="Enterprise Alerts"
         subtitle="Review meter alerts across every zone."

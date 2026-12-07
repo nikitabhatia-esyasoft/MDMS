@@ -90,7 +90,7 @@ export default function Login() {
 
   return (
     <AuthLayout title="Welcome back" subtitle="Sign in to your MDMS account.">
-      <form className="auth-form" onSubmit={handleSubmit(onSubmit)} noValidate>
+      <form className="auth-form login-form" onSubmit={handleSubmit(onSubmit)} noValidate>
         <Input
           label="Email address"
           type="email"
