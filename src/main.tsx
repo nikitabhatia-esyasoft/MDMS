@@ -21,6 +21,11 @@ import "./shared/components/advanced.css";
 import "./features/auth/auth.css";
 import "./features/enterprise/enterprise.css";
 import "./shared/i18n";
+import hi from "./shared/i18n/locales/hi";
+import { localizeVisibleText, translateHindi } from "./shared/i18n/localizeVisibleText";
+
+const hindiLabels = new Map(Object.entries(hi).map(([key, value]) => [key.toLowerCase(), value]));
+localizeVisibleText(text => translateHindi(text, hindiLabels));
 
 createRoot(
   document.getElementById("root")!,

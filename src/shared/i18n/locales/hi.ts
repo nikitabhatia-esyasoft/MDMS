@@ -1,3 +1,5 @@
+import hiAdditional from "./hiAdditional";
+
 const hi: Record<string, string> = {
   Dashboard: "डैशबोर्ड",
   "Consumer Portal": "उपभोक्ता पोर्टल",
@@ -476,4 +478,4 @@ const hi: Record<string, string> = {
   "Unable to request test SMS.": "परीक्षण एसएमएस का अनुरोध नहीं किया जा सका।",
 };
 
-export default hi;
+export default { ...hi, ...hiAdditional };
