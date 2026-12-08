@@ -1,0 +1,68 @@
+.razorpay-payment {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  max-width: 100%;
+}
+
+.payment-test-label {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 8px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #b45309;
+}
+
+.payment-feedback {
+  flex-basis: 100%;
+  max-width: 420px;
+  padding: 10px 12px;
+  border: 1px solid #94a3b8;
+  border-radius: 8px;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.payment-feedback p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.payment-feedback small {
+  display: block;
+  margin-top: 6px;
+  font-size: 11px;
+  opacity: 0.85;
+}
+
+.payment-awaiting-verification {
+  border-color: #d97706;
+}
+
+.payment-failed {
+  border-color: #dc2626;
+}
+
+.payment-dismissed {
+  border-color: #64748b;
+}
+
+@media (max-width: 600px) {
+  .razorpay-payment {
+    width: 100%;
+  }
+
+  .payment-feedback {
+    max-width: 100%;
+  }
+}
+
+@media print {
+  .razorpay-payment {
+    display: none;
+  }
+}
