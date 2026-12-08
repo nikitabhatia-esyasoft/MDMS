@@ -125,3 +125,17 @@ export function downloadAuditPdf(query: ListQuery) {
     params,
   );
 }
+
+export function downloadPaymentReceipt(paymentId: string) {
+  return downloadDocument(
+    `/payments/history/${encodeURIComponent(paymentId)}/receipt`,
+    `receipt-${paymentId}.pdf`,
+  );
+}
+
+export function downloadBillReceipt(billId: string) {
+  return downloadDocument(
+    `/payments/bills/${encodeURIComponent(billId)}/receipt`,
+    `payment-receipt-${billId}.pdf`,
+  );
+}

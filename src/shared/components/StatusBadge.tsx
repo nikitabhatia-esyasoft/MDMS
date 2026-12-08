@@ -16,6 +16,10 @@ export type Status =
   | "Info"
   | "Success"
   | "Failed"
+  | "Created"
+  | "Authorized"
+  | "Captured"
+  | "Refunded"
   | "Resolved"
   | "Unread"
   | "Read"
@@ -39,6 +43,10 @@ const statusVariants: Record<Status, StatusVariant> = {
   Info: "info",
   Success: "success",
   Failed: "danger",
+  Created: "neutral",
+  Authorized: "info",
+  Captured: "success",
+  Refunded: "neutral",
   Resolved: "success",
   Unread: "info",
   Read: "neutral",

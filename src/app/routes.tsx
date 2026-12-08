@@ -94,6 +94,18 @@ const BillingManagement = lazy(
   () => import("../features/billing/pages/BillingManagement"),
 );
 
+const PaymentHistory = lazy(
+  () => import("../features/payments/pages/PaymentHistory"),
+);
+
+const PaymentDetails = lazy(
+  () => import("../features/payments/pages/PaymentDetails"),
+);
+
+const VerifyReceipt = lazy(
+  () => import("../features/payments/pages/VerifyReceipt"),
+);
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -106,6 +118,10 @@ const router = createBrowserRouter([
       {
         path: "/login",
         element: <Login />,
+      },
+      {
+        path: "/verify-receipt/:receiptNumber",
+        element: <VerifyReceipt />,
       },
       {
         path: "/forgot-password",
@@ -161,6 +177,14 @@ const router = createBrowserRouter([
               {
                 path: "bills/:billId",
                 element: <BillDetails />,
+              },
+              {
+                path: "payments",
+                element: <PaymentHistory />,
+              },
+              {
+                path: "payments/:paymentId",
+                element: <PaymentDetails />,
               },
               {
                 path: "meter-data",

@@ -2,6 +2,8 @@
 
 import { useParams, useNavigate } from "react-router-dom";
 
+import BillReceiptButton from "../../payments/components/BillReceiptButton";
+
 import { Printer, ArrowLeft } from "lucide-react";
 
 import TariffBreakdown from "../../billing/components/TariffBreakdown";
@@ -219,6 +221,9 @@ export default function BillDetails() {
               label="Download PDF"
               download={() => downloadBillPdf(billId)}
             />
+            {bill.status === "Paid" && (
+              <BillReceiptButton key={bill.id} billId={bill.id} />
+            )}
             <Button
               variant="secondary"
               icon={<Printer size={16} />}

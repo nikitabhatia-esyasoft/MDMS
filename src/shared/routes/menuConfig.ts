@@ -8,6 +8,7 @@ import {
   Settings,
   MapPin,
   ClipboardList,
+  ReceiptText,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
@@ -30,6 +31,11 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       label: "Bills & Payments",
       path: "/user/bills",
       icon: Receipt,
+    },
+    {
+      label: "Payment history",
+      path: "/user/payments",
+      icon: ReceiptText,
     },
     {
       label: "Meter Data",
