@@ -9,16 +9,22 @@ import "../payments.css";
 interface Props {
   billId: string;
   disabled?: boolean;
+  onPaid?: () => void;
 }
 
-export default function RazorpayPayButton({ billId, disabled = false }: Props) {
-  const checkout = useRazorpayCheckout(billId);
+export default function RazorpayPayButton({
+  billId,
+  disabled = false,
+  onPaid,
+}: Props) {
+  const checkout = useRazorpayCheckout(billId, onPaid);
 
   const buttonDisabled =
     disabled ||
     checkout.loading ||
     checkout.checkoutOpen ||
     checkout.awaitingVerification ||
+    checkout.state === "paid" ||
     checkout.state === "failed";
 
   let label = "Pay now";
@@ -27,8 +33,16 @@ export default function RazorpayPayButton({ billId, disabled = false }: Props) {
     label = "Checkout open";
   }
 
+  if (checkout.state === "verifying") {
+    label = "Verifying payment";
+  }
+
   if (checkout.awaitingVerification) {
     label = "Verification pending";
+  }
+
+  if (checkout.state === "paid") {
+    label = "Payment successful";
   }
 
   if (checkout.state === "failed") {
@@ -48,20 +62,19 @@ export default function RazorpayPayButton({ billId, disabled = false }: Props) {
 
       <span className="payment-test-label">Test mode</span>
 
+      {checkout.awaitingVerification && checkout.verificationDetails && (
+        <Button variant="secondary" onClick={checkout.retryVerification}>
+          Retry verification
+        </Button>
+      )}
+
       {checkout.message && (
         <div
           className={`payment-feedback ` + `payment-${checkout.state}`}
-          role={checkout.state === "failed" ? "alert" : "status"}
+          role="status"
           aria-live="polite"
         >
           <p>{checkout.message}</p>
-
-          {checkout.verificationDetails && (
-            <small>
-              Payment reference:{" "}
-              {checkout.verificationDetails.razorpayPaymentId}
-            </small>
-          )}
 
           {checkout.order && (
             <small>Order reference: {checkout.order.razorpayOrderId}</small>

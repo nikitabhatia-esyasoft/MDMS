@@ -238,8 +238,9 @@ export default function BillDetails() {
                 disabled={
                   bill.status !== "Pending" && bill.status !== "Overdue"
                 }
+                onPaid={() => billQuery.refresh()}
               />
-            )}{" "}
+            )}
           </div>
         }
       />
