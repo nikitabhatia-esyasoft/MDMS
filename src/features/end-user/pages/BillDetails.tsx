@@ -6,6 +6,8 @@ import { Printer, ArrowLeft } from "lucide-react";
 
 import TariffBreakdown from "../../billing/components/TariffBreakdown";
 
+import RazorpayPayButton from "../../payments/components/RazorpayPayButton";
+
 import DocumentDownloadButton from "../../../shared/components/DocumentDownloadButton";
 
 import { downloadBillPdf } from "../../../shared/services/reportService";
@@ -229,8 +231,15 @@ export default function BillDetails() {
             >
               Print
             </Button>
-
-            {bill.status !== "Paid" && <Button disabled>Pay now</Button>}
+            {bill.status !== "Paid" && (
+              <RazorpayPayButton
+                key={`${userId}:${bill.id}`}
+                billId={bill.id}
+                disabled={
+                  bill.status !== "Pending" && bill.status !== "Overdue"
+                }
+              />
+            )}{" "}
           </div>
         }
       />

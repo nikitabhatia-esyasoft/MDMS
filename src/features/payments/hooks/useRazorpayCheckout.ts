@@ -1,0 +1,298 @@
+import { useEffect, useRef, useState } from "react";
+
+import { getApiError } from "../../../services/apiError";
+
+import { useToast } from "../../../shared/toast/useToast";
+
+import { createPaymentOrder } from "../services/paymentService";
+
+import { loadRazorpay } from "../utils/loadRazorpay";
+
+import type {
+  CheckoutState,
+  PaymentOrderResponse,
+  PaymentVerificationRequest,
+} from "../types/payment";
+
+import type {
+  RazorpayInstance,
+  RazorpayCheckoutOptions,
+} from "../types/razorpay";
+
+export function useRazorpayCheckout(billId: string) {
+  const { showToast } = useToast();
+
+  const [state, setState] = useState<CheckoutState>("idle");
+
+  const [message, setMessage] = useState("");
+
+  const [order, setOrder] = useState<PaymentOrderResponse | null>(null);
+
+  const [verificationDetails, setVerificationDetails] =
+    useState<PaymentVerificationRequest | null>(null);
+
+  const busyRef = useRef(false);
+
+  const controllerRef = useRef<AbortController | null>(null);
+
+  const checkoutRef = useRef<RazorpayInstance | null>(null);
+
+  const verificationRef = useRef<PaymentVerificationRequest | null>(null);
+
+  useEffect(() => {
+    return () => {
+      controllerRef.current?.abort();
+
+      controllerRef.current = null;
+
+      const checkout = checkoutRef.current;
+
+      checkoutRef.current = null;
+
+      checkout?.close();
+
+      busyRef.current = false;
+
+      verificationRef.current = null;
+    };
+  }, []);
+
+  async function startCheckout() {
+    if (!billId || busyRef.current || verificationRef.current) {
+      return;
+    }
+
+    busyRef.current = true;
+
+    const controller = new AbortController();
+
+    controllerRef.current = controller;
+
+    setMessage("");
+
+    setOrder(null);
+
+    setState("loading-script");
+
+    let terminal = false;
+
+    let paymentFailed = false;
+
+    function finish(nextState: CheckoutState, nextMessage: string) {
+      if (terminal || controller.signal.aborted) {
+        return;
+      }
+
+      terminal = true;
+
+      busyRef.current = false;
+
+      controllerRef.current = null;
+
+      checkoutRef.current = null;
+
+      setState(nextState);
+
+      setMessage(nextMessage);
+    }
+
+    try {
+      const Razorpay = await loadRazorpay();
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      setState("creating-order");
+
+      const paymentOrder = await createPaymentOrder(billId, controller.signal);
+
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      if (
+        paymentOrder.billId !== billId ||
+        !paymentOrder.id ||
+        !paymentOrder.keyId.startsWith("rzp_test_") ||
+        !paymentOrder.razorpayOrderId.startsWith("order_") ||
+        paymentOrder.currency !== "INR" ||
+        paymentOrder.status !== "Created" ||
+        !Number.isSafeInteger(paymentOrder.amountInPaise) ||
+        paymentOrder.amountInPaise < 100
+      ) {
+        throw new Error("Invalid test payment order received.");
+      }
+
+      setOrder(paymentOrder);
+
+      const options: RazorpayCheckoutOptions = {
+        key: paymentOrder.keyId,
+
+        amount: paymentOrder.amountInPaise,
+
+        currency: paymentOrder.currency,
+
+        name: "MDMS",
+
+        description: "Electricity bill payment",
+
+        order_id: paymentOrder.razorpayOrderId,
+
+        handler: (response) => {
+          if (terminal || controller.signal.aborted) {
+            return;
+          }
+
+          if (
+            response.razorpay_order_id !== paymentOrder.razorpayOrderId ||
+            !response.razorpay_payment_id ||
+            !response.razorpay_signature
+          ) {
+            finish(
+              "awaiting-verification",
+              "Unexpected payment response. " +
+                "Do not pay again until " +
+                "the transaction is reviewed.",
+            );
+
+            verificationRef.current = {
+              paymentOrderId: paymentOrder.id,
+              razorpayOrderId: paymentOrder.razorpayOrderId,
+              razorpayPaymentId: "",
+              razorpaySignature: "",
+            };
+
+            showToast("Payment requires reconciliation.", "warning");
+
+            return;
+          }
+
+          const details: PaymentVerificationRequest = {
+            paymentOrderId: paymentOrder.id,
+
+            razorpayOrderId: response.razorpay_order_id,
+
+            razorpayPaymentId: response.razorpay_payment_id,
+
+            razorpaySignature: response.razorpay_signature,
+          };
+
+          verificationRef.current = details;
+
+          setVerificationDetails(details);
+
+          finish(
+            "awaiting-verification",
+            "Razorpay returned a successful " +
+              "checkout response. " +
+              "Backend verification is pending. " +
+              "Do not pay again.",
+          );
+
+          showToast(
+            "Payment response received. " + "Verification pending.",
+            "warning",
+          );
+        },
+
+        modal: {
+          confirm_close: true,
+
+          escape: true,
+
+          backdropclose: false,
+
+          ondismiss: () => {
+            if (terminal || controller.signal.aborted) {
+              return;
+            }
+
+            if (paymentFailed) {
+              finish(
+                "failed",
+                "Payment was unsuccessful. " +
+                  "Check the transaction status " +
+                  "before attempting payment again.",
+              );
+
+              return;
+            }
+
+            finish(
+              "dismissed",
+              "Checkout closed. " +
+                "No successful payment " +
+                "has been verified.",
+            );
+
+            showToast("Payment checkout closed.", "warning");
+          },
+        },
+
+        retry: {
+          enabled: true,
+        },
+
+        theme: {
+          color: "#2563eb",
+        },
+      };
+
+      const checkout = new Razorpay(options);
+
+      checkoutRef.current = checkout;
+
+      checkout.on("payment.failed", () => {
+        if (terminal || controller.signal.aborted) {
+          return;
+        }
+
+        paymentFailed = true;
+
+        setMessage(
+          "Payment attempt failed. " +
+            "You may retry within Razorpay " +
+            "Checkout if available.",
+        );
+
+        showToast("Payment attempt unsuccessful.", "error");
+      });
+
+      setState("checkout-open");
+
+      checkout.open();
+    } catch (error) {
+      if (controller.signal.aborted) {
+        return;
+      }
+
+      const errorMessage = getApiError(error, "Unable to initiate payment.");
+
+      const checkout = checkoutRef.current;
+
+      finish("failed", errorMessage);
+
+      checkout?.close();
+
+      showToast(errorMessage, "error");
+    }
+  }
+
+  const loading = state === "loading-script" || state === "creating-order";
+
+  const checkoutOpen = state === "checkout-open";
+
+  const awaitingVerification = state === "awaiting-verification";
+
+  return {
+    state,
+    message,
+    order,
+    verificationDetails,
+    loading,
+    checkoutOpen,
+    awaitingVerification,
+    startCheckout,
+  };
+}
