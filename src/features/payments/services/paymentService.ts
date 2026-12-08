@@ -4,6 +4,8 @@ import type {
   CreatePaymentOrderRequest,
   PaymentOrderResponse,
   PaymentOrderStatusResponse,
+  PaymentVerificationRequest,
+  PaymentVerificationResponse,
 } from "../types/payment";
 
 export async function createPaymentOrder(
@@ -36,6 +38,44 @@ export async function getPaymentOrder(
       signal,
     },
   );
+
+  return response.data;
+}
+
+export async function verifyPayment(
+  request: PaymentVerificationRequest,
+  signal?: AbortSignal,
+): Promise<PaymentVerificationResponse> {
+
+  const response =
+    await API.post<PaymentVerificationResponse>(
+      "/payments/verify",
+      request,
+      {
+        signal,
+        timeout: 60000,
+      },
+    );
+
+  return response.data;
+}
+
+export async function reconcilePayment(
+  paymentOrderId: string,
+  signal?: AbortSignal,
+): Promise<PaymentVerificationResponse> {
+
+  const response =
+    await API.post<PaymentVerificationResponse>(
+      `/payments/orders/${encodeURIComponent(
+        paymentOrderId,
+      )}/reconcile`,
+      {},
+      {
+        signal,
+        timeout: 60000,
+      },
+    );
 
   return response.data;
 }

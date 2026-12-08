@@ -46,4 +46,17 @@ export type CheckoutState =
   | "checkout-open"
   | "awaiting-verification"
   | "dismissed"
-  | "failed";
+  | "failed"
+  | "verifying"
+  | "paid";
+
+export interface PaymentVerificationResponse {
+  paymentId: string;
+  paymentOrderId: string;
+  billId: string;
+  razorpayPaymentId: string;
+  amount: number;
+  status: string;
+  billPaid: boolean;
+  alreadyProcessed: boolean;
+}
