@@ -42,6 +42,10 @@ export interface BillDay {
   consumption: number;
   cost: number;
   notes?: string;
+  energyCharge?: number;
+  fixedCharge?: number;
+  taxAmount?: number;
+  lateFee?: number;
 }
 
 export interface ConsumerNotification {

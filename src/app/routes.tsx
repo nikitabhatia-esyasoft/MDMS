@@ -90,6 +90,10 @@ const AccessDenied = lazy(() => import("../shared/pages/AccessDenied"));
 
 const SessionExpired = lazy(() => import("../shared/pages/SessionExpired"));
 
+const BillingManagement = lazy(
+  () => import("../features/billing/pages/BillingManagement"),
+);
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -205,6 +209,10 @@ const router = createBrowserRouter([
                 path: "settings",
                 element: <ZoneSettings />,
               },
+              {
+                path: "billing",
+                element: <BillingManagement />,
+              },
             ],
           },
 
@@ -251,6 +259,10 @@ const router = createBrowserRouter([
               {
                 path: "settings",
                 element: <EnterpriseSettings />,
+              },
+              {
+                path: "billing",
+                element: <BillingManagement />,
               },
             ],
           },

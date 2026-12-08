@@ -1,0 +1,161 @@
+.billing-page {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.billing-panel {
+  border: 1px solid var(--border-color, #d1d5db);
+  background: var(--card-bg, transparent);
+  border-radius: 12px;
+  padding: 20px;
+  min-width: 0;
+}
+
+.billing-panel h2 {
+  font-size: 18px;
+  margin: 0 0 16px;
+}
+
+.billing-stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+  gap: 16px;
+}
+
+.billing-toolbar {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.billing-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.billing-field label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.billing-field input {
+  font: inherit;
+  min-height: 40px;
+  border: 1px solid var(--border-color, #9ca3af);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  padding: 8px 12px;
+}
+
+.billing-field input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.billing-result-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.billing-result-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  border: 1px solid var(--border-color, #d1d5db);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.billing-result-grid strong {
+  font-size: 24px;
+}
+
+.billing-success,
+.billing-error {
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.billing-success {
+  color: #15803d;
+}
+
+.billing-error {
+  color: #dc2626;
+}
+
+.billing-chart {
+  width: 100%;
+  height: 320px;
+  min-width: 0;
+}
+
+.tariff-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tariff-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.tariff-row.total {
+  border-top: 1px solid var(--border-color, #d1d5db);
+  padding-top: 14px;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.billing-note {
+  font-size: 13px;
+  line-height: 1.6;
+  opacity: 0.85;
+}
+
+.billing-overdue-note {
+  color: #dc2626;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+@media (max-width: 768px) {
+  .billing-panel {
+    padding: 14px;
+  }
+
+  .billing-toolbar {
+    align-items: stretch;
+  }
+
+  .billing-field {
+    width: 100%;
+  }
+
+  .billing-chart {
+    height: 280px;
+  }
+}
+
+@media (max-width: 480px) {
+  .billing-result-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .billing-toolbar > button {
+    width: 100%;
+  }
+}
