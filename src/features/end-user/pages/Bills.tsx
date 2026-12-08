@@ -14,6 +14,8 @@ import {
 
 import { useIdentity } from "../../auth/context/useIdentity";
 
+import BillingDashboardWidget from "../../billing/components/BillingDashboardWidget";
+
 import { useFetch } from "../../../shared/hooks/useFetch";
 
 import {
@@ -143,6 +145,8 @@ export default function Bills() {
           </Button>
         }
       />
+
+      <BillingDashboardWidget />
 
       <section className="consumer-panel table-workspace-content">
         <div className="consumer-filters">

@@ -4,6 +4,8 @@ import { useParams, useNavigate } from "react-router-dom";
 
 import { Printer, ArrowLeft } from "lucide-react";
 
+import TariffBreakdown from "../../billing/components/TariffBreakdown";
+
 import DocumentDownloadButton from "../../../shared/components/DocumentDownloadButton";
 
 import { downloadBillPdf } from "../../../shared/services/reportService";
@@ -134,6 +136,34 @@ export default function BillDetails() {
       render: (row: BillDay) => formatUnits(row.consumption),
     },
     {
+      id: "energyCharge",
+      accessor: "energyCharge" as const,
+      header: "Energy",
+      render: (row: BillDay) =>
+        row.energyCharge === undefined ? "—" : formatCurrency(row.energyCharge),
+    },
+    {
+      id: "fixedCharge",
+      accessor: "fixedCharge" as const,
+      header: "Fixed charge",
+      render: (row: BillDay) =>
+        row.fixedCharge === undefined ? "—" : formatCurrency(row.fixedCharge),
+    },
+    {
+      id: "taxAmount",
+      accessor: "taxAmount" as const,
+      header: "Tax",
+      render: (row: BillDay) =>
+        row.taxAmount === undefined ? "—" : formatCurrency(row.taxAmount),
+    },
+    {
+      id: "lateFee",
+      accessor: "lateFee" as const,
+      header: "Late fee",
+      render: (row: BillDay) =>
+        row.lateFee === undefined ? "—" : formatCurrency(row.lateFee),
+    },
+    {
       id: "cost",
       accessor: "cost" as const,
       header: "Cost",
@@ -179,7 +209,7 @@ export default function BillDetails() {
       </div>
 
       <PageHeader
-        title={`Bill â€” ${formatMonth(bill.month)}`}
+        title={`Bill — ${formatMonth(bill.month)}`}
         subtitle={`Bill ID: ${bill.id}`}
         actions={
           <div className="table-actions no-print">
@@ -200,7 +230,7 @@ export default function BillDetails() {
               Print
             </Button>
 
-            <Button disabled>Pay now</Button>
+            {bill.status !== "Paid" && <Button disabled>Pay now</Button>}
           </div>
         }
       />
@@ -231,6 +261,8 @@ export default function BillDetails() {
           </div>
         </div>
       </section>
+
+      <TariffBreakdown billId={billId} />
 
       <section className="consumer-panel no-print">
         <h2>Daily consumption breakdown</h2>

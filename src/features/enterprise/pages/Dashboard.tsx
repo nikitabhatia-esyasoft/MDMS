@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 
 import { useUiText } from "../../../shared/i18n/useUiText";
 
+import BillingDashboardWidget from "../../billing/components/BillingDashboardWidget";
+
 import ZoneConsumptionHeatmap from "../components/ZoneConsumptionHeatmap";
 
 import {
@@ -43,9 +45,10 @@ export default function Dashboard() {
 
   function selectTab(tab: DashboardTab) {
     setActiveTab(tab);
-    setVisitedTabs((visited) => visited.includes(tab) ? visited : [...visited, tab]);
+    setVisitedTabs((visited) =>
+      visited.includes(tab) ? visited : [...visited, tab],
+    );
   }
-
 
   if (query.loading) {
     return <Skeleton count={4} height={96} />;
@@ -111,10 +114,22 @@ export default function Dashboard() {
         />
       </div>
 
-      <Tabs items={[...dashboardTabs]} activeTab={activeTab} onChange={selectTab} idPrefix="enterprise-dashboard" />
+      <BillingDashboardWidget />
 
-      <section role="tabpanel" id="enterprise-dashboard-panel-overview"
-        aria-labelledby="enterprise-dashboard-tab-overview" hidden={activeTab !== "overview"} tabIndex={0}>
+      <Tabs
+        items={[...dashboardTabs]}
+        activeTab={activeTab}
+        onChange={selectTab}
+        idPrefix="enterprise-dashboard"
+      />
+
+      <section
+        role="tabpanel"
+        id="enterprise-dashboard-panel-overview"
+        aria-labelledby="enterprise-dashboard-tab-overview"
+        hidden={activeTab !== "overview"}
+        tabIndex={0}
+      >
         <div className="enterprise-overview">
           <ZoneUsageChart
             title="Average consumption per recorded week by zone"
@@ -153,18 +168,35 @@ export default function Dashboard() {
         </div>
       </section>
 
-      <section role="tabpanel" id="enterprise-dashboard-panel-consumption"
-        aria-labelledby="enterprise-dashboard-tab-consumption" hidden={activeTab !== "consumption"} tabIndex={0}>
-        {visitedTabs.includes("consumption") && <ConsumptionTrend title="Enterprise consumption trend" />}
+      <section
+        role="tabpanel"
+        id="enterprise-dashboard-panel-consumption"
+        aria-labelledby="enterprise-dashboard-tab-consumption"
+        hidden={activeTab !== "consumption"}
+        tabIndex={0}
+      >
+        {visitedTabs.includes("consumption") && (
+          <ConsumptionTrend title="Enterprise consumption trend" />
+        )}
       </section>
 
-      <section role="tabpanel" id="enterprise-dashboard-panel-map"
-        aria-labelledby="enterprise-dashboard-tab-map" hidden={activeTab !== "map"} tabIndex={0}>
+      <section
+        role="tabpanel"
+        id="enterprise-dashboard-panel-map"
+        aria-labelledby="enterprise-dashboard-tab-map"
+        hidden={activeTab !== "map"}
+        tabIndex={0}
+      >
         {visitedTabs.includes("map") && <ZoneMap />}
       </section>
 
-      <section role="tabpanel" id="enterprise-dashboard-panel-heatmap"
-        aria-labelledby="enterprise-dashboard-tab-heatmap" hidden={activeTab !== "heatmap"} tabIndex={0}>
+      <section
+        role="tabpanel"
+        id="enterprise-dashboard-panel-heatmap"
+        aria-labelledby="enterprise-dashboard-tab-heatmap"
+        hidden={activeTab !== "heatmap"}
+        tabIndex={0}
+      >
         {visitedTabs.includes("heatmap") && <ZoneConsumptionHeatmap />}
       </section>
     </div>

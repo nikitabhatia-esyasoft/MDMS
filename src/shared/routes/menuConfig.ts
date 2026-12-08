@@ -74,6 +74,11 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       path: "/zone/settings",
       icon: Settings,
     },
+    {
+      label: "Billing",
+      path: "/zone/billing",
+      icon: Receipt,
+    },
   ],
 
   enterprise: [
@@ -116,6 +121,11 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       label: "Settings",
       path: "/enterprise/settings",
       icon: Settings,
+    },
+    {
+      label: "Billing",
+      path: "/enterprise/billing",
+      icon: Receipt,
     },
   ],
 };
