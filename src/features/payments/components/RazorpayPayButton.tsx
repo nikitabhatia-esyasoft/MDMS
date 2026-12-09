@@ -3,6 +3,8 @@ import { CreditCard } from "lucide-react";
 import { Button } from "../../../shared/components";
 
 import { useRazorpayCheckout } from "../hooks/useRazorpayCheckout";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
 
 import "../payments.css";
 
@@ -17,10 +19,19 @@ export default function RazorpayPayButton({
   disabled = false,
   onPaid,
 }: Props) {
+  const { can, loading } = usePermissions();
+  const canPay = can(PERMISSIONS.PAYMENTS_CREATE);
   const checkout = useRazorpayCheckout(billId, onPaid);
+
+  function startCheckout() {
+    if (!canPay) return;
+    void checkout.startCheckout();
+  }
 
   const buttonDisabled =
     disabled ||
+    loading ||
+    !canPay ||
     checkout.loading ||
     checkout.checkoutOpen ||
     checkout.awaitingVerification ||
@@ -55,10 +66,16 @@ export default function RazorpayPayButton({
         icon={<CreditCard size={16} />}
         loading={checkout.loading}
         disabled={buttonDisabled}
-        onClick={() => void checkout.startCheckout()}
+        onClick={startCheckout}
       >
         {label}
       </Button>
+
+      {!loading && !canPay && (
+        <p role="status">
+          Online payment initiation is currently disabled by your administrator.
+        </p>
+      )}
 
       <span className="payment-test-label">Test mode</span>
 

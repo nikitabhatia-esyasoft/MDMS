@@ -27,10 +27,14 @@ import { getZoneAlerts } from "../services/zoneService";
 
 import type { ZoneAlert } from "../types/zone";
 import { useTableQuery } from "../../../shared/hooks/useTableQuery";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
 
 import "../zone.css";
 
 export default function Alerts() {
+  const { can } = usePermissions();
+  const canManageAlerts = can(PERMISSIONS.ALERTS_MANAGE);
   const zone = useZoneId();
 
   const zoneId = zone.zoneId;
@@ -155,13 +159,15 @@ export default function Alerts() {
             View
           </Button>
 
-          {alert.status === "Open" && (
+          {canManageAlerts && alert.status === "Open" && (
             <Button size="sm" onClick={() => setAcknowledging(alert)}>
               Acknowledge
             </Button>
           )}
 
-          {alert.status === "Acknowledged" && (
+          {canManageAlerts &&
+            alert.status !== "Resolved" &&
+            alert.status === "Acknowledged" && (
             <Button size="sm" onClick={() => setResolving(alert)}>
               Resolve
             </Button>

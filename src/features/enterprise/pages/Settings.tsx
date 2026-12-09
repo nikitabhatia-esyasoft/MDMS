@@ -1,7 +1,7 @@
 import { useState } from "react";
 
 import type { FormEvent } from "react";
-
+import { Link } from "react-router-dom";
 import {
   Button,
   EmptyState,
@@ -11,6 +11,7 @@ import {
   Skeleton,
   Toggle,
 } from "../../../shared/components";
+import "../styles/permissions.css";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 import { useToast } from "../../../shared/toast/useToast";
@@ -240,6 +241,10 @@ export default function Settings() {
         title="Settings & Configuration"
         subtitle="Manage organisation-wide policies and default preferences."
       />
+
+      <Link to="/enterprise/permissions" className="permissions-secondary">
+        Manage role permissions
+      </Link>
 
       {query.loading ? (
         <Skeleton count={3} height={100} />
