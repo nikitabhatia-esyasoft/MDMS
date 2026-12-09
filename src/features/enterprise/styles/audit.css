@@ -1,0 +1,102 @@
+.audit-detail-content {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.audit-detail-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+}
+
+.audit-detail-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.audit-detail-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.audit-detail-field span {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.audit-detail-field strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.audit-description {
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+}
+
+.audit-description h3,
+.audit-snapshot-grid h3 {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+
+.audit-description p {
+  margin: 0;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.audit-snapshot-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.audit-snapshot-grid section {
+  min-width: 0;
+}
+
+.audit-snapshot {
+  margin: 0;
+  padding: 14px;
+  min-height: 120px;
+  max-height: 300px;
+  overflow: auto;
+  border-radius: 8px;
+  background: rgba(128, 128, 128, 0.07);
+  font-family: monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.audit-before {
+  border-left: 3px solid #dc2626;
+}
+
+.audit-after {
+  border-left: 3px solid #16a34a;
+}
+
+.audit-filter-error {
+  color: #dc2626;
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 640px) {
+  .audit-detail-grid,
+  .audit-snapshot-grid {
+    grid-template-columns: 1fr;
+  }
+}
