@@ -94,6 +94,12 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       icon: Terminal,
       requiredPermission: PERMISSIONS.BULK_COMMANDS_CREATE,
     },
+    {
+      label: "Command History",
+      path: "/zone/bulk-commands/history",
+      icon: ClipboardList,
+      requiredPermission: PERMISSIONS.BULK_COMMANDS_VIEW,
+    },
   ],
 
   enterprise: [
@@ -147,6 +153,12 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       path: "/enterprise/bulk-commands",
       icon: Terminal,
       requiredPermission: PERMISSIONS.BULK_COMMANDS_CREATE,
+    },
+    {
+      label: "Command History",
+      path: "/enterprise/bulk-commands/history",
+      icon: ClipboardList,
+      requiredPermission: PERMISSIONS.BULK_COMMANDS_VIEW,
     },
   ],
 };

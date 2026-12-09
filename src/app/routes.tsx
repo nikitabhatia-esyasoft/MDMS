@@ -117,6 +117,14 @@ const BulkCommands = lazy(
   () => import("../features/bulk-commands/pages/BulkCommands"),
 );
 
+const BulkCommandHistory = lazy(
+  () => import("../features/bulk-commands/pages/BulkCommandHistory"),
+);
+
+const BulkCommandDetails = lazy(
+  () => import("../features/bulk-commands/pages/BulkCommandDetails"),
+);
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -252,6 +260,14 @@ const router = createBrowserRouter([
                 path: "bulk-commands",
                 element: <BulkCommands />,
               },
+              {
+                path: "bulk-commands/history",
+                element: <BulkCommandHistory />,
+              },
+              {
+                path: "bulk-commands/history/:requestId",
+                element: <BulkCommandDetails />,
+              },
             ],
           },
 
@@ -310,6 +326,14 @@ const router = createBrowserRouter([
               {
                 path: "bulk-commands",
                 element: <BulkCommands />,
+              },
+              {
+                path: "bulk-commands/history",
+                element: <BulkCommandHistory />,
+              },
+              {
+                path: "bulk-commands/history/:requestId",
+                element: <BulkCommandDetails />,
               },
             ],
           },

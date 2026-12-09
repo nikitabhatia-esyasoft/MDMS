@@ -1,3 +1,4 @@
+import axios from "axios";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ReactNode } from "react";
@@ -74,19 +75,28 @@ export default function PermissionProvider({
 
         error: null,
       });
-    } catch {
+    } catch (error) {
       if (controller.signal.aborted || getAccessToken() !== token) {
         return;
       }
 
-      setState({
-        token,
+      const status = axios.isAxiosError(error) ? error.response?.status : undefined;
+      const transient = axios.isAxiosError(error)
+        && (status === undefined || status === 429 || status >= 500);
 
-        values: [],
+      setState((previous) => {
+        // Keep the last successful permissions for this session during a temporary outage.
+        // The API still authorizes each request independently.
+        if (transient && previous.token === token && !previous.error) {
+          return previous;
+        }
 
-        loading: false,
-
-        error: "Unable to load account permissions.",
+        return {
+          token,
+          values: [],
+          loading: false,
+          error: "Unable to load account permissions.",
+        };
       });
     }
   }, [token]);

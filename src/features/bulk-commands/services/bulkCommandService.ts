@@ -3,6 +3,8 @@ import axios from "axios";
 import API from "../../../services/http";
 
 import type {
+  BulkCommandDetails,
+  BulkCommandHistoryResponse,
   BulkCommandSubmission,
   CreateBulkCommandRequest,
   CreateBulkCommandResponse,
@@ -110,4 +112,45 @@ export function getBulkCommandError(
   }
 
   return "An unexpected error occurred.";
+}
+
+export async function getBulkCommandHistory(
+  query: { page: number; pageSize: number },
+  signal?: AbortSignal,
+): Promise<BulkCommandHistoryResponse> {
+  const { data } = await API.get<BulkCommandHistoryResponse>(BASE_PATH, {
+    params: query,
+    signal,
+  });
+  return data;
+}
+
+export async function getBulkCommandDetails(
+  requestId: string,
+  signal?: AbortSignal,
+): Promise<BulkCommandDetails> {
+  const { data } = await API.get<BulkCommandDetails>(
+    BASE_PATH + "/" + encodeURIComponent(requestId),
+    { signal },
+  );
+  return data;
+}
+
+export function getBulkCommandReadError(error: unknown): string {
+  if (axios.isAxiosError(error)) {
+    switch (error.response?.status) {
+      case 401:
+        return "Your session has expired. Please sign in again.";
+      case 403:
+        return "You do not have permission to view these commands.";
+      case 404:
+        return "Command request not found.";
+      case 429:
+        return "Too many requests. Please wait before refreshing again.";
+    }
+    if (!error.response) {
+      return "Could not reach the server. Check your connection and try again.";
+    }
+  }
+  return "Unable to load bulk command data.";
 }

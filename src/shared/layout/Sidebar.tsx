@@ -50,6 +50,7 @@ function Sidebar({
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path.endsWith("/bulk-commands")}
               title={tr(item.label)}
               aria-label={tr(item.label)}
               onClick={onNavigate}
