@@ -3,6 +3,7 @@
 import { Skeleton, EmptyState, Button } from "../../../shared/components";
 
 import { useIdentity } from "../../auth/context/useIdentity";
+import LiveMonitoringDashboard from "../../live-readings/components/LiveMonitoringDashboard";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
@@ -81,6 +82,8 @@ export default function Dashboard() {
         selectedMeter={selectedMeter}
         onMeterChange={setMeterId}
       />
+
+      <LiveMonitoringDashboard />
 
       {selectedMeter ? (
         <>

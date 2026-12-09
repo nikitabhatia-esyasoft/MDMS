@@ -3,7 +3,8 @@ import { useCallback } from "react";
 import { Gauge, Zap, Bell, Plus, FileChartColumn, Users } from "lucide-react";
 
 import BillingDashboardWidget from "../../billing/components/BillingDashboardWidget";
-
+import LiveMonitoringDashboard
+  from "../../live-readings/components/LiveMonitoringDashboard";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -107,6 +108,8 @@ export default function Dashboard() {
           linkTo="/zone/alerts?status=Open"
         />
       </div>
+
+      <LiveMonitoringDashboard />
 
       <BillingDashboardWidget />
 
