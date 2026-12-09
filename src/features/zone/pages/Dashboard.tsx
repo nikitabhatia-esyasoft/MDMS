@@ -1,10 +1,9 @@
 import { useCallback } from "react";
-
+import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
 import { Gauge, Zap, Bell, Plus, FileChartColumn, Users } from "lucide-react";
 
 import BillingDashboardWidget from "../../billing/components/BillingDashboardWidget";
-import LiveMonitoringDashboard
-  from "../../live-readings/components/LiveMonitoringDashboard";
+import LiveMonitoringDashboard from "../../live-readings/components/LiveMonitoringDashboard";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -36,6 +35,7 @@ export default function Dashboard() {
   );
 
   const query = useFetch(fetcher, Boolean(zone.zoneId));
+  useAlertRefresh(query.refresh, Boolean(zone.zoneId) && !query.loading, 15000);
 
   if (zone.loading || query.loading) {
     return <Skeleton count={5} height={100} />;

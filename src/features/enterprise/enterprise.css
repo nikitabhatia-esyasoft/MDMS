@@ -118,7 +118,6 @@
   }
 }
 
-
 .zone-location-picker-canvas {
   height: 270px;
 }
@@ -196,8 +195,7 @@
 
 .heatmap-summary {
   display: grid;
-  grid-template-columns:
-    repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -419,4 +417,29 @@
   flex: 0 1 12rem;
   margin-inline-start: auto;
   min-width: 0;
+}
+
+.critical-zone-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding: 12px;
+  border: 1px solid #ef4444;
+  border-left: 4px solid #dc2626;
+  border-radius: 8px;
+  background: rgba(220, 38, 38, 0.07);
+}
+
+.critical-zone-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.critical-zone-list span {
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid rgba(220, 38, 38, 0.4);
+  font-size: 13px;
 }

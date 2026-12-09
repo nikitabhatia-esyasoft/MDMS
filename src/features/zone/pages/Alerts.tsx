@@ -1,5 +1,11 @@
 import { useCallback, useState } from "react";
 
+import AcknowledgeAlertDialog from "../../../shared/components/AcknowledgeAlertDialog";
+
+import AlertLifecycleDetails from "../../../shared/components/AlertLifecycleDetails";
+
+import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
+
 import {
   PageHeader,
   DataTable,
@@ -40,6 +46,8 @@ export default function Alerts() {
   const [selected, setSelected] = useState<ZoneAlert | null>(null);
 
   const [resolving, setResolving] = useState<ZoneAlert | null>(null);
+
+  const [acknowledging, setAcknowledging] = useState<ZoneAlert | null>(null);
 
   const table = useTableQuery("-createdAt", [
     "id",
@@ -88,6 +96,16 @@ export default function Alerts() {
 
   const query = useFetch(fetcher, Boolean(zoneId));
 
+  useAlertRefresh(
+    query.refresh,
+    Boolean(zoneId) &&
+      !query.loading &&
+      !selected &&
+      !acknowledging &&
+      !resolving,
+    15000,
+  );
+
   const columns = [
     {
       id: "title",
@@ -124,7 +142,9 @@ export default function Alerts() {
     },
     {
       id: "actions",
+
       header: "Actions",
+
       render: (alert: ZoneAlert) => (
         <div className="table-actions">
           <Button
@@ -134,7 +154,14 @@ export default function Alerts() {
           >
             View
           </Button>
-          {alert.status !== "Resolved" && (
+
+          {alert.status === "Open" && (
+            <Button size="sm" onClick={() => setAcknowledging(alert)}>
+              Acknowledge
+            </Button>
+          )}
+
+          {alert.status === "Acknowledged" && (
             <Button size="sm" onClick={() => setResolving(alert)}>
               Resolve
             </Button>
@@ -226,12 +253,25 @@ export default function Alerts() {
 
             <p>Date: {formatDate(selected.createdAt)}</p>
 
+            <AlertLifecycleDetails key={selected.id} alertId={selected.id} />
+
             <Button variant="secondary" onClick={() => setSelected(null)}>
               Close
             </Button>
           </div>
         )}
       </Modal>
+      <AcknowledgeAlertDialog
+        alert={acknowledging}
+        onCancel={() => setAcknowledging(null)}
+        onAcknowledged={() => {
+          setAcknowledging(null);
+
+          setPage(1);
+
+          query.refresh();
+        }}
+      />
       <ResolveAlertDialog
         alert={resolving}
         zoneId={zoneId}
