@@ -1,5 +1,7 @@
 import API from "../../services/http";
 
+import { DISPLAY_POLICY_CHANGED } from "../policies/displayPolicy";
+
 import type { ZoneSettings, EnterpriseSettings } from "../types/models";
 
 import type {
@@ -61,6 +63,8 @@ export async function updateEnterpriseSettings(
     "/settings/enterprise",
     data,
   );
+
+  window.dispatchEvent(new Event(DISPLAY_POLICY_CHANGED));
 
   return response.data;
 }

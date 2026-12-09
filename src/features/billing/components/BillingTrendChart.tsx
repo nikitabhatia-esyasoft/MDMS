@@ -29,12 +29,7 @@ export default function BillingTrendChart({ data }: Props) {
 
             <XAxis dataKey="month" />
 
-            <YAxis
-              tickFormatter={(value: number) =>
-                `₹${value.toLocaleString("en-IN")}`
-              }
-              width={85}
-            />
+            <YAxis tickFormatter={formatCurrency} width={85} />
 
             <Tooltip
               formatter={(value) => formatCurrency(Number(value ?? 0))}

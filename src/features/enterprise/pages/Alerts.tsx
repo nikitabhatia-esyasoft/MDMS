@@ -13,7 +13,7 @@ import { useFetch } from "../../../shared/hooks/useFetch";
 import type { ListQuery } from "../../../shared/types/api";
 import type { Alert } from "../../../shared/types/models";
 import type { Column } from "../../../shared/types/table";
-import { formatDate } from "../../../shared/utils/format";
+import { formatDateTime } from "../../../shared/utils/format";
 import EnterpriseTable from "../components/EnterpriseTable";
 import {
   getEnterpriseAlerts,
@@ -40,7 +40,7 @@ const columns: Column<Alert>[] = [
     header: "Date",
     accessor: "createdAt",
     sortable: true,
-    render: (row) => formatDate(row.createdAt),
+    render: (row) => formatDateTime(row.createdAt),
   },
 ];
 
@@ -174,7 +174,7 @@ export default function Alerts() {
             <p>{selected.message}</p>
             <p>
               {selected.zoneName} · {selected.meterId} ·{" "}
-              {formatDate(selected.createdAt)}
+              {formatDateTime(selected.createdAt)}
             </p>
             <AlertLifecycleDetails key={selected.id} alertId={selected.id} />
           </div>

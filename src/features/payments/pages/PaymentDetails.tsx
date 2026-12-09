@@ -16,6 +16,8 @@ import { downloadPaymentReceipt } from "../../../shared/services/reportService";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
+import { formatCurrency, formatDateTime } from "../../../shared/utils/format";
+
 import { getPaymentDetails } from "../services/paymentHistoryService";
 
 import "../payment-history.css";
@@ -52,10 +54,7 @@ export default function PaymentDetails() {
     );
   }
 
-  const amount = new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: payment.currency,
-  }).format(payment.amount);
+  const amount = formatCurrency(payment.amount);
 
   const details = [
     ["Bill number", payment.billNumber],
@@ -72,9 +71,7 @@ export default function PaymentDetails() {
     [
       "Verified at",
       payment.verifiedAt
-        ? new Date(payment.verifiedAt).toLocaleString("en-IN", {
-            timeZone: "Asia/Kolkata",
-          })
+        ? formatDateTime(payment.verifiedAt)
         : null,
     ],
   ];
