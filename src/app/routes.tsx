@@ -113,6 +113,10 @@ const EnterprisePermissions = lazy(
     ),
 );
 
+const BulkCommands = lazy(
+  () => import("../features/bulk-commands/pages/BulkCommands"),
+);
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -244,6 +248,10 @@ const router = createBrowserRouter([
                 path: "billing",
                 element: <BillingManagement />,
               },
+              {
+                path: "bulk-commands",
+                element: <BulkCommands />,
+              },
             ],
           },
 
@@ -298,6 +306,10 @@ const router = createBrowserRouter([
               {
                 path: "permissions",
                 element: <EnterprisePermissions />,
+              },
+              {
+                path: "bulk-commands",
+                element: <BulkCommands />,
               },
             ],
           },

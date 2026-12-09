@@ -9,15 +9,18 @@ import {
   MapPin,
   ClipboardList,
   ReceiptText,
+  Terminal,
 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
+import { PERMISSIONS, type PermissionKey } from "../permissions/permissions";
 import type { Role } from "../types/role";
 
 export interface MenuItem {
   label: string;
   path: string;
   icon: LucideIcon;
+  requiredPermission?: PermissionKey;
 }
 
 export const menuConfig: Record<Role, MenuItem[]> = {
@@ -85,6 +88,12 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       path: "/zone/billing",
       icon: Receipt,
     },
+    {
+      label: "Bulk Commands",
+      path: "/zone/bulk-commands",
+      icon: Terminal,
+      requiredPermission: PERMISSIONS.BULK_COMMANDS_CREATE,
+    },
   ],
 
   enterprise: [
@@ -132,6 +141,12 @@ export const menuConfig: Record<Role, MenuItem[]> = {
       label: "Billing",
       path: "/enterprise/billing",
       icon: Receipt,
+    },
+    {
+      label: "Bulk Commands",
+      path: "/enterprise/bulk-commands",
+      icon: Terminal,
+      requiredPermission: PERMISSIONS.BULK_COMMANDS_CREATE,
     },
   ],
 };
