@@ -1,164 +1,108 @@
-import {
-  useEffect,
-  useRef,
-  useState,
-} from "react";
-
+import { useCallback, useEffect, useRef, useState } from "react";
 import axios from "axios";
+import { getBulkCommandDetails, getBulkCommandReadError } from "../services/bulkCommandService";
+import { isRequestTerminal } from "../utils/commandUtils";
+import { useCommandHub } from "./useCommandHub";
+import type { BulkCommandDetails } from "../types/bulkCommands";
 
-import {
-  getBulkCommandDetails,
-  getBulkCommandReadError,
-} from "../services/bulkCommandService";
-
-import {
-  isRequestTerminal,
-} from "../utils/commandUtils";
-
-import type {
-  BulkCommandDetails,
-} from "../types/bulkCommands";
-
-const POLLING_INTERVAL_MS = 3000;
-
-export function useBulkCommandDetails(
-  requestId: string,
-) {
-  const [data, setData] =
-    useState<BulkCommandDetails | null>(null);
-
-  const [loading, setLoading] =
-    useState(true);
-
-  const [refreshing, setRefreshing] =
-    useState(false);
-
-  const [error, setError] =
-    useState<string | null>(null);
-
-  const [lastUpdatedAt, setLastUpdatedAt] =
-    useState<Date | null>(null);
-
-  const [refreshVersion, setRefreshVersion] =
-    useState(0);
-
-  const terminal = useRef(false);
+export function useBulkCommandDetails(requestId: string) {
+  const [data, setData] = useState<BulkCommandDetails | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState<Date | null>(null);
+  const [terminal, setTerminal] = useState(false);
+  const [accessDenied, setAccessDenied] = useState(false);
+  const refreshRef = useRef<() => void>(() => undefined);
+  const revokeRef = useRef<() => void>(() => undefined);
+  const refresh = useCallback(() => refreshRef.current(), []);
+  const revokeAccess = useCallback(() => {
+    revokeRef.current();
+    setAccessDenied(true);
+    setData(null);
+    setError("You no longer have access to this request.");
+    setLoading(false);
+    setRefreshing(false);
+  }, []);
+  const connectionStatus = useCommandHub({
+    requestId,
+    enabled: !terminal && !accessDenied,
+    onChanged: refresh,
+    onAccessRevoked: revokeAccess,
+  });
+  const pollingInterval = connectionStatus === "connected" ? 15000 : 3000;
+  const intervalRef = useRef(pollingInterval);
+  useEffect(() => { intervalRef.current = pollingInterval; }, [pollingInterval]);
 
   useEffect(() => {
-    const controller =
-      new AbortController();
-
-    let timer: number | undefined;
-
-    let firstRequest = true;
-
+    const controller = new AbortController();
     let disposed = false;
-
+    let running = false;
+    let refreshPending = false;
+    let completed = false;
+    let denied = false;
+    let firstRequest = true;
+    let timer: number | undefined;
+    const clearTimer = () => { if (timer !== undefined) { window.clearTimeout(timer); timer = undefined; } };
+    const scheduleNext = () => {
+      clearTimer();
+      if (!disposed && !completed && !denied)
+        timer = window.setTimeout(() => void fetchDetails(), intervalRef.current);
+    };
     async function fetchDetails() {
-      if (disposed) {
-        return;
-      }
-
-      if (!firstRequest) {
-        setRefreshing(true);
-      }
-
-      let shouldContinue = !terminal.current;
-
+      if (disposed || denied) return;
+      if (running) { refreshPending = true; return; }
+      clearTimer();
+      running = true;
+      if (!firstRequest) setRefreshing(true);
       try {
-        const response =
-          await getBulkCommandDetails(
-            requestId,
-            controller.signal,
-          );
-
-        if (disposed) {
-          return;
-        }
-
+        const response = await getBulkCommandDetails(requestId, controller.signal);
+        if (disposed || denied || controller.signal.aborted) return;
+        completed = isRequestTerminal(response.commands, response.summary.totalCommands);
         setData(response);
-
+        setTerminal(completed);
         setError(null);
-
         setLastUpdatedAt(new Date());
-
-        terminal.current =
-          isRequestTerminal(
-            response.commands,
-            response.summary.totalCommands,
-          );
-        shouldContinue = !terminal.current;
       } catch (err) {
-        if (
-          disposed ||
-          controller.signal.aborted
-        ) {
-          return;
-        }
-
-        setError(
-          getBulkCommandReadError(err),
-        );
-
+        if (disposed || denied || controller.signal.aborted) return;
+        setError(getBulkCommandReadError(err));
         if (axios.isAxiosError(err)) {
-          const status =
-            err.response?.status;
-
-          if (
-            status === 401 ||
-            status === 403 ||
-            status === 404
-          ) {
-            shouldContinue = false;
-
+          const status = err.response?.status;
+          if (status === 401 || status === 403 || status === 404) {
+            denied = true;
+            setAccessDenied(true);
             setData(null);
-            setLastUpdatedAt(null);
           }
         }
       } finally {
-        if (!disposed) {
-          firstRequest = false;
-
+        running = false;
+        firstRequest = false;
+        if (!disposed && !denied) {
           setLoading(false);
-
           setRefreshing(false);
-
-          if (shouldContinue) {
-            timer = window.setTimeout(
-              () => void fetchDetails(),
-              POLLING_INTERVAL_MS,
-            );
-          }
-        }
+          if (refreshPending) { refreshPending = false; void fetchDetails(); }
+          else scheduleNext();
+        } else if (!disposed) { setLoading(false); setRefreshing(false); }
       }
     }
-
+    refreshRef.current = () => { void fetchDetails(); };
+    revokeRef.current = () => { denied = true; refreshPending = false; clearTimer(); controller.abort(); };
     void fetchDetails();
-
     return () => {
       disposed = true;
-
       controller.abort();
-
-      if (timer !== undefined) {
-        window.clearTimeout(timer);
-      }
+      clearTimer();
+      refreshRef.current = () => undefined;
+      revokeRef.current = () => undefined;
     };
-  }, [requestId, refreshVersion]);
+  }, [requestId]);
 
-  function refresh() {
-    setRefreshing(true);
-    setRefreshVersion(
-      (previous) => previous + 1,
-    );
-  }
+  useEffect(() => {
+    if (connectionStatus === "polling" || connectionStatus === "reconnecting") refresh();
+  }, [connectionStatus, refresh]);
 
   return {
-    data,
-    loading,
-    refreshing,
-    error,
-    lastUpdatedAt,
-    refresh,
+    data, loading, refreshing, error, lastUpdatedAt, refresh, terminal, accessDenied,
+    connectionStatus: accessDenied ? "denied" as const : connectionStatus,
   };
 }
