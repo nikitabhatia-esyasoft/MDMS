@@ -90,3 +90,24 @@ export interface BulkCommandSubmission {
 
   commandType: MeterCommandType;
 }
+
+export interface CommandStatusCounts {
+  pending: number;
+  queued: number;
+  processing: number;
+  succeeded: number;
+  failed: number;
+}
+
+export interface BulkCommandHistoryResponse {
+  data: BulkCommandRequest[];
+  items: number;
+  page: number;
+  pageSize: number;
+  pages: number;
+}
+
+export interface BulkCommandDetails {
+  summary: BulkCommandRequest;
+  commands: MeterCommand[];
+}

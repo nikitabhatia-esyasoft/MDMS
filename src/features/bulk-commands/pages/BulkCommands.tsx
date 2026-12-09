@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import {
   useEffect,
   useMemo,
@@ -99,6 +100,9 @@ export default function BulkCommands() {
 }
 
 function BulkCommandForm() {
+  const { can } = usePermissions();
+  const canViewHistory = can(PERMISSIONS.BULK_COMMANDS_VIEW);
+
   const [meters, setMeters] =
     useState<LiveMeterOption[]>([]);
 
@@ -419,22 +423,33 @@ function BulkCommandForm() {
           </div>
         </div>
 
-        <button
-          type="button"
-          className="bc-button bc-secondary"
-          disabled={controlsDisabled}
-          onClick={() => {
-            setLoading(true);
+        <div className="bc-header-actions">
+          {canViewHistory && (
+            <Link
+              to="history"
+              className="bc-button bc-secondary"
+            >
+              Command history
+            </Link>
+          )}
 
-            setRefreshCount(
-              (previous) => previous + 1,
-            );
-          }}
-        >
-          <RefreshCw size={16} />
+          <button
+            type="button"
+            className="bc-button bc-secondary"
+            disabled={controlsDisabled}
+            onClick={() => {
+              setLoading(true);
 
-          Refresh meters
-        </button>
+              setRefreshCount(
+                (previous) => previous + 1,
+              );
+            }}
+          >
+            <RefreshCw size={16} />
+
+            Refresh meters
+          </button>
+        </div>
       </header>
 
       {success && (
@@ -475,6 +490,14 @@ function BulkCommandForm() {
                 ? "Copied"
                 : "Copy request ID"}
             </button>
+            {canViewHistory && (
+              <Link
+                to={"history/" + encodeURIComponent(success.requestId)}
+                className="bc-button bc-primary"
+              >
+                Track execution
+              </Link>
+            )}
           </div>
         </div>
       )}
