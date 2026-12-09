@@ -1,5 +1,5 @@
 import axios from "axios";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ReactNode } from "react";
 
@@ -66,14 +66,22 @@ export default function PermissionProvider({
         return;
       }
 
-      setState({
-        token,
+      setState((previous) => {
+        const unchanged =
+          previous.token === token &&
+          !previous.loading &&
+          !previous.error &&
+          previous.values.length === values.length &&
+          values.every((value) => previous.values.includes(value));
 
-        values,
-
-        loading: false,
-
-        error: null,
+        return unchanged
+          ? previous
+          : {
+              token,
+              values,
+              loading: false,
+              error: null,
+            };
       });
     } catch (error) {
       if (controller.signal.aborted || getAccessToken() !== token) {
@@ -138,26 +146,25 @@ export default function PermissionProvider({
 
   const current = token && state.token === token ? state : INITIAL_STATE;
 
-  function can(permission: PermissionKey): boolean {
-    return Boolean(
-      token &&
-      !current.loading &&
-      !current.error &&
-      current.values.includes(permission),
-    );
-  }
+  const contextValue = useMemo(
+    () => ({
+      loading: Boolean(token) && current.loading,
+      error: current.error,
+      can: (permission: PermissionKey) =>
+        Boolean(
+          token &&
+            !current.loading &&
+            !current.error &&
+            current.values.includes(permission),
+        ),
+      refresh,
+    }),
+    [token, current.loading, current.error, current.values, refresh],
+  );
 
   return (
     <PermissionContext.Provider
-      value={{
-        loading: Boolean(token) && current.loading,
-
-        error: current.error,
-
-        can,
-
-        refresh,
-      }}
+      value={contextValue}
     >
       {children}
     </PermissionContext.Provider>

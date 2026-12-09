@@ -1,4 +1,4 @@
-import { useState } from "react";
+﻿import { useState } from "react";
 import { Bell, Gauge, MapPin, Users } from "lucide-react";
 
 import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
@@ -43,7 +43,7 @@ type DashboardTab = (typeof dashboardTabs)[number]["value"];
 
 export default function Dashboard() {
   const tr = useUiText();
-  const query = useFetch(getEnterpriseDashboard);
+  const query = useFetch(getEnterpriseDashboard, true, true);
   useAlertRefresh(query.refresh, !query.loading, 15000);       
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [visitedTabs, setVisitedTabs] = useState<DashboardTab[]>(["overview"]);
@@ -55,7 +55,7 @@ export default function Dashboard() {
     );
   }
 
-  if (query.loading) {
+  if (query.loading && !query.data) {
     return <Skeleton count={4} height={96} />;
   }
 
@@ -159,7 +159,7 @@ export default function Dashboard() {
 
                       <span>
                         {alert.zoneName}
-                        {" · "}
+                        {" Â· "}
                         {formatDate(alert.createdAt)}
                       </span>
                     </div>
@@ -209,3 +209,4 @@ export default function Dashboard() {
     </div>
   );
 }
+
