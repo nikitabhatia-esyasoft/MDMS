@@ -5,6 +5,9 @@ import {
   Select,
   StatusBadge,
 } from "../../../shared/components";
+import AcknowledgeAlertDialog from "../../../shared/components/AcknowledgeAlertDialog";
+import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
+import AlertLifecycleDetails from "../../../shared/components/AlertLifecycleDetails";
 import ResolveAlertDialog from "../../../shared/components/ResolveAlertDialog";
 import { useFetch } from "../../../shared/hooks/useFetch";
 import type { ListQuery } from "../../../shared/types/api";
@@ -48,7 +51,17 @@ export default function Alerts() {
   // const [status, setStatus] = useState("");
   const [selected, setSelected] = useState<Alert | null>(null);
   const [resolving, setResolving] = useState<Alert | null>(null);
+  const [acknowledging, setAcknowledging] = useState<Alert | null>(null);
   const [revision, setRevision] = useState(0);
+  const refreshAlerts = useCallback(() => {
+    setRevision((value) => value + 1);
+  }, []);
+
+  useAlertRefresh(
+    refreshAlerts,
+    !selected && !acknowledging && !resolving,
+    30000,
+  );
   const table = useTableQuery();
 
   const zone = table.getFilter("zoneId");
@@ -130,10 +143,23 @@ export default function Alerts() {
         searchField="title"
         defaultSort="-createdAt"
         actions={[
-          { label: "View alert", onClick: setSelected },
+          {
+            label: "View alert",
+
+            onClick: setSelected,
+          },
+          {
+            label: "Acknowledge",
+
+            hidden: (row) => row.status !== "Open",
+
+            onClick: setAcknowledging,
+          },
           {
             label: "Resolve",
-            hidden: (row) => row.status === "Resolved",
+
+            hidden: (row) => row.status !== "Acknowledged",
+
             onClick: setResolving,
           },
         ]}
@@ -150,9 +176,19 @@ export default function Alerts() {
               {selected.zoneName} · {selected.meterId} ·{" "}
               {formatDate(selected.createdAt)}
             </p>
+            <AlertLifecycleDetails key={selected.id} alertId={selected.id} />
           </div>
         )}
       </Modal>
+      <AcknowledgeAlertDialog
+        alert={acknowledging}
+        onCancel={() => setAcknowledging(null)}
+        onAcknowledged={() => {
+          setAcknowledging(null);
+
+          setRevision((value) => value + 1);
+        }}
+      />
       <ResolveAlertDialog
         alert={resolving}
         onCancel={() => setResolving(null)}

@@ -7,6 +7,8 @@ import {
   Skeleton,
 } from "../../../shared/components";
 
+import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
+
 import { useFetch } from "../../../shared/hooks/useFetch";
 
 import { formatMonth, formatUnits } from "../../../shared/utils/format";
@@ -247,7 +249,17 @@ export default function ZoneMap() {
 
   const query = useFetch(fetcher);
 
+  useAlertRefresh(query.refresh, !query.loading, 30000);
+
   const apiKey = import.meta.env.VITE_GOOGLE_MAPS_API_KEY;
+
+  const criticalZones =
+    query.data?.zones.filter((zone) => zone.criticalAlerts > 0) ?? [];
+
+  const criticalAlertCount = criticalZones.reduce(
+    (total, zone) => total + zone.criticalAlerts,
+    0,
+  );
 
   return (
     <section className="enterprise-panel">
@@ -282,6 +294,22 @@ export default function ZoneMap() {
           </Button>
         </div>
       </div>
+
+      {criticalAlertCount > 0 && (
+        <div className="critical-zone-summary" role="status">
+          <strong>{criticalAlertCount} unresolved critical alerts</strong>
+
+          <span>Across {criticalZones.length} affected zones</span>
+
+          <div className="critical-zone-list">
+            {criticalZones.map((zone) => (
+              <span key={zone.zoneId}>
+                {zone.zoneName}: {zone.criticalAlerts}
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
 
       {!apiKey ? (
         <EmptyState

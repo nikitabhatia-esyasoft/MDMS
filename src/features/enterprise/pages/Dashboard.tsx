@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { Bell, Gauge, MapPin, Users } from "lucide-react";
 
+import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
+
 import { Link } from "react-router-dom";
 
 import { useUiText } from "../../../shared/i18n/useUiText";
@@ -9,8 +11,7 @@ import BillingDashboardWidget from "../../billing/components/BillingDashboardWid
 
 import ZoneConsumptionHeatmap from "../components/ZoneConsumptionHeatmap";
 
-import LiveMonitoringDashboard
-  from "../../live-readings/components/LiveMonitoringDashboard";
+import LiveMonitoringDashboard from "../../live-readings/components/LiveMonitoringDashboard";
 
 import {
   EmptyState,
@@ -43,6 +44,7 @@ type DashboardTab = (typeof dashboardTabs)[number]["value"];
 export default function Dashboard() {
   const tr = useUiText();
   const query = useFetch(getEnterpriseDashboard);
+  useAlertRefresh(query.refresh, !query.loading, 15000);       
   const [activeTab, setActiveTab] = useState<DashboardTab>("overview");
   const [visitedTabs, setVisitedTabs] = useState<DashboardTab[]>(["overview"]);
 
