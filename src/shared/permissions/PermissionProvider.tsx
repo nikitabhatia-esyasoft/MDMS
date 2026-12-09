@@ -106,7 +106,8 @@ export default function PermissionProvider({
       }
     };
 
-    //void refresh();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void refresh();
 
     const timer = window.setInterval(() => void refresh(), 15000);
 
