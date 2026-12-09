@@ -26,6 +26,12 @@ import MeterStatusDialog from "../components/MeterStatusDialog";
 
 import type { Meter } from "../types/zone";
 
+import PermissionGate from "../../../shared/permissions/PermissionGate";
+
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
+
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+
 import "../zone.css";
 
 export default function MeterManagement() {
@@ -104,6 +110,7 @@ export default function MeterManagement() {
   );
 
   const query = useFetch(fetcher, Boolean(zoneId));
+  const { can } = usePermissions();
 
   function refreshMeters() {
     setPage(1);
@@ -126,32 +133,44 @@ export default function MeterManagement() {
         subtitle="Manage meters assigned to your zone."
         actions={
           <>
-            <ExportCsvButton
-              resource="meters"
-              query={{
-                search: debouncedSearch,
-                searchField: "id",
-                filters: {
-                  zoneId,
-                  status: status || undefined,
-                },
-                sort: table.sortState,
-              }}
-              disabled={query.loading || search !== debouncedSearch}
-            />
+            <PermissionGate permission={PERMISSIONS.METERS_EXPORT}>
+              <ExportCsvButton
+                resource="meters"
+                query={{
+                  search: debouncedSearch,
+                  searchField: "id",
+                  filters: {
+                    zoneId,
+                    status: status || undefined,
+                  },
+                  sort: table.sortState,
+                }}
+                disabled={query.loading || search !== debouncedSearch}
+              />
+            </PermissionGate>
 
-            <CsvImportButton kind="meters" onImported={query.refresh} />
+            {can(PERMISSIONS.IMPORTS_MANAGE) &&
+              can(PERMISSIONS.METERS_CREATE) && (
+                <>
+                  <CsvImportButton kind="meters" onImported={query.refresh} />
+                </>
+              )}
 
-            <Button icon={<Plus size={18} />} onClick={() => setAddOpen(true)}>
-              Add meter
-            </Button>
+            <PermissionGate permission={PERMISSIONS.METERS_CREATE}>
+              <Button
+                icon={<Plus size={18} />}
+                onClick={() => setAddOpen(true)}
+              >
+                Add meter
+              </Button>
+            </PermissionGate>
           </>
         }
       />
 
       <section className="table-workspace-content">
         <MeterTable
-          filters={(
+          filters={
             <div className="meter-table-fields">
               <Input
                 label="Search meters"
@@ -180,7 +199,7 @@ export default function MeterManagement() {
                 onChange={(event) => setStatus(event.target.value)}
               />
             </div>
-          )}
+          }
           data={query.data?.data ?? []}
           loading={query.loading}
           error={query.error}
@@ -196,7 +215,14 @@ export default function MeterManagement() {
           onPageSizeChange={setPageSize}
           sort={table.sortState}
           onSortChange={table.setSortState}
-          selectionScope={JSON.stringify([zoneId, page, pageSize, search, status, sort])}
+          selectionScope={JSON.stringify([
+            zoneId,
+            page,
+            pageSize,
+            search,
+            status,
+            sort,
+          ])}
           onBulkDeactivated={() => {
             setPage(1);
             query.refresh();

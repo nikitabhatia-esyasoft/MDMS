@@ -28,6 +28,7 @@ import {
   localizeVisibleText,
   translateHindi,
 } from "./shared/i18n/localizeVisibleText";
+import PermissionProvider from "./shared/permissions/PermissionProvider";
 
 const hindiLabels = new Map(
   Object.entries(hi).map(([key, value]) => [key.toLowerCase(), value]),
@@ -38,13 +39,17 @@ createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
       <DisplayPolicyProvider>
-        <ToastProvider>
-          <ThemeProvider>
-            <Suspense fallback={<Loader fullPage message="Loading MDMS..." />}>
-              <RouterProvider router={router} />
-            </Suspense>
-          </ThemeProvider>
-        </ToastProvider>
+        <PermissionProvider>
+          <ToastProvider>
+            <ThemeProvider>
+              <Suspense
+                fallback={<Loader fullPage message="Loading MDMS..." />}
+              >
+                <RouterProvider router={router} />
+              </Suspense>
+            </ThemeProvider>
+          </ToastProvider>
+        </PermissionProvider>
       </DisplayPolicyProvider>
     </AuthProvider>
   </StrictMode>,

@@ -37,6 +37,8 @@ import {
 import type { ConsumptionReport } from "../../../shared/services/reportService";
 
 import { useZoneId } from "../hooks/useZoneId";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
 
 import { getZoneMeterOptions } from "../services/zoneService";
 
@@ -49,6 +51,10 @@ function dateInIndia(offset = 0) {
 }
 
 export default function Reports() {
+  const { can } = usePermissions();
+  const canGenerateReports = can(PERMISSIONS.REPORTS_GENERATE);
+  const canExportReports =
+    canGenerateReports && can(PERMISSIONS.REPORTS_EXPORT);
   const { zoneId } = useZoneId();
 
   const { showToast } = useToast();
@@ -71,6 +77,7 @@ export default function Reports() {
   const meters = useFetch(meterFetcher, Boolean(zoneId));
 
   async function handleGenerate() {
+    if (!canGenerateReports) return;
     if (loading) return;
 
     if (!from || !to || from > to) {
@@ -114,7 +121,7 @@ export default function Reports() {
   const maximum = points.length ? Math.max(...points.map((x) => x.units)) : 0;
 
   async function exportReport(format: "csv" | "pdf") {
-    if (!report) return;
+    if (!report || !canExportReports) return;
 
     await downloadConsumptionReport(
       {
@@ -135,19 +142,24 @@ export default function Reports() {
           <div className="table-actions">
             <DocumentDownloadButton
               label="Export CSV"
-              disabled={!report || loading}
+              disabled={!report || loading || !canExportReports}
               download={() => exportReport("csv")}
             />
 
             <DocumentDownloadButton
               label="Download PDF"
-              disabled={!report || loading}
+              disabled={!report || loading || !canExportReports}
               download={() => exportReport("pdf")}
             />
 
             <Button
               loading={loading}
-              disabled={!zoneId || meters.loading || Boolean(meters.error)}
+              disabled={
+                !zoneId ||
+                meters.loading ||
+                Boolean(meters.error) ||
+                !canGenerateReports
+              }
               onClick={() => void handleGenerate()}
             >
               Generate report

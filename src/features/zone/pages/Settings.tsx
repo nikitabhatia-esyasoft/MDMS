@@ -19,6 +19,8 @@ import { getApiError } from "../../../services/apiError";
 import { updateZoneSettings } from "../../../shared/services/settingsService";
 
 import { useZoneId } from "../hooks/useZoneId";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
 
 import { getZoneSettings } from "../services/zoneService";
 
@@ -33,6 +35,8 @@ function SettingsForm({
   initial: ZoneSettings;
   onSaved: () => void;
 }) {
+  const { can } = usePermissions();
+  const canUpdateSettings = can(PERMISSIONS.ZONE_SETTINGS_UPDATE);
   const { showToast } = useToast();
 
   const [email, setEmail] = useState(initial.emailNotifications);
@@ -45,6 +49,7 @@ function SettingsForm({
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!canUpdateSettings) return;
 
     if (saving) return;
 
@@ -186,10 +191,17 @@ function SettingsForm({
           Reset
         </Button>
 
-        <Button type="submit" loading={saving}>
+        <Button
+          type="submit"
+          loading={saving}
+          disabled={saving || !canUpdateSettings}
+        >
           Save settings
         </Button>
       </div>
+      {!canUpdateSettings && (
+        <p role="status">You have read-only access to zone settings.</p>
+      )}
     </form>
   );
 }

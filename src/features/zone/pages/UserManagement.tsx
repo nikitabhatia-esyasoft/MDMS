@@ -25,6 +25,9 @@ import { useTableQuery } from "../../../shared/hooks/useTableQuery";
 import type { Column } from "../../../shared/types/table";
 
 import { useZoneId } from "../hooks/useZoneId";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
+import PermissionGate from "../../../shared/permissions/PermissionGate";
 
 import { getZoneCustomers, getCustomerMeters } from "../services/zoneService";
 
@@ -78,6 +81,7 @@ const columns: Column<Customer>[] = [
 ];
 
 export default function UserManagement() {
+  const { can } = usePermissions();
   const zone = useZoneId();
 
   const zoneId = zone.zoneId;
@@ -186,6 +190,7 @@ export default function UserManagement() {
   async function saveCustomer(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
+    if (form === "add" ? !can(PERMISSIONS.CUSTOMERS_CREATE) : !can(PERMISSIONS.CUSTOMERS_UPDATE)) return;
     if (!form || saving) return;
 
     const data = new FormData(event.currentTarget);
@@ -255,6 +260,7 @@ export default function UserManagement() {
   }
 
   async function confirmStatusChange() {
+    if (!can(PERMISSIONS.CUSTOMERS_STATUS)) return;
     if (!statusCustomer || statusSaving) return;
 
     setStatusSaving(true);
@@ -286,10 +292,15 @@ export default function UserManagement() {
         subtitle="Create and manage customers in your assigned zone."
         actions={
           <>
-            <CsvImportButton kind="customers" onImported={query.refresh} />
-            <Button disabled={!zoneId} onClick={() => openForm("add")}>
-              Add customer
-            </Button>
+            {can(PERMISSIONS.IMPORTS_MANAGE) &&
+              can(PERMISSIONS.CUSTOMERS_CREATE) && (
+                <CsvImportButton kind="customers" onImported={query.refresh} />
+              )}
+            <PermissionGate permission={PERMISSIONS.CUSTOMERS_CREATE}>
+              <Button disabled={!zoneId} onClick={() => openForm("add")}>
+                Add customer
+              </Button>
+            </PermissionGate>
           </>
         }
       />
@@ -345,17 +356,22 @@ export default function UserManagement() {
             },
             {
               label: "Edit",
+              hidden: () => !can(PERMISSIONS.CUSTOMERS_UPDATE),
               onClick: openForm,
             },
             {
               label: "Deactivate",
               danger: true,
-              hidden: (customer) => customer.status !== "Active",
+              hidden: (customer) =>
+                customer.status !== "Active" ||
+                !can(PERMISSIONS.CUSTOMERS_STATUS),
               onClick: setStatusCustomer,
             },
             {
               label: "Activate",
-              hidden: (customer) => customer.status === "Active",
+              hidden: (customer) =>
+                customer.status === "Active" ||
+                !can(PERMISSIONS.CUSTOMERS_STATUS),
               onClick: setStatusCustomer,
             },
           ]}
@@ -363,7 +379,12 @@ export default function UserManagement() {
       </section>
 
       <Modal
-        open={form !== null}
+        open={
+          form !== null &&
+          (form === "add"
+            ? can(PERMISSIONS.CUSTOMERS_CREATE)
+            : can(PERMISSIONS.CUSTOMERS_UPDATE))
+        }
         title={form === "add" ? "Add customer" : "Edit customer"}
         onClose={closeForm}
         closeOnBackdrop={!saving}
@@ -442,7 +463,15 @@ export default function UserManagement() {
                 Cancel
               </Button>
 
-              <Button type="submit" loading={saving}>
+              <Button
+                type="submit"
+                loading={saving}
+                disabled={
+                  form === "add"
+                    ? !can(PERMISSIONS.CUSTOMERS_CREATE)
+                    : !can(PERMISSIONS.CUSTOMERS_UPDATE)
+                }
+              >
                 {form === "add" ? "Create customer" : "Save changes"}
               </Button>
             </div>

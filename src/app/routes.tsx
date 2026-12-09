@@ -106,6 +106,13 @@ const VerifyReceipt = lazy(
   () => import("../features/payments/pages/VerifyReceipt"),
 );
 
+const EnterprisePermissions = lazy(
+  () =>
+    import(
+      "../features/enterprise/pages/Permissions"
+    ),
+);
+
 const router = createBrowserRouter([
   {
     errorElement: <ServerError />,
@@ -287,6 +294,10 @@ const router = createBrowserRouter([
               {
                 path: "billing",
                 element: <BillingManagement />,
+              },
+              {
+                path: "permissions",
+                element: <EnterprisePermissions />,
               },
             ],
           },

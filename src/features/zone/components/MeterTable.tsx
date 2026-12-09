@@ -19,6 +19,8 @@ import type { Meter } from "../../../shared/types/models";
 import type { Column, RowAction, SortState } from "../../../shared/types/table";
 
 import { formatUnits } from "../../../shared/utils/format";
+import { usePermissions } from "../../../shared/permissions/usePermissions";
+import { PERMISSIONS } from "../../../shared/permissions/permissions";
 
 interface MeterTableProps {
   data: Meter[];
@@ -68,6 +70,8 @@ export default function MeterTable({
   toolbarActions,
 }: MeterTableProps) {
   const { showToast } = useToast();
+
+  const {can} = usePermissions();
 
   const [selection, setSelection] = useState({ scope: selectionScope, ids: [] as string[] });
 
@@ -166,14 +170,14 @@ export default function MeterTable({
     },
   ];
 
-  if (onEdit) {
+  if (onEdit && can(PERMISSIONS.METERS_UPDATE)) {
     actions.push({
       label: "Edit",
       onClick: onEdit,
     });
   }
 
-  if (onStatusChange) {
+  if (onStatusChange && can(PERMISSIONS.METERS_DEACTIVATE)) {
     actions.push(
       {
         label: "Deactivate",
