@@ -179,13 +179,17 @@ function SettingsForm({
             />
 
             <Input
-              label="Currency code"
+              label="Billing currency"
               name="currency"
               required
-              maxLength={3}
-              pattern="[A-Z]{3}"
-              defaultValue={initial.currency}
+              readOnly
+              value="INR"
             />
+
+            <small>
+              Electricity tariffs and Razorpay payments are currently supported
+              in Indian Rupees (INR).
+            </small>
           </div>
         </section>
 

@@ -31,7 +31,7 @@ import {
   notificationsChanged,
 } from "../../../shared/services/notificationService";
 
-import { formatDate } from "../../../shared/utils/format";
+import { formatDateTime } from "../../../shared/utils/format";
 
 import "../consumer.css";
 
@@ -286,7 +286,7 @@ export default function Alerts() {
                     <time
                       dateTime={notification.createdAt}
                     >
-                      {formatDate(
+                      {formatDateTime(
                         notification.createdAt,
                       )}
                     </time>

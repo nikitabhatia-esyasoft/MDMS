@@ -19,7 +19,7 @@ import ResolveAlertDialog from "../../../shared/components/ResolveAlertDialog";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
-import { formatDate } from "../../../shared/utils/format";
+import { formatDateTime } from "../../../shared/utils/format";
 
 import { useZoneId } from "../hooks/useZoneId";
 
@@ -137,7 +137,7 @@ export default function Alerts() {
       id: "createdAt",
       accessor: "createdAt" as const,
       header: "Date",
-      render: (alert: ZoneAlert) => formatDate(alert.createdAt),
+      render: (alert: ZoneAlert) => formatDateTime(alert.createdAt),
       sortable: true,
     },
     {
@@ -251,7 +251,7 @@ export default function Alerts() {
 
             <p>Meter: {selected.meterId}</p>
 
-            <p>Date: {formatDate(selected.createdAt)}</p>
+            <p>Date: {formatDateTime(selected.createdAt)}</p>
 
             <AlertLifecycleDetails key={selected.id} alertId={selected.id} />
 

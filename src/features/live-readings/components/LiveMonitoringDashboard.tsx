@@ -16,6 +16,8 @@ import { useAuth } from "../../auth/context/useAuth";
 
 import { getAccessToken } from "../../auth/utils/sessionStorage";
 
+import { formatDateTime } from "../../../shared/utils/format";
+
 import { getLiveMeterOptions } from "../services/liveMonitoringService";
 
 import { useLiveMonitoring } from "../hooks/useLiveMonitoring";
@@ -39,14 +41,6 @@ const STATUS_LABELS = {
 
   offline: "Offline",
 };
-
-function formatTime(value: string | null): string {
-  if (!value) {
-    return "Not available";
-  }
-
-  return new Date(value).toLocaleTimeString();
-}
 
 function MonitoringContent() {
   const [meters, setMeters] = useState<LiveMeterOption[]>([]);
@@ -308,7 +302,7 @@ function MonitoringContent() {
             <div>
               <span>Latest meter reading</span>
 
-              <strong>{formatTime(monitoring.lastReadingAt)}</strong>
+              <strong>{formatDateTime(monitoring.lastReadingAt, { timeOnly: true })}</strong>
 
               <small>
                 {monitoring.readings.length}
@@ -375,11 +369,7 @@ function MonitoringContent() {
                     scale="time"
                     domain={["dataMin", "dataMax"]}
                     tickFormatter={(value) =>
-                      new Date(Number(value)).toLocaleTimeString([], {
-                        hour: "2-digit",
-                        minute: "2-digit",
-                        second: "2-digit",
-                      })
+                      formatDateTime(Number(value), { timeOnly: true })
                     }
                     minTickGap={35}
                     tick={{ fontSize: 11 }}
@@ -394,7 +384,7 @@ function MonitoringContent() {
 
                   <Tooltip
                     labelFormatter={(value) =>
-                      new Date(Number(value)).toLocaleString()
+                      formatDateTime(Number(value))
                     }
                   />
 
@@ -419,7 +409,7 @@ function MonitoringContent() {
           )}
 
           <div className="mdms-monitoring-footer">
-            <span>Last REST sync: {formatTime(monitoring.lastSyncedAt)}</span>
+            <span>Last REST sync: {formatDateTime(monitoring.lastSyncedAt, { timeOnly: true })}</span>
 
             <span>SignalR: {monitoring.connectionStatus}</span>
 

@@ -6,6 +6,8 @@ import { CheckCircle, AlertCircle } from "lucide-react";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
+import { formatCurrency, formatDateTime } from "../../../shared/utils/format";
+
 import { verifyReceipt } from "../services/paymentHistoryService";
 
 import "../payment-history.css";
@@ -54,12 +56,7 @@ export default function VerifyReceipt() {
 
             <p>This receipt matches a verified payment stored in MDMS.</p>
 
-            <h1>
-              {new Intl.NumberFormat("en-IN", {
-                style: "currency",
-                currency: receipt.currency,
-              }).format(receipt.amount)}
-            </h1>
+            <h1>{formatCurrency(receipt.amount)}</h1>
 
             <dl className="payment-detail-grid">
               <div>
@@ -76,9 +73,7 @@ export default function VerifyReceipt() {
                 <dt>Verified at</dt>
                 <dd>
                   {receipt.verifiedAt
-                    ? new Date(receipt.verifiedAt).toLocaleString("en-IN", {
-                        timeZone: "Asia/Kolkata",
-                      })
+                    ? formatDateTime(receipt.verifiedAt)
                     : "—"}
                 </dd>
               </div>

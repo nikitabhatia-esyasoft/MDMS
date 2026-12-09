@@ -16,18 +16,13 @@ import { downloadPaymentReceipt } from "../../../shared/services/reportService";
 
 import { useFetch } from "../../../shared/hooks/useFetch";
 
+import { formatCurrency, formatDateTime } from "../../../shared/utils/format";
+
 import { getPaymentHistory } from "../services/paymentHistoryService";
 
 import { useIdentity } from "../../auth/context/useIdentity";
 
 import "../payment-history.css";
-
-function money(amount: number, currency: string) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency,
-  }).format(amount);
-}
 
 export default function PaymentHistory() {
   const navigate = useNavigate();
@@ -205,12 +200,10 @@ export default function PaymentHistory() {
                       </td>
 
                       <td>
-                        {new Date(payment.createdAt).toLocaleString("en-IN", {
-                          timeZone: "Asia/Kolkata",
-                        })}
+                        {formatDateTime(payment.createdAt)}
                       </td>
 
-                      <td>{money(payment.amount, payment.currency)}</td>
+                      <td>{formatCurrency(payment.amount)}</td>
 
                       <td>{payment.method}</td>
 

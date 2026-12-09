@@ -10,6 +10,8 @@ import ThemeProvider from "./shared/theme/ThemeProvider";
 
 import AuthProvider from "./features/auth/context/AuthProvider";
 
+import DisplayPolicyProvider from "./shared/policies/DisplayPolicyProvider";
+
 import ToastProvider from "./shared/toast/ToastProvider";
 
 import Loader from "./shared/components/Loader";
@@ -22,30 +24,28 @@ import "./features/auth/auth.css";
 import "./features/enterprise/enterprise.css";
 import "./shared/i18n";
 import hi from "./shared/i18n/locales/hi";
-import { localizeVisibleText, translateHindi } from "./shared/i18n/localizeVisibleText";
+import {
+  localizeVisibleText,
+  translateHindi,
+} from "./shared/i18n/localizeVisibleText";
 
-const hindiLabels = new Map(Object.entries(hi).map(([key, value]) => [key.toLowerCase(), value]));
-localizeVisibleText(text => translateHindi(text, hindiLabels));
+const hindiLabels = new Map(
+  Object.entries(hi).map(([key, value]) => [key.toLowerCase(), value]),
+);
+localizeVisibleText((text) => translateHindi(text, hindiLabels));
 
-createRoot(
-  document.getElementById("root")!,
-).render(
+createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AuthProvider>
-      <ToastProvider>
-        <ThemeProvider>
-          <Suspense
-            fallback={
-              <Loader
-                fullPage
-                message="Loading MDMS..."
-              />
-            }
-          >
-            <RouterProvider router={router} />
-          </Suspense>
-        </ThemeProvider>
-      </ToastProvider>
+      <DisplayPolicyProvider>
+        <ToastProvider>
+          <ThemeProvider>
+            <Suspense fallback={<Loader fullPage message="Loading MDMS..." />}>
+              <RouterProvider router={router} />
+            </Suspense>
+          </ThemeProvider>
+        </ToastProvider>
+      </DisplayPolicyProvider>
     </AuthProvider>
   </StrictMode>,
 );
