@@ -131,12 +131,28 @@ export interface Notification {
 
 export interface AuditLog {
   id: string;
+
   timestamp: string;
-  userId: string;
+
+  userId: string | null;
+
   userName: string;
+
+  zoneId: string | null;
+
   action: string;
+
   resource: string;
+
+  resourceId: string;
+
+  description: string;
+
   status: "Success" | "Failed";
+
+  oldValues: string | null;
+
+  newValues: string | null;
 }
 
 export interface ZoneSettings {
