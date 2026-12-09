@@ -1,138 +1,263 @@
-.mdms-live-panel {
-  margin: 16px 0;
-  padding: 20px;
+.mdms-monitoring-panel {
+  margin: 20px 0;
+  padding: 22px;
   border: 1px solid #94a3b84d;
-  border-radius: 12px;
+  border-radius: 14px;
+  min-width: 0;
 }
 
-.mdms-live-header {
+.mdms-monitoring-header {
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
   flex-wrap: wrap;
+  gap: 16px;
 }
 
-.mdms-live-header h3 {
+.mdms-monitoring-header h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   margin: 0 0 6px;
-  font-size: 17px;
+  font-size: 19px;
 }
 
-.mdms-live-header p {
+.mdms-monitoring-header p {
   margin: 0;
   font-size: 13px;
   opacity: 0.75;
 }
 
-.mdms-live-status {
+.mdms-monitoring-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mdms-monitoring-status {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 7px 12px;
   border-radius: 20px;
   font-size: 12px;
   font-weight: 600;
-  text-transform: capitalize;
 }
 
-.mdms-live-status--connected {
-  background: #16a34a20;
+.mdms-monitoring-status--live {
   color: #16a34a;
+  background: #16a34a20;
 }
 
-.mdms-live-status--connecting,
-.mdms-live-status--reconnecting {
-  background: #d9770620;
+.mdms-monitoring-status--polling,
+.mdms-monitoring-status--connecting,
+.mdms-monitoring-status--waiting {
   color: #d97706;
+  background: #d9770620;
 }
 
-.mdms-live-status--disconnected,
-.mdms-live-status--error {
-  background: #dc262620;
+.mdms-monitoring-status--stale,
+.mdms-monitoring-status--offline {
   color: #dc2626;
+  background: #dc262620;
 }
 
-.mdms-live-stats {
+.mdms-monitoring-status--inactive {
+  color: #64748b;
+  background: #64748b20;
+}
+
+.mdms-monitoring-button,
+.mdms-monitoring-tabs button,
+.mdms-monitoring-search button {
+  border: 1px solid #94a3b84d;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 8px 12px;
+}
+
+.mdms-monitoring-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mdms-monitoring-controls {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns:
+    minmax(0, 1fr)
+    minmax(0, 1fr)
+    minmax(0, 0.7fr);
+  gap: 14px;
+  margin: 20px 0;
+}
+
+.mdms-monitoring-controls label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 7px;
+}
+
+.mdms-monitoring-controls select,
+.mdms-monitoring-controls input {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  border: 1px solid #94a3b84d;
+  border-radius: 7px;
+  padding: 10px;
+  font: inherit;
+  font-size: 13px;
+  color: inherit;
+  background: transparent;
+}
+
+.mdms-monitoring-search > div {
+  display: flex;
+  gap: 6px;
+}
+
+.mdms-monitoring-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
   margin: 20px 0;
 }
 
-.mdms-live-stats > div {
-  padding: 14px;
+.mdms-monitoring-stats > div {
+  padding: 15px;
   border: 1px solid #94a3b84d;
-  border-radius: 8px;
+  border-radius: 10px;
+  min-width: 0;
 }
 
-.mdms-live-stats span {
+.mdms-monitoring-stats span,
+.mdms-monitoring-stats small {
   display: block;
   font-size: 12px;
   opacity: 0.75;
-  margin-bottom: 6px;
 }
 
-.mdms-live-stats strong {
+.mdms-monitoring-stats strong {
+  display: block;
   font-size: 20px;
+  margin: 8px 0;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
-.mdms-live-table-wrapper {
-  overflow-x: auto;
+.mdms-monitoring-chart-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 24px 0 16px;
 }
 
-.mdms-live-table {
+.mdms-monitoring-chart-header h3 {
+  margin: 0;
+  font-size: 15px;
+}
+
+.mdms-monitoring-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.mdms-monitoring-tabs button {
+  font-size: 12px;
+}
+
+.mdms-monitoring-tabs button[aria-pressed="true"] {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
+}
+
+.mdms-monitoring-chart {
   width: 100%;
-  border-collapse: collapse;
-  font-size: 13px;
+  height: 300px;
+  min-width: 0;
 }
 
-.mdms-live-table th,
-.mdms-live-table td {
-  padding: 12px;
-  text-align: left;
-  border-bottom: 1px solid #94a3b84d;
-  white-space: nowrap;
+.mdms-monitoring-empty {
+  padding: 35px 16px;
+  text-align: center;
+  font-size: 14px;
+  opacity: 0.75;
 }
 
-.mdms-live-table th {
-  font-weight: 600;
-  background: #94a3b815;
-}
-
-.mdms-live-spike {
-  margin-left: 8px;
-  color: #d97706;
-  vertical-align: middle;
-}
-
-.mdms-live-error {
+.mdms-monitoring-error {
   color: #dc2626;
   font-size: 13px;
 }
 
-.mdms-live-empty {
-  padding: 24px;
-  text-align: center;
-  opacity: 0.75;
-  font-size: 14px;
+.mdms-monitoring-spike {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: #d97706;
+  background: #d9770615;
+  font-size: 13px;
 }
 
-.mdms-live-disclaimer {
+.mdms-monitoring-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid #94a3b84d;
   font-size: 12px;
+  opacity: 0.8;
+}
+
+.mdms-monitoring-note {
+  margin: 12px 0 0;
+  font-size: 11px;
   opacity: 0.65;
-  margin: 16px 0 0;
+}
+
+.mdms-monitoring-panel button:focus-visible,
+.mdms-monitoring-panel select:focus-visible,
+.mdms-monitoring-panel input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 3px;
+}
+
+@media (max-width: 1000px) {
+  .mdms-monitoring-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 640px) {
-  .mdms-live-panel {
+  .mdms-monitoring-panel {
     padding: 14px;
   }
 
-  .mdms-live-stats {
+  .mdms-monitoring-controls {
     grid-template-columns: 1fr;
+  }
+
+  .mdms-monitoring-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .mdms-monitoring-chart {
+    height: 250px;
+  }
+
+  .mdms-monitoring-footer {
+    align-items: flex-start;
+    flex-direction: column;
   }
 }

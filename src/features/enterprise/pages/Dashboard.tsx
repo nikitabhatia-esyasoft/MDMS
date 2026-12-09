@@ -9,6 +9,9 @@ import BillingDashboardWidget from "../../billing/components/BillingDashboardWid
 
 import ZoneConsumptionHeatmap from "../components/ZoneConsumptionHeatmap";
 
+import LiveMonitoringDashboard
+  from "../../live-readings/components/LiveMonitoringDashboard";
+
 import {
   EmptyState,
   PageHeader,
@@ -113,6 +116,8 @@ export default function Dashboard() {
           linkTo="/enterprise/alerts?severity=Critical"
         />
       </div>
+
+      <LiveMonitoringDashboard />
 
       <BillingDashboardWidget />
 
