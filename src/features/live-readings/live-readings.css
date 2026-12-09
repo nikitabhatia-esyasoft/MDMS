@@ -1,0 +1,138 @@
+.mdms-live-panel {
+  margin: 16px 0;
+  padding: 20px;
+  border: 1px solid #94a3b84d;
+  border-radius: 12px;
+}
+
+.mdms-live-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.mdms-live-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: 17px;
+}
+
+.mdms-live-header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+.mdms-live-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.mdms-live-status--connected {
+  background: #16a34a20;
+  color: #16a34a;
+}
+
+.mdms-live-status--connecting,
+.mdms-live-status--reconnecting {
+  background: #d9770620;
+  color: #d97706;
+}
+
+.mdms-live-status--disconnected,
+.mdms-live-status--error {
+  background: #dc262620;
+  color: #dc2626;
+}
+
+.mdms-live-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.mdms-live-stats > div {
+  padding: 14px;
+  border: 1px solid #94a3b84d;
+  border-radius: 8px;
+}
+
+.mdms-live-stats span {
+  display: block;
+  font-size: 12px;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.mdms-live-stats strong {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+
+.mdms-live-table-wrapper {
+  overflow-x: auto;
+}
+
+.mdms-live-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.mdms-live-table th,
+.mdms-live-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #94a3b84d;
+  white-space: nowrap;
+}
+
+.mdms-live-table th {
+  font-weight: 600;
+  background: #94a3b815;
+}
+
+.mdms-live-spike {
+  margin-left: 8px;
+  color: #d97706;
+  vertical-align: middle;
+}
+
+.mdms-live-error {
+  color: #dc2626;
+  font-size: 13px;
+}
+
+.mdms-live-empty {
+  padding: 24px;
+  text-align: center;
+  opacity: 0.75;
+  font-size: 14px;
+}
+
+.mdms-live-disclaimer {
+  font-size: 12px;
+  opacity: 0.65;
+  margin: 16px 0 0;
+}
+
+@media (max-width: 640px) {
+  .mdms-live-panel {
+    padding: 14px;
+  }
+
+  .mdms-live-stats {
+    grid-template-columns: 1fr;
+  }
+}
