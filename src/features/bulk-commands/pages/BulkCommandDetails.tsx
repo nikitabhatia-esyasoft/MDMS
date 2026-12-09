@@ -17,7 +17,6 @@ import {
   formatCommandDate,
   getCommandLabel,
   getStatusCounts,
-  isRequestTerminal,
 } from "../utils/commandUtils";
 
 import CommandViewGuard
@@ -31,6 +30,9 @@ import CommandStatusBadge
 
 import CommandResultsTable
   from "../components/CommandResultsTable";
+
+import CommandConnectionIndicator
+  from "../components/CommandConnectionIndicator";
 
 import "../bulkCommands.css";
 
@@ -68,6 +70,8 @@ function DetailsContent({
     error,
     lastUpdatedAt,
     refresh,
+    connectionStatus,
+    accessDenied,
   } = useBulkCommandDetails(requestId);
 
   if (loading) {
@@ -99,7 +103,7 @@ function DetailsContent({
           type="button"
           className="bc-button bc-secondary"
           onClick={refresh}
-          disabled={refreshing}
+          disabled={refreshing || accessDenied}
         >
           Retry
         </button>
@@ -116,9 +120,6 @@ function DetailsContent({
     request.totalCommands;
 
   const status = request.status;
-
-  const terminal =
-    isRequestTerminal(commands, total);
 
   return (
     <section className="bc-page">
@@ -148,12 +149,14 @@ function DetailsContent({
         </div>
 
         <div className="bc-header-actions">
+          <CommandConnectionIndicator status={connectionStatus} />
+
           <CommandStatusBadge status={status} />
 
           <button
             type="button"
             className="bc-button bc-secondary"
-            disabled={refreshing}
+            disabled={refreshing || accessDenied}
             onClick={refresh}
           >
             <RefreshCw
@@ -225,11 +228,7 @@ function DetailsContent({
           <div>
             <span>Monitoring</span>
 
-            <strong>
-              {terminal
-                ? "Execution completed"
-                : "Automatic polling enabled"}
-            </strong>
+            <CommandConnectionIndicator status={connectionStatus} />
           </div>
         </div>
       </section>
