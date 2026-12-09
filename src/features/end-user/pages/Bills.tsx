@@ -140,9 +140,17 @@ export default function Bills() {
         title="My Bills"
         subtitle="View your complete electricity billing history."
         actions={
-          <Button variant="secondary" onClick={refresh}>
-            Refresh
-          </Button>
+          <>
+            <Button
+              variant="secondary"
+              onClick={() => navigate("/user/payments")}
+            >
+              Payment history
+            </Button>
+            <Button variant="secondary" onClick={refresh}>
+              Refresh
+            </Button>
+          </>
         }
       />
 
