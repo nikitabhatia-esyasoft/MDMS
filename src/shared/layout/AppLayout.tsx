@@ -4,6 +4,8 @@ import { Outlet } from "react-router-dom";
 
 import { useAuth } from "../../features/auth/context/useAuth";
 
+import LiveReadingConnectionTest from "../../features/live-readings/components/LiveReadingConnectionTest";
+
 import Header from "./Header";
 import Sidebar from "./Sidebar";
 
@@ -60,6 +62,7 @@ export default function AppLayout() {
 
         <main className="main-content">
           <Suspense fallback={<Loader message="Loading page..." />}>
+            {import.meta.env.DEV && <LiveReadingConnectionTest />}
             <Outlet />
           </Suspense>
         </main>
