@@ -1,5 +1,7 @@
 import {
   Link,
+  useLocation,
+  useNavigate,
   useParams,
 } from "react-router-dom";
 
@@ -34,6 +36,18 @@ import CommandResultsTable
 import CommandConnectionIndicator
   from "../components/CommandConnectionIndicator";
 
+import CommandAnalyticsPanel
+  from "../components/CommandAnalyticsPanel";
+
+import AdvancedCommandActions
+  from "../components/AdvancedCommandActions";
+
+import { usePermissions }
+  from "../../../shared/permissions/usePermissions";
+
+import { PERMISSIONS }
+  from "../../../shared/permissions/permissions";
+
 import "../bulkCommands.css";
 
 export default function BulkCommandDetails() {
@@ -63,6 +77,15 @@ function DetailsContent({
 }: {
   requestId: string;
 }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { can } = usePermissions();
+  const canRetry = can(PERMISSIONS.COMMANDS_VIEW)
+    && can(PERMISSIONS.COMMANDS_CREATE)
+    && can(PERMISSIONS.COMMANDS_RETRY);
+  const canExport = can(PERMISSIONS.COMMANDS_VIEW)
+    && can(PERMISSIONS.COMMANDS_EXPORT);
+
   const {
     data,
     loading,
@@ -72,6 +95,7 @@ function DetailsContent({
     refresh,
     connectionStatus,
     accessDenied,
+    terminal,
   } = useBulkCommandDetails(requestId);
 
   if (loading) {
@@ -244,6 +268,33 @@ function DetailsContent({
       <CommandProgress
         counts={counts}
         total={total}
+      />
+
+      <AdvancedCommandActions
+        key={requestId}
+        requestId={requestId}
+        failedCommands={commands
+          .filter((command) => command.status === "Failed")
+          .map((command) => ({
+            commandId: command.commandId,
+            meterNumber: command.meterNumber,
+            errorMessage: command.errorMessage,
+          }))}
+        terminal={terminal}
+        canRetry={canRetry}
+        canExport={canExport}
+        onRetryCreated={(newRequestId) => {
+          const basePath = location.pathname.startsWith("/enterprise/")
+            ? "/enterprise/bulk-commands/history"
+            : "/zone/bulk-commands/history";
+          navigate(`${basePath}/${encodeURIComponent(newRequestId)}`);
+        }}
+      />
+
+      <CommandAnalyticsPanel
+        key={requestId}
+        requestId={requestId}
+        revision={lastUpdatedAt?.getTime() ?? 0}
       />
 
       <CommandResultsTable
