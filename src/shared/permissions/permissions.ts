@@ -24,6 +24,14 @@ export const PERMISSIONS = {
   PAYMENTS_CREATE: "payments.create",
 
   ZONE_SETTINGS_UPDATE: "zone.settings.update",
+
+  COMMANDS_CREATE: "commands.create",
+  COMMANDS_VIEW: "commands.view",
+  COMMANDS_RETRY: "commands.retry",
+  COMMANDS_EXPORT: "commands.export",
+
+  BULK_COMMANDS_CREATE: "bulk-commands.create",
+  BULK_COMMANDS_VIEW: "bulk-commands.view",
 } as const;
 
 export type PermissionKey = (typeof PERMISSIONS)[keyof typeof PERMISSIONS];

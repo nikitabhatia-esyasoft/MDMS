@@ -5,6 +5,7 @@ import { menuConfig } from "../routes/menuConfig";
 import type { Role } from "../types/role";
 
 import { useUiText } from "../i18n/useUiText";
+import { usePermissions } from "../permissions/usePermissions";
 
 interface SidebarProps {
   role: Role;
@@ -19,7 +20,10 @@ function Sidebar({
 }: SidebarProps) {
   const tr = useUiText();
 
-  const items = menuConfig[role];
+  const { can } = usePermissions();
+  const items = menuConfig[role].filter(
+    ({ requiredPermission }) => !requiredPermission || can(requiredPermission),
+  );
 
   const roleTitle =
     role === "user"
