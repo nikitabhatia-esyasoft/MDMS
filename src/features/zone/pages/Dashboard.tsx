@@ -1,4 +1,4 @@
-import { useCallback } from "react";
+﻿import { useCallback } from "react";
 import { useAlertRefresh } from "../../../shared/hooks/useAlertRefresh";
 import { Gauge, Zap, Bell, Plus, FileChartColumn, Users } from "lucide-react";
 
@@ -34,14 +34,14 @@ export default function Dashboard() {
     [zone.zoneId],
   );
 
-  const query = useFetch(fetcher, Boolean(zone.zoneId));
+  const query = useFetch(fetcher, Boolean(zone.zoneId), true);
   useAlertRefresh(query.refresh, Boolean(zone.zoneId) && !query.loading, 15000);
 
-  if (zone.loading || query.loading) {
+  if (zone.loading || (query.loading && !query.data)) {
     return <Skeleton count={5} height={100} />;
   }
 
-  if (zone.error || query.error) {
+  if (zone.error || (query.error && !query.data)) {
     return (
       <EmptyState
         title="Unable to load dashboard"
@@ -61,7 +61,7 @@ export default function Dashboard() {
     <div className="zone-page">
       <PageHeader
         title="Zone Dashboard"
-        subtitle={`${data.zone.name} — Administration overview`}
+        subtitle={`${data.zone.name} â€” Administration overview`}
         actions={
           <Button variant="secondary" onClick={query.refresh}>
             Refresh
@@ -88,13 +88,13 @@ export default function Dashboard() {
 
         <StatCard
           label="Average consumption per recorded week"
-          value={data.average === null ? "—" : `${data.average.toFixed(1)} kWh`}
+          value={data.average === null ? "â€”" : `${data.average.toFixed(1)} kWh`}
           hint={
             data.average === null
               ? "No readings available"
               : data.change === null
-                ? `${data.consumptionMonth} — No previous comparison`
-                : `${data.consumptionMonth} — ${data.change > 0 ? "+" : ""}${data.change.toFixed(1)}% vs. previous month`
+                ? `${data.consumptionMonth} â€” No previous comparison`
+                : `${data.consumptionMonth} â€” ${data.change > 0 ? "+" : ""}${data.change.toFixed(1)}% vs. previous month`
           }
           icon={<Zap size={22} />}
           linkTo="/zone/reports"
@@ -138,3 +138,4 @@ export default function Dashboard() {
     </div>
   );
 }
+

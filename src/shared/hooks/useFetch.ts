@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 
 export function useFetch<T>(
   fetcher: (signal: AbortSignal) => Promise<T>,
   enabled = true,
+  preserveDataOnRefresh = false,
 ) {
   const [data, setData] = useState<T | null>(null);
 
@@ -22,7 +23,9 @@ export function useFetch<T>(
     async function execute() {
       setLoading(true);
       setError("");
-      setData(null);
+      if (!preserveDataOnRefresh) {
+        setData(null);
+      }
 
       try {
         const result = await fetcher(controller.signal);
@@ -46,7 +49,7 @@ export function useFetch<T>(
     return () => {
       controller.abort();
     };
-  }, [fetcher, enabled, refreshKey]);
+  }, [fetcher, enabled, refreshKey, preserveDataOnRefresh]);
 
   const refresh = useCallback(() => {
     setRefreshKey((previous) => previous + 1);
@@ -59,3 +62,4 @@ export function useFetch<T>(
     refresh,
   };
 }
+
