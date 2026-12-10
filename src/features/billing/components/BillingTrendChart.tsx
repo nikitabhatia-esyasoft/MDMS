@@ -25,23 +25,51 @@ export default function BillingTrendChart({ data }: Props) {
       <div className="billing-chart">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
-            <CartesianGrid strokeDasharray="3 3" />
+            <CartesianGrid
+              strokeDasharray="3 3"
+              stroke="var(--color-chart-grid)"
+            />
 
-            <XAxis dataKey="month" />
+            <XAxis
+              dataKey="month"
+              tick={{ fill: "var(--color-text-secondary)" }}
+            />
 
-            <YAxis tickFormatter={formatCurrency} width={85} />
+            <YAxis
+              tickFormatter={formatCurrency}
+              width={85}
+              tick={{ fill: "var(--color-text-secondary)" }}
+            />
 
             <Tooltip
               formatter={(value) => formatCurrency(Number(value ?? 0))}
+              contentStyle={{
+                backgroundColor: "var(--color-surface)",
+                borderColor: "var(--color-border)",
+                color: "var(--color-text)",
+              }}
+              labelStyle={{ color: "var(--color-text)" }}
             />
 
-            <Legend />
+            <Legend wrapperStyle={{ color: "var(--color-text-secondary)" }} />
 
-            <Bar dataKey="billed" name="Billed" fill="#2563eb" />
+            <Bar
+              dataKey="billed"
+              name="Billed"
+              fill="var(--color-chart-primary)"
+            />
 
-            <Bar dataKey="paid" name="Paid bill value" fill="#16a34a" />
+            <Bar
+              dataKey="paid"
+              name="Paid bill value"
+              fill="var(--color-success)"
+            />
 
-            <Bar dataKey="outstanding" name="Outstanding" fill="#f59e0b" />
+            <Bar
+              dataKey="outstanding"
+              name="Outstanding"
+              fill="var(--color-warning)"
+            />
           </BarChart>
         </ResponsiveContainer>
       </div>

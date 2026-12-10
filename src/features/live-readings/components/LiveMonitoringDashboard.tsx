@@ -361,7 +361,10 @@ function MonitoringContent() {
             <div className="mdms-monitoring-chart">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={chartData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#94a3b840" />
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    stroke="var(--color-chart-grid)"
+                  />
 
                   <XAxis
                     dataKey="timestamp"
@@ -372,20 +375,32 @@ function MonitoringContent() {
                       formatDateTime(Number(value), { timeOnly: true })
                     }
                     minTickGap={35}
-                    tick={{ fontSize: 11 }}
+                    tick={{
+                      fontSize: 11,
+                      fill: "var(--color-text-secondary)",
+                    }}
                   />
 
                   <YAxis
                     width={75}
                     domain={[0, "auto"]}
                     unit={chartType === "power" ? " kW" : " kWh"}
-                    tick={{ fontSize: 11 }}
+                    tick={{
+                      fontSize: 11,
+                      fill: "var(--color-text-secondary)",
+                    }}
                   />
 
                   <Tooltip
                     labelFormatter={(value) =>
                       formatDateTime(Number(value))
                     }
+                    contentStyle={{
+                      backgroundColor: "var(--color-surface)",
+                      borderColor: "var(--color-border)",
+                      color: "var(--color-text)",
+                    }}
+                    labelStyle={{ color: "var(--color-text)" }}
                   />
 
                   <Line
@@ -396,7 +411,11 @@ function MonitoringContent() {
                     name={
                       chartType === "power" ? "Power (kW)" : "Consumption (kWh)"
                     }
-                    stroke={chartType === "power" ? "#d97706" : "#2563eb"}
+                    stroke={
+                      chartType === "power"
+                        ? "var(--color-chart-secondary)"
+                        : "var(--color-chart-primary)"
+                    }
                     strokeWidth={2}
                     dot={chartData.length === 1}
                     activeDot={{ r: 4 }}

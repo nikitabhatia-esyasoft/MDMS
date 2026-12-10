@@ -5,15 +5,18 @@
 }
 
 .payment-history-panel {
-  border: 1px solid #94a3b84d;
+  border: 1px solid var(--color-border);
   border-radius: 12px;
   padding: 20px;
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .payment-history-notice {
   padding: 12px 16px;
-  border: 1px solid #d9770655;
-  background: #d9770610;
+  border: 1px solid var(--color-warning);
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
   border-radius: 8px;
   font-size: 13px;
   line-height: 1.6;
@@ -39,7 +42,7 @@
 .payment-pagination select {
   padding: 10px;
   min-width: 0;
-  border: 1px solid #94a3b877;
+  border: 1px solid var(--color-border);
   border-radius: 7px;
   background: transparent;
   color: inherit;
@@ -74,12 +77,12 @@
 .payment-history-table td {
   padding: 14px 12px;
   text-align: left;
-  border-bottom: 1px solid #94a3b833;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .payment-history-table th {
   font-weight: 600;
-  background: #94a3b811;
+  background: var(--color-surface-hover);
 }
 
 .payment-history-table small {
@@ -107,7 +110,7 @@
 
 .payment-detail-summary {
   padding-bottom: 20px;
-  border-bottom: 1px solid #94a3b84d;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .payment-detail-summary h1 {
@@ -125,7 +128,7 @@
 
 .payment-detail-grid dt {
   font-size: 12px;
-  opacity: 0.7;
+  color: var(--color-text-muted);
   margin-bottom: 6px;
 }
 
@@ -142,8 +145,8 @@
   justify-content: center;
   align-items: center;
   padding: 24px;
-  background: #f1f5f9;
-  color: #0f172a;
+  background: var(--color-background);
+  color: var(--color-text);
 }
 
 .receipt-verification-card {
@@ -151,39 +154,40 @@
   max-width: 520px;
   padding: 32px;
   border-radius: 16px;
-  background: white;
+  background: var(--color-surface);
+  color: var(--color-text);
   text-align: center;
-  box-shadow: 0 8px 30px #0f172a0d;
+  box-shadow: var(--shadow-md);
 }
 
 .receipt-brand {
-  color: #2563eb;
+  color: var(--color-primary);
   font-weight: 700;
   letter-spacing: 2px;
 }
 
 .receipt-success-icon {
-  color: #16a34a;
+  color: var(--color-success);
   margin: 20px auto 8px;
 }
 
 .receipt-error-icon {
-  color: #dc2626;
+  color: var(--color-danger);
   margin: 20px auto 8px;
 }
 
 .receipt-footer {
   margin-top: 24px;
   font-size: 12px;
-  color: #64748b;
+  color: var(--color-text-muted);
 }
 
 .receipt-verification-card button {
   padding: 10px 16px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--color-border);
   border-radius: 7px;
-  background: white;
-  color: #0f172a;
+  background: var(--color-surface);
+  color: var(--color-text);
   cursor: pointer;
 }
 
