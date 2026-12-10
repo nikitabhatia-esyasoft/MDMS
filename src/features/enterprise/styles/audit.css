@@ -10,7 +10,7 @@
   justify-content: space-between;
   gap: 12px;
   padding-bottom: 12px;
-  border-bottom: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+  border-bottom: 1px solid var(--color-border);
 }
 
 .audit-detail-grid {
@@ -28,7 +28,7 @@
 
 .audit-detail-field span {
   font-size: 12px;
-  opacity: 0.7;
+  color: var(--color-text-muted);
 }
 
 .audit-detail-field strong {
@@ -40,7 +40,7 @@
 .audit-description {
   padding: 14px;
   border-radius: 8px;
-  border: 1px solid var(--border-color, rgba(128, 128, 128, 0.25));
+  border: 1px solid var(--color-border);
 }
 
 .audit-description h3,
@@ -72,7 +72,7 @@
   max-height: 300px;
   overflow: auto;
   border-radius: 8px;
-  background: rgba(128, 128, 128, 0.07);
+  background: var(--color-surface-hover);
   font-family: monospace;
   font-size: 12px;
   line-height: 1.6;
@@ -81,15 +81,15 @@
 }
 
 .audit-before {
-  border-left: 3px solid #dc2626;
+  border-left: 3px solid var(--color-danger);
 }
 
 .audit-after {
-  border-left: 3px solid #16a34a;
+  border-left: 3px solid var(--color-success);
 }
 
 .audit-filter-error {
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 13px;
   margin: 0;
 }

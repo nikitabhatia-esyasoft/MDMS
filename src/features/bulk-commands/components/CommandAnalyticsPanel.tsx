@@ -43,11 +43,11 @@ export default function CommandAnalyticsPanel({ requestId, revision }: Props) {
     { label: "Maximum execution", value: data.completed ? `${(data.maximumExecutionMilliseconds / 1000).toFixed(2)} s` : "—", icon: Timer, color: "primary" },
   ];
   const distribution = [
-    { count: data.succeeded, color: "#16a34a" },
-    { count: data.failed, color: "#dc2626" },
-    { count: data.processing, color: "#2563eb" },
-    { count: data.queued, color: "#eab308" },
-    { count: data.pending, color: "#94a3b8" },
+    { count: data.succeeded, color: "var(--color-success)" },
+    { count: data.failed, color: "var(--color-danger)" },
+    { count: data.processing, color: "var(--color-primary)" },
+    { count: data.queued, color: "var(--color-warning)" },
+    { count: data.pending, color: "var(--color-text-muted)" },
   ];
 
   return (

@@ -1,7 +1,7 @@
 .mdms-monitoring-panel {
   margin: 20px 0;
   padding: 22px;
-  border: 1px solid #94a3b84d;
+  border: 1px solid var(--color-border);
   border-radius: 14px;
   min-width: 0;
 }
@@ -45,32 +45,32 @@
 }
 
 .mdms-monitoring-status--live {
-  color: #16a34a;
-  background: #16a34a20;
+  color: var(--color-success);
+  background: var(--color-success-bg);
 }
 
 .mdms-monitoring-status--polling,
 .mdms-monitoring-status--connecting,
 .mdms-monitoring-status--waiting {
-  color: #d97706;
-  background: #d9770620;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
 }
 
 .mdms-monitoring-status--stale,
 .mdms-monitoring-status--offline {
-  color: #dc2626;
-  background: #dc262620;
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
 }
 
 .mdms-monitoring-status--inactive {
-  color: #64748b;
-  background: #64748b20;
+  color: var(--color-text-secondary);
+  background: var(--color-surface-hover);
 }
 
 .mdms-monitoring-button,
 .mdms-monitoring-tabs button,
 .mdms-monitoring-search button {
-  border: 1px solid #94a3b84d;
+  border: 1px solid var(--color-border);
   border-radius: 7px;
   background: transparent;
   color: inherit;
@@ -106,7 +106,7 @@
   width: 100%;
   min-width: 0;
   box-sizing: border-box;
-  border: 1px solid #94a3b84d;
+  border: 1px solid var(--color-border);
   border-radius: 7px;
   padding: 10px;
   font: inherit;
@@ -129,7 +129,7 @@
 
 .mdms-monitoring-stats > div {
   padding: 15px;
-  border: 1px solid #94a3b84d;
+  border: 1px solid var(--color-border);
   border-radius: 10px;
   min-width: 0;
 }
@@ -173,9 +173,9 @@
 }
 
 .mdms-monitoring-tabs button[aria-pressed="true"] {
-  background: #2563eb;
-  color: #ffffff;
-  border-color: #2563eb;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border-color: var(--color-primary);
 }
 
 .mdms-monitoring-chart {
@@ -192,7 +192,7 @@
 }
 
 .mdms-monitoring-error {
-  color: #dc2626;
+  color: var(--color-danger);
   font-size: 13px;
 }
 
@@ -202,8 +202,8 @@
   gap: 8px;
   padding: 10px 12px;
   border-radius: 8px;
-  color: #d97706;
-  background: #d9770615;
+  color: var(--color-warning);
+  background: var(--color-warning-bg);
   font-size: 13px;
 }
 
@@ -215,7 +215,7 @@
   gap: 10px;
   margin-top: 18px;
   padding-top: 14px;
-  border-top: 1px solid #94a3b84d;
+  border-top: 1px solid var(--color-border);
   font-size: 12px;
   opacity: 0.8;
 }
@@ -229,7 +229,7 @@
 .mdms-monitoring-panel button:focus-visible,
 .mdms-monitoring-panel select:focus-visible,
 .mdms-monitoring-panel input:focus-visible {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 3px;
 }
 

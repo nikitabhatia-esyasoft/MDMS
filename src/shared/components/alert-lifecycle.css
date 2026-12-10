@@ -13,7 +13,7 @@
   width: 100%;
   box-sizing: border-box;
   padding: 12px;
-  border: 1px solid #94a3b8;
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   font: inherit;
   color: inherit;
@@ -23,7 +23,7 @@
 }
 
 .alert-resolution-form textarea:focus {
-  outline: 2px solid #2563eb;
+  outline: 2px solid var(--color-primary);
   outline-offset: 1px;
 }
 
@@ -44,7 +44,7 @@
   gap: 12px;
   margin-top: 16px;
   padding-top: 16px;
-  border-top: 1px solid #94a3b8;
+  border-top: 1px solid var(--color-border);
 }
 
 .alert-lifecycle-details dl {
@@ -65,8 +65,8 @@
 
 .alert-resolution-note {
   padding: 12px;
-  border-left: 3px solid #16a34a;
-  background: rgba(22, 163, 74, 0.08);
+  border-left: 3px solid var(--color-success);
+  background: var(--color-success-bg);
   border-radius: 4px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
